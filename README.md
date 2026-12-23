@@ -22,6 +22,7 @@
   - [Deploying to Vercel](#deploying-to-vercel)
   - [Vercel Serverless Limits & Notes](#vercel-serverless-limits--notes)
 - [Project Structure](#-project-structure)
+  - [Key Backend Endpoints (`server.ts`)](#key-backend-endpoints-serverts)
 - [How to Use](#-how-to-use)
 - [Future Improvements](#%EF%B8%8F-future-improvements)
 - [Contributing](#-contributing)
@@ -32,13 +33,14 @@
 
 ## 💡 About the Project
 
-Students often face long, text-heavy textbook chapters that are slow to read, hard to revise, and easy to forget before exams. Switching between separate apps for summaries, quizzes, diagrams, flashcards, and focus timers interrupts deep study.
+Students often face long, text-heavy textbook chapters that are slow to read, hard to revise, and easy to forget before exams. Switching between separate apps for summaries, quizzes, diagrams, flashcards, subject-specific tools, and focus timers interrupts deep study.
 
-**Lumen Textbook Helper** solves this by uniting the entire textbook revision workflow inside a single, burgundy-cream-and-gold interface built around a clean sticky top navigation bar (with a responsive mobile menu):
+**Lumen Textbook Helper** solves this by bringing the entire textbook revision workflow together inside a single burgundy, cream, and gold interface with a responsive sticky navigation bar (**Home**, **Dashboard**, **Study Notes**, **Visuals**, **My Progress**, and **Ask Lumen**):
 
 - **Saves revision time** by condensing pasted text, uploaded PDFs, photographed pages, or spoken excerpts into clear summaries and 3-bullet cheat sheets.
 - **Improves recall** through rhythmic 4-line educational raps (with read-aloud audio), story mode, interactive flashcards, mind maps, and targeted quizzes.
 - **Deepens understanding** with dedicated **Subject Desks**, interactive **Visuals & Labs**, and **Ask Lumen** — a grounded study companion that answers questions directly from your selected textbook excerpts or across general academic subjects.
+- **Tracks real progress** by combining study streaks, mastery rings, quiz accuracy trends, and a weakness heatmap inside **My Progress**.
 - **Keeps you focused** with a collapsible, draggable **Study Timer** featuring focus presets and distraction alerts.
 
 ---
@@ -51,51 +53,57 @@ Students often face long, text-heavy textbook chapters that are slow to read, ha
   - Converts pasted paragraphs, uploaded PDFs, camera-captured textbook pages, or voice recordings into structured study sets.
   - Generates a chapter **Summary**, **3-bullet Cheat Sheet** with supporting diagrams, a **4-line Educational Rap** (with read-aloud TTS and regenerate controls), and a **3-question Memory Quiz**.
   - Automatic subject and topic classification across science, maths, coding, commerce, and humanities.
-  - Built-in **Study Notes Library** with saved chapters, quick access, and a sticky **Quick Notes Pad** for jotting down reminders.
+  - Dedicated **Study Notes** library view with saved chapters, search/open controls, and a sticky **Quick Scratch Notes** pad for reminders.
   - Exportable **PDF Revision Reports** generated directly in the browser via `jsPDF`.
 
-- ✅ **Practice Quiz & Weakness Detector**
-  - Interactive multiple-choice quizzes on every generated chapter with instant feedback and retake support.
-  - Dedicated **Weakness Detector** analyzing quiz performance across saved study sets to surface weak topics and generate targeted practice sets.
+- ✅ **Practice Quiz**
+  - Interactive multiple-choice quizzes on every generated chapter with instant answer feedback, explanations, and retake support.
+  - Tracks real quiz attempts to feed accuracy history and weakness detection inside **My Progress**.
 
 - 🃏 **Flashcards & Recall Modes**
-  - Interactive flip-card decks generated from your textbook chapters with confidence rating support.
+  - Interactive flip-card decks generated from your textbook chapters with spaced-repetition confidence ratings (*Hard*, *Medium*, *Easy*).
   - One-click **Ask Lumen** deep-link on any flashcard to request deeper explanations.
-  - **Story Mode** (narrative walkthrough of a concept) and **Mind Map** views for visual and story-based revision.
+  - **Story Mode** (60-second narrative walkthrough of a concept) and interactive **Mind Map** views inside the chapter workspace.
 
 - ✨ **Ask Lumen (Study Companion)**
-  - Dedicated chat workspace accessible from the top navigation bar (marked with a glowing golden sparkle chat icon) and as a slide-over drawer from the progress hub.
+  - Dedicated chat workspace accessible from the top navigation bar (marked with a glowing golden sparkle chat icon) and as a slide-over drawer from the **Dashboard**.
   - **Textbook Mode** (answers grounded in your loaded PDFs, scans, or saved chapters with page references) and **General Mode** (all academic subjects).
   - Welcome screen with suggested starter cards (*Explain a concept*, *Clear a doubt*, *Give an example*, *Test my understanding*).
   - Supports **English**, **বাংলা**, and **हिन्दी** responses, **Markdown + KaTeX** math rendering, **voice input** transcription, **copy answer**, **follow-up suggestions**, and **multi-thread chat history**.
 
 - 📊 **My Progress**
-  - Central progress hub displaying saved study sets, quick links to resume study tools, and entry points into Subject Desks.
-  - Includes a floating button to launch the **Ask Lumen** drawer right over your workspace.
+  - Unified progress and weakness analytics view displaying **Study Streak**, **Saved Sets**, **Quizzes Taken**, **Cards Reviewed**, mastery **Progress Ring**, **Daily Challenge**, and revision recommendations.
+  - Includes the merged **Weakness Detector** featuring a topic weakness heatmap, quiz accuracy trend, missed questions review, and targeted practice drill generation.
+
+- 🧭 **Dashboard & Subject Desks**
+  - Central **Dashboard** hub containing clickable banner stats (linking directly to **My Progress** and **Study Notes**), **Quick-Access Tools**, and **Subject Desks**.
+  - **Literature & Grammar Desk:** Literary passage analysis (figures of speech, line meanings, symbols), grammar solver, and writing lab.
+  - **Humanities Desk (History & Geography):** Interactive timelines, cause-and-effect breakdowns, regional/monsoon geography analysis, and comparison tables.
+  - **Commerce Desk:** Accountancy journal entries, economics metrics, and business problem-solving tools with relevant visual aids.
+  - Includes a floating **Ask Lumen** launcher button over the **Dashboard**.
+
+- ⚛️ **Visuals & Interactive Labs**
+  - Dedicated **Visuals** workspace accessible directly from the top navigation bar.
+  - Includes exact coordinate and continuity graphs, **Maths & Calculus Lab**, **Chemical Reaction Lab** (balancing, atom checks, conditions), **Computer & Coding Lab** (error checking, theory, output tracing), interactive scientific diagrams, and a subject-aware **Question Solver**.
 
 - 👤 **My Profile**
-  - Dedicated profile view allowing signed-in users to inspect and edit their name and account details or log out.
+  - Dedicated profile view allowing signed-in users to inspect their account details, edit their full name, update their password (UI modal), or log out.
 
-- 🔐 **User Authentication** *(local browser session)*
+- 🔐 **User Authentication** *(local browser session; Firebase scaffolded)*
   - Login and Sign-Up modal with full name, email, password, confirm password, show/hide password toggle, validation messages, and a forgot-password UI flow.
-  - **Important note:** User accounts and profiles are currently persisted locally in the browser via `localStorage` (`lumen_user_profile_v1`). No remote authentication server, database, or email-based password recovery backend is wired up yet.
+  - **Current runtime status:** The Login, Sign-Up, Forgot Password, Profile, Study Notes, Quick Scratch Notes, and Ask Lumen UI flows currently persist locally in the browser via `localStorage` (`lumen_user_profile_v1`, `textbook-helper:saved-sets:v1`, `textbook-helper:telemetry:v1`, `textbook-helper:assistant-sessions:v1`, and `lumen_quick_notes_pad_v1`).
+  - **Backend readiness:** Firebase (`firebase` SDK), Firestore schema blueprint (`firebase-blueprint.json`), hardened security rules (`firestore.rules`), and cloud sync helpers (`src/lib/firebase.ts`, `src/lib/cloudSync.ts`) are present in the repository as scaffolding, **not yet wired into the active UI components**. No live remote authentication or cross-device sync runs in the UI yet.
 
 - ⏱️ **Study Timer (Pomodoro Widget)**
-  - Collapsible, draggable floating pill anchored in the bottom-right corner that snaps cleanly back to place.
+  - Collapsible, draggable floating pill anchored in the bottom-right corner that clears the footer cleanly.
   - Supports **Focus**, **Short Break**, and **Long Break** modes with selectable presets (`15m`–`120m`), visual progress ring, sound alert toggle, auto-start option, and an optional **Strict Focus Alert** with configurable idle timeout.
-
-- 🧭 **Subject Desks & Visuals & Interactive Labs**
-  - **Literature & Grammar Desk:** Literary passage analysis, grammar solver, and writing lab.
-  - **Humanities Desk (History & Geography):** Interactive timelines, regional/monsoon geography analysis, and climograph visuals.
-  - **Commerce Desk:** Accounts, economics, and business problem-solving tools with relevant visual aids.
-  - **Visuals & Interactive Labs:** Exact coordinate and continuity graphs, **Maths & Calculus Lab**, **Chemical Reaction Lab**, **Computer & Coding Lab**, scientific diagrams, and a subject-aware **Question Solver**.
 
 - 🌐 **Multilingual Output & Accessibility**
   - Supports output in **English**, **বাংলা (Bengali)**, and **हिन्दी (Hindi)**.
-  - Responsive across mobile, tablet, and desktop viewports with keyboard-friendly controls, accessible labels on icon-only buttons, and `prefers-reduced-motion` support.
+  - Responsive across mobile, tablet, and desktop viewports (`lg:` header breakpoint with mobile navigation drawer), keyboard-friendly controls, accessible labels on icon-only buttons, and `prefers-reduced-motion` support.
 
 - 🎬 **Interactive Book Intro**
-  - Animated burgundy-and-gold hardcover book opening into the workspace, with a **Skip intro** button and Escape key support.
+  - Animated burgundy-and-gold hardcover book opening into the workspace with the motto *"Understand. Remember. Master."*, plus a **Skip intro** button and `Esc` key support.
 
 ---
 
@@ -110,7 +118,8 @@ Students often face long, text-heavy textbook chapters that are slow to read, ha
 | **PDF Export** | `jspdf` |
 | **Backend & API** | Express `4`, `tsx` (dev runner), `dotenv`, Vercel Serverless Functions (`api/index.ts`) |
 | **External API SDK** | `@google/genai` (server-side calls routed through `/api/*`) |
-| **Client Persistence** | Browser `localStorage` (saved study sets, chat sessions, quick notes, timer state, local user profile) |
+| **Active Client Persistence** | Browser `localStorage` (study sets, telemetry, chat sessions, quick notes, timer state, local user profile) |
+| **Scaffolded Cloud Services** | Firebase SDK (`firebase ^13.5.1`), Firestore blueprint & security rules (`@firebase/eslint-plugin-security-rules`, ESLint `10`) — *present in repo, not yet wired into UI* |
 | **Deployment** | Vercel (`vercel.json` configuration, static SPA + serverless `/api/*` routing) |
 
 ---
@@ -122,12 +131,12 @@ Add your actual screenshots inside a `docs/screenshots/` folder and update the p
 | View | Preview |
 | --- | --- |
 | **Home & Hero Section** | `![Home & Hero Section](docs/screenshots/home-hero.png)` *(placeholder)* |
+| **Dashboard & Subject Desks** | `![Dashboard & Subject Desks](docs/screenshots/dashboard.png)` *(placeholder)* |
 | **Study Notes & Generated Kit** | `![Study Notes](docs/screenshots/study-notes.png)` *(placeholder)* |
-| **Ask Lumen Study Companion** | `![Ask Lumen](docs/screenshots/ask-lumen.png)` *(placeholder)* |
 | **Visuals & Interactive Labs** | `![Visuals & Labs](docs/screenshots/visual-labs.png)` *(placeholder)* |
-| **Subject Desks (Literature / Humanities / Commerce)** | `![Subject Desks](docs/screenshots/subject-desks.png)` *(placeholder)* |
-| **My Progress & Study Timer** | `![My Progress](docs/screenshots/my-progress.png)` *(placeholder)* |
-| **Mobile Responsive View** | `![Mobile View](docs/screenshots/mobile-view.png)` *(placeholder)* |
+| **My Progress & Weakness Heatmap** | `![My Progress](docs/screenshots/my-progress.png)` *(placeholder)* |
+| **Ask Lumen Study Companion** | `![Ask Lumen](docs/screenshots/ask-lumen.png)` *(placeholder)* |
+| **Mobile Responsive View & Study Timer** | `![Mobile View](docs/screenshots/mobile-view.png)` *(placeholder)* |
 
 ---
 
@@ -167,7 +176,7 @@ Open `.env` and fill in your values (never commit `.env` to Git):
 | Variable | Required | Description |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | Yes | Server-side API key used by `/api/*` routes via `@google/genai`. |
-| `APP_URL` | Optional | Public URL where the app is hosted (for self-referential links/API endpoints). |
+| `APP_URL` | Optional | Public URL where the app is hosted (for self-referential links, callbacks, and API endpoints). |
 
 ```env
 GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
@@ -197,6 +206,12 @@ You can verify the backend health endpoint locally at:
 
 ```text
 http://localhost:3000/api/health
+```
+
+To lint the scaffolded Firestore security rules locally:
+
+```bash
+npx eslint firestore.rules
 ```
 
 ---
@@ -239,21 +254,19 @@ http://localhost:3000/api/health
 │   │   ├── AmbientShapesBackground.tsx
 │   │   ├── AnalogClockSetter.tsx
 │   │   ├── AppErrorBoundary.tsx
-│   │   ├── AppSidebar.tsx          # Legacy component kept in repo (not active in layout)
-│   │   ├── AuthModal.tsx           # Login / Sign Up / Forgot Password modal (localStorage)
+│   │   ├── AuthModal.tsx           # Login / Sign Up / Forgot Password modal (currently localStorage)
 │   │   ├── CameraModal.tsx         # Camera scan capture for textbook pages
 │   │   ├── CheatSheetCard.tsx
 │   │   ├── ChemicalReactionLab.tsx
 │   │   ├── CommerceDeskView.tsx
 │   │   ├── ComputerCodingLab.tsx
-│   │   ├── DashboardHub.tsx        # My Progress hub & Subject Desks entry
+│   │   ├── DashboardHub.tsx        # Dashboard hub, quick-access tools & Subject Desks
 │   │   ├── DiagramRenderer.tsx
 │   │   ├── ExactDiagramCanvas.tsx
 │   │   ├── FlashcardsView.tsx
 │   │   ├── FocusAngryAlert.tsx
 │   │   ├── GrammarSolverPanel.tsx
 │   │   ├── GuardNoticeBanner.tsx
-│   │   ├── Header.tsx              # Legacy header component kept in repo
 │   │   ├── HeroSection.tsx
 │   │   ├── HumanitiesDeskView.tsx  # History & Geography desk
 │   │   ├── InputWorkbench.tsx      # Text, PDF, camera & voice input
@@ -269,7 +282,7 @@ http://localhost:3000/api/health
 │   │   ├── PomodoroWidget.tsx      # Floating draggable Study Timer
 │   │   ├── ProfileView.tsx         # My Profile view
 │   │   ├── QuestionSolverSection.tsx
-│   │   ├── QuickNotesPad.tsx       # Sticky quick notes pad
+│   │   ├── QuickNotesPad.tsx       # Sticky quick scratch notes pad
 │   │   ├── QuizSection.tsx
 │   │   ├── RapCard.tsx
 │   │   ├── SavedDrawer.tsx
@@ -278,17 +291,19 @@ http://localhost:3000/api/health
 │   │   ├── StoryModeView.tsx
 │   │   ├── StudySkeleton.tsx
 │   │   ├── SummaryCard.tsx
-│   │   ├── TopHeader.tsx           # Responsive sticky top navigation bar
+│   │   ├── TopHeader.tsx           # Responsive sticky navigation bar
 │   │   ├── VisualLabView.tsx
-│   │   ├── VisualsWorkspaceView.tsx
-│   │   ├── WeaknessDetectorView.tsx
+│   │   ├── VisualsWorkspaceView.tsx # Visuals & Interactive Labs workspace
+│   │   ├── WeaknessDetectorView.tsx # My Progress overview + Weakness Detector
 │   │   └── WritingLabPanel.tsx
 │   ├── data/
 │   │   └── samples.ts              # Sample textbook paragraphs & subject helpers
 │   ├── lib/
+│   │   ├── cloudSync.ts            # Scaffolded Firestore sync helpers (not yet wired to UI)
+│   │   ├── firebase.ts             # Scaffolded Firebase init & error handler (not yet wired to UI)
 │   │   ├── pdfExport.ts            # jsPDF revision sheet exporter
 │   │   ├── speech.ts               # Fetch backoff, JSON parsing & speech helpers
-│   │   ├── storage.ts              # localStorage persistence helpers
+│   │   ├── storage.ts              # Active localStorage persistence helpers
 │   │   └── validation.ts
 │   ├── types/
 │   │   └── study.ts                # Shared TypeScript types & language configs
@@ -297,9 +312,15 @@ http://localhost:3000/api/health
 │   └── main.tsx                    # React entry point
 ├── .env.example                    # Environment variable template (no secrets)
 ├── .gitignore
+├── eslint.config.js                # ESLint config for Firestore security rules
+├── firebase-applet-config.json     # Provisioned Firebase client config (scaffolded)
+├── firebase-blueprint.json         # Firestore schema intermediate representation
+├── firestore.rules                 # Hardened Firestore security rules
+├── firestore.rules.test.ts         # Dirty Dozen security rules test spec
 ├── index.html
 ├── metadata.json
 ├── package.json
+├── security_spec.md                # Security invariants & adversarial payload spec
 ├── server.ts                       # Express API server & Vite dev middleware
 ├── tsconfig.json
 ├── vercel.json                     # Vercel build, timeout & rewrite config
@@ -330,22 +351,22 @@ http://localhost:3000/api/health
 
 1. **Enter Lumen** — Click the hardcover book on the intro screen (or press **Skip intro** / `Esc`).
 2. **Add Textbook Content** — On **Home**, paste a paragraph, load a sample, upload a PDF, scan a page with your camera, or record your voice. Choose your output language (**English**, **বাংলা**, or **हिन्दी**) and generate your study set.
-3. **Revise With Multiple Modes** — Switch between **Overview & Rap**, **Story Mode**, **Visual Lab**, **Flashcards**, **Mind Map**, **Literature & Grammar**, and **Weakness Check** inside the study workspace. Export a **PDF Report** anytime.
-4. **Ask Lumen** — Click **Ask Lumen** in the top bar (look for the glowing golden sparkle icon) to ask doubts in **Textbook Mode** (grounded in your chapter) or **General Mode** (any subject).
-5. **Explore Subject Desks & Labs** — Open **My Progress** to launch the Literature, History, Geography, and Commerce desks, or jump straight into interactive labs from the navbar.
-6. **Stay Focused** — Use the collapsible **Study Timer** pill in the bottom-right corner to run timed focus sessions and breaks. Drag it anywhere if you want it out of the way.
-7. **Save & Review** — Access bookmarked sets from **Saved** or **Study Notes**, jot down reminders in the **Quick Notes Pad**, and track your progress on **My Progress**.
+3. **Revise With Multiple Modes** — Inside the generated chapter workspace, switch between **Overview & Rap**, **Story Mode**, **Visual Lab**, **Flashcards**, **Mind Map**, **Literature & Grammar**, and **Weakness Check**. Export a **PDF Report** anytime.
+4. **Explore Dashboard & Subject Desks** — Open **Dashboard** to access quick-launch tools and jump into the **Literature & Grammar**, **Humanities (History & Geography)**, and **Commerce** desks.
+5. **Run Interactive Labs** — Open **Visuals** from the top bar for plotted graphs, the **Maths & Calculus Lab**, **Chemical Reaction Lab**, **Computer & Coding Lab**, and the guided **Question Solver**.
+6. **Track Progress & Weak Spots** — Visit **My Progress** to monitor your study streak, mastery ring, daily challenge, quiz accuracy trend, weakness heatmap, and targeted practice drills.
+7. **Ask Lumen** — Click **Ask Lumen** in the top bar (look for the glowing golden sparkle icon) to ask doubts in **Textbook Mode** (grounded in your chapter) or **General Mode** (any subject).
+8. **Stay Focused & Save Notes** — Use the collapsible **Study Timer** pill in the bottom-right corner for timed focus sessions, browse bookmarked sets under **Saved** or **Study Notes**, and jot reminders in the **Quick Scratch Notes** pad.
 
 ---
 
 ## 🗺️ Future Improvements
 
-The following features are **not yet implemented** and are planned for future iterations:
+The following features are **not yet fully implemented** and are planned for future iterations:
 
-- Real backend user authentication with password hashing and email-based password recovery
-- Cloud database synchronization for cross-device study history, flashcards, and progress
-- Dedicated top-level standalone views separating Flashcards and Visual Labs directly in the header
-- Offline-first Progressive Web App (PWA) caching for saved study notes
+- Wiring the scaffolded Firebase Authentication & Firestore sync helpers (`src/lib/firebase.ts`, `src/lib/cloudSync.ts`) into the Login, Profile, Study Notes, Quick Scratch Notes, and Ask Lumen UI flows
+- Enabling email-based password recovery and optional Email/Password sign-in alongside Google Sign-In
+- Offline-first Progressive Web App (PWA) caching for saved study notes and offline revision
 - Collaborative study rooms and shareable revision sheets
 - Expanded diagram presets and interactive exercises across additional school curricula
 
@@ -388,4 +409,5 @@ No `LICENSE` file is currently included in this repository. All rights remain re
 
 - **Creator & Maintainer:** Project Team — **Lumen Textbook Helper** (`royshreyam09@gmail.com`)
 - **Contributors:** Add contributor names and GitHub handles here as the project grows.
-- **Open-Source Libraries:** Built with React, Vite, Tailwind CSS, Express, Lucide React, KaTeX, `react-markdown`, `jsPDF`, and `@google/genai`.
+- **Open-Source Libraries:** Built with React, Vite, Tailwind CSS, Express, Lucide React, KaTeX, `react-markdown`, `jsPDF`, Firebase, and `@google/genai`.
+
