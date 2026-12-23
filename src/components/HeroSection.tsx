@@ -105,11 +105,16 @@ export function HeroSection({
             settled ? 'hero-land-text' : 'opacity-0'
           }`}
         >
-          <p className="text-sm font-medium text-ink-muted">
-            Every concept, a brighter idea
-          </p>
+          <div className="space-y-1.5">
+            <p className="text-sm font-medium text-ink-muted">
+              Every concept, a brighter idea
+            </p>
+            <p className="font-display text-xs font-semibold tracking-[0.16em] text-[#641c32] uppercase sm:text-[13px]">
+              Understand. Remember. Master.
+            </p>
+          </div>
 
-          <h1 className="font-display mt-3 text-[clamp(1.75rem,3.6vw,3.1rem)] leading-[1.12] font-bold tracking-tight text-ink">
+          <h1 className="font-display mt-4 text-[clamp(1.75rem,3.6vw,3.1rem)] leading-[1.12] font-bold tracking-tight text-ink">
             <span className="block">Your Textbook.</span>
             <span
               className="hero-slot-window relative mt-1 block h-[1.48em] overflow-hidden"

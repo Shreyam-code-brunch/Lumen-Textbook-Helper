@@ -199,6 +199,9 @@ export function LumenIntro({ onComplete }: LumenIntroProps) {
         <p className="mt-2 text-[11px] font-medium tracking-[0.28em] text-[#f2dfb9]/90 uppercase sm:text-[13px]">
           Every concept, a brighter idea
         </p>
+        <p className="mt-2 text-xs font-medium tracking-[0.14em] text-[#f0d896]/90 sm:text-sm">
+          Understand. Remember. Master.
+        </p>
       </div>
 
       {/* Center Interactive 3D Book Stage */}
