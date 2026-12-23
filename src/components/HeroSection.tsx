@@ -106,14 +106,33 @@ export function HeroSection({
           }`}
         >
           <p className="text-sm font-medium text-ink-muted">
-            Transform textbook content into intelligent notes, interactive quizzes and personalized revision.
+            Every concept, a brighter idea
           </p>
 
-          <h1 className="font-display mt-3 text-[clamp(2.1rem,4.2vw,3.6rem)] leading-[1.12] font-bold tracking-tight text-ink">
-            <span className="block">Understand.</span>
-            <span className="block my-1">Remember.</span>
-            <span className="block">
-              <span className="marker-underline">Master.</span>
+          <h1 className="font-display mt-3 text-[clamp(1.75rem,3.6vw,3.1rem)] leading-[1.12] font-bold tracking-tight text-ink">
+            <span className="block">Your Textbook.</span>
+            <span
+              className="hero-slot-window relative mt-1 block h-[1.48em] overflow-hidden"
+              aria-live="off"
+            >
+              <span className="hero-slot-track flex flex-col">
+                {SLOT_WORDS.map((item, idx) => (
+                  <span
+                    key={`${item.label}-${idx}`}
+                    className="flex h-[1.48em] items-center whitespace-nowrap"
+                  >
+                    <span
+                      className="inline-block rounded-xl px-2.5 py-0.5 leading-[1.15]"
+                      style={{ backgroundColor: item.bg, color: item.fg }}
+                    >
+                      {item.label}
+                    </span>
+                  </span>
+                ))}
+              </span>
+            </span>
+            <span className="mt-1 block">
+              <span className="marker-underline">Your Memory.</span>
             </span>
           </h1>
 
