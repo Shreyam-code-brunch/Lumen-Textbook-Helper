@@ -410,4 +410,3 @@ No `LICENSE` file is currently included in this repository. All rights remain re
 - **Creator & Maintainer:** Project Team — **Lumen Textbook Helper** (`royshreyam09@gmail.com`)
 - **Contributors:** Add contributor names and GitHub handles here as the project grows.
 - **Open-Source Libraries:** Built with React, Vite, Tailwind CSS, Express, Lucide React, KaTeX, `react-markdown`, `jsPDF`, Firebase, and `@google/genai`.
-

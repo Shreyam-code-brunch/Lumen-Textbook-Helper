@@ -2,30 +2,101 @@ import { useMemo, useState } from 'react';
 import {
   Activity,
   AlertCircle,
+  ArrowRight,
+  BookOpen,
   CheckCircle2,
+  Flame,
   Loader2,
   Sparkles,
+  Target,
   TrendingUp,
   XCircle,
 } from 'lucide-react';
 import {
+  AppView,
   OPTION_KEYS,
   OptionKey,
   StudySet,
+  StudyTelemetry,
   WeaknessPracticeData,
 } from '../types/study';
 import { formatSubjectLabel } from '../data/samples';
+import {
+  computeSetMasteryPercent,
+  computeStudyStreak,
+  getTodayIsoDate,
+} from '../lib/storage';
 
 interface WeaknessDetectorViewProps {
   savedSets: StudySet[];
   activeSet: StudySet | null;
+  telemetry?: StudyTelemetry;
   isGeneratingPractice: boolean;
+  showFullProgress?: boolean;
   onGeneratePractice: (
     targetSet: StudySet,
     weakConcepts: string[],
     missedQuestions: string[]
   ) => void;
   onOpenStudySet?: (set: StudySet) => void;
+  onCompleteDailyChallenge?: () => void;
+  onNavigateView?: (view: AppView) => void;
+}
+
+function ProgressRing({
+  value,
+  size = 76,
+  stroke = 7,
+  color = '#641c32',
+}: {
+  value: number;
+  size?: number;
+  stroke?: number;
+  color?: string;
+}) {
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const clamped = Math.max(0, Math.min(100, value));
+  const offset = circumference - (clamped / 100) * circumference;
+
+  return (
+    <div
+      className="relative inline-flex shrink-0 items-center justify-center"
+      style={{ width: size, height: size }}
+    >
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="block -rotate-90"
+        aria-hidden="true"
+      >
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="#e8dcc8"
+          strokeWidth={stroke}
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          className="transition-all duration-700 ease-out"
+        />
+      </svg>
+      <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-sm font-bold text-[#202b43] tabular-nums">
+        {clamped}%
+      </span>
+    </div>
+  );
 }
 
 interface ConceptStat {
@@ -40,9 +111,13 @@ interface ConceptStat {
 export function WeaknessDetectorView({
   savedSets,
   activeSet,
+  telemetry,
   isGeneratingPractice,
+  showFullProgress = false,
   onGeneratePractice,
   onOpenStudySet,
+  onCompleteDailyChallenge,
+  onNavigateView,
 }: WeaknessDetectorViewProps) {
   const [practiceSelections, setPracticeSelections] = useState<Record<string, OptionKey>>({});
 
@@ -136,29 +211,42 @@ export function WeaknessDetectorView({
 
   const practiceData: WeaknessPracticeData | undefined = targetPracticeSet?.weaknessPractice;
 
-  if (!analytics.hasData) {
-    return (
-      <section className="stagger-rise rounded-2xl border border-rule bg-sheet p-8 text-center sm:p-12">
-        <Activity className="mx-auto h-10 w-10 text-[#641c32]" aria-hidden="true" />
-        <h2 className="font-display mt-3 text-2xl font-bold text-[#202b43]">
-          AI Weakness Detector
-        </h2>
-        <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-ink-muted">
-          No quiz attempts or flashcard ratings recorded yet. Lumen never invents student data —
-          complete a 3-question quiz or rate flashcards as Easy, Medium, or Hard to unlock your real
-          concept mastery heatmap and targeted revision plan.
-        </p>
-        {activeSet && onOpenStudySet && (
-          <button
-            type="button"
-            onClick={() => onOpenStudySet(activeSet)}
-            className="mt-5 inline-flex min-h-[42px] items-center rounded-xl bg-[#641c32] px-5 py-2 text-sm font-semibold text-[#f5ebd7] hover:bg-[#481224] cursor-pointer"
-          >
-            Take Active Chapter Quiz
-          </button>
-        )}
-      </section>
-    );
+  // Full My Progress summary metrics (derived strictly from real user records)
+  const streak = telemetry ? computeStudyStreak(telemetry.activeDates) : 0;
+  const today = getTodayIsoDate();
+  const challengeDoneToday = telemetry
+    ? telemetry.dailyChallengeCompletedDates.includes(today)
+    : false;
+  const totalQuizAttempts = savedSets.reduce((sum, s) => sum + (s.quizAttempts?.length || 0), 0);
+  const totalFlashcardsReviewed = savedSets.reduce(
+    (sum, s) => sum + (s.flashcards?.filter((c) => c.reviews > 0).length || 0),
+    0
+  );
+  const masteryValues = savedSets
+    .filter(
+      (s) =>
+        (s.quizAttempts?.length || 0) > 0 || (s.flashcards?.some((c) => c.reviews > 0) ?? false)
+    )
+    .map((s) => computeSetMasteryPercent(s));
+  const chapterMasteryAvg =
+    masteryValues.length > 0
+      ? Math.round(masteryValues.reduce((sum, v) => sum + v, 0) / masteryValues.length)
+      : 0;
+  const realWeakRecommendations: { set: StudySet; reason: string }[] = [];
+  for (const s of savedSets) {
+    const hardCards = (s.flashcards || []).filter((c) => c.lastRating === 'hard').length;
+    const latestQuiz = s.quizAttempts?.[0];
+    if (hardCards > 0) {
+      realWeakRecommendations.push({
+        set: s,
+        reason: `${hardCards} flashcard${hardCards > 1 ? 's' : ''} rated Hard`,
+      });
+    } else if (latestQuiz && latestQuiz.score < latestQuiz.total) {
+      realWeakRecommendations.push({
+        set: s,
+        reason: `Latest quiz ${latestQuiz.score}/${latestQuiz.total}`,
+      });
+    }
   }
 
   const heatColor = (pct: number) => {
@@ -167,8 +255,196 @@ export function WeaknessDetectorView({
     return 'border-coral-err/40 bg-coral-soft text-red-950';
   };
 
+  const progressOverviewBlock = showFullProgress ? (
+    <div className="space-y-5">
+      {/* Header Banner with Real Stats */}
+      <div className="overflow-hidden rounded-2xl border border-[#d4af61]/50 bg-gradient-to-br from-[#641c32] via-[#511528] to-[#202b43] p-6 text-[#f5ebd7] shadow-[0_18px_46px_-22px_rgba(32,43,67,0.52)] sm:p-7">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-medium tracking-[0.2em] text-[#d4af61] uppercase">
+              Lumen Learning Tracker
+            </p>
+            <h1 className="font-display mt-1.5 text-3xl font-bold tracking-tight text-[#f5ebd7] sm:text-4xl">
+              My Progress
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#f5ebd7]/82">
+              Track your real study streak, quiz scores, concept mastery heatmap, weak areas, and
+              targeted revision drills — all in one place.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:col-span-5">
+            <div className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs text-[#d4af61]">
+                <Flame className="h-4 w-4" aria-hidden="true" />
+                <span>Streak</span>
+              </div>
+              <p className="font-mono mt-1 text-2xl font-bold text-[#f5ebd7] tabular-nums">
+                {streak} {streak === 1 ? 'day' : 'days'}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs text-[#d4af61]">
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <span>Saved Sets</span>
+              </div>
+              <p className="font-mono mt-1 text-2xl font-bold text-[#f5ebd7] tabular-nums">
+                {savedSets.length}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-3.5">
+              <p className="text-xs text-[#d4af61]">Quizzes Taken</p>
+              <p className="font-mono mt-1 text-2xl font-bold text-[#f5ebd7] tabular-nums">
+                {totalQuizAttempts}
+              </p>
+            </div>
+            <div className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-3.5">
+              <p className="text-xs text-[#d4af61]">Cards Reviewed</p>
+              <p className="font-mono mt-1 text-2xl font-bold text-[#f5ebd7] tabular-nums">
+                {totalFlashcardsReviewed}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mastery Ring, Daily Challenge & Revision Priorities */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="flex items-center gap-4 sm:gap-5 rounded-2xl border border-rule bg-sheet p-5 lg:col-span-4">
+          <ProgressRing value={chapterMasteryAvg} />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-[#641c32]">Chapter Mastery</p>
+            <p className="font-display mt-0.5 text-lg font-bold text-[#202b43]">
+              {masteryValues.length > 0
+                ? `${masteryValues.length} assessed ${masteryValues.length === 1 ? 'chapter' : 'chapters'}`
+                : 'No quizzes yet'}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+              Calculated strictly from your completed quizzes and flashcard ratings.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-2xl border border-[#d4af61]/45 bg-[#f5ebd7]/55 p-5 lg:col-span-4">
+          <div>
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#641c32]">
+              <Target className="h-4 w-4" aria-hidden="true" />
+              <span>Daily Challenge</span>
+            </div>
+            <p className="mt-1.5 text-sm font-bold text-[#202b43]">
+              {challengeDoneToday
+                ? 'Daily challenge completed today!'
+                : 'Review 1 chapter quiz or 3 flashcards today'}
+            </p>
+            <p className="mt-1 text-xs text-[#202b43]/75">
+              {challengeDoneToday
+                ? 'Your study streak is updated for today.'
+                : 'Consistent short recall sessions lock textbook facts into memory.'}
+            </p>
+          </div>
+          <div className="mt-4">
+            {challengeDoneToday ? (
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-ok">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                Logged for {today}
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (activeSet && onOpenStudySet) {
+                    onOpenStudySet(activeSet);
+                  } else if (savedSets[0] && onOpenStudySet) {
+                    onOpenStudySet(savedSets[0]);
+                  } else if (onNavigateView) {
+                    onNavigateView('studio');
+                  }
+                  onCompleteDailyChallenge?.();
+                }}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#641c32] px-3.5 py-1.5 text-xs font-semibold text-[#f5ebd7] hover:bg-[#481224] cursor-pointer"
+              >
+                <span>Start Today&apos;s Session</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-rule bg-sheet p-5 lg:col-span-4">
+          <p className="text-xs font-semibold text-[#641c32]">Revision Recommendations</p>
+          {realWeakRecommendations.length > 0 ? (
+            <ul className="mt-2.5 space-y-2">
+              {realWeakRecommendations.slice(0, 3).map((rec) => (
+                <li key={rec.set.id} className="flex items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-[#202b43]">
+                      {rec.set.topic || formatSubjectLabel(rec.set.subject)}
+                    </p>
+                    <p className="text-[11px] text-coral-err">{rec.reason}</p>
+                  </div>
+                  {onOpenStudySet && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenStudySet(rec.set)}
+                      className="shrink-0 font-semibold text-[#641c32] hover:underline cursor-pointer"
+                    >
+                      Review
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+              Complete a chapter quiz or rate flashcards as Hard to receive personalized revision
+              priorities here.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  ) : null;
+
+  if (!analytics.hasData) {
+    return (
+      <section className="stagger-rise space-y-6">
+        {progressOverviewBlock}
+        <div className="rounded-2xl border border-rule bg-sheet p-8 text-center sm:p-12">
+          <Activity className="mx-auto h-10 w-10 text-[#641c32]" aria-hidden="true" />
+          <h2 className="font-display mt-3 text-2xl font-bold text-[#202b43]">
+            {showFullProgress ? 'Concept Mastery & Weakness Analysis' : 'Weakness Check'}
+          </h2>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-ink-muted">
+            No quiz attempts or flashcard ratings recorded yet. Lumen never invents student data —
+            complete a 3-question quiz or rate flashcards as Easy, Medium, or Hard to unlock your real
+            concept mastery heatmap and targeted revision plan.
+          </p>
+          {activeSet && onOpenStudySet ? (
+            <button
+              type="button"
+              onClick={() => onOpenStudySet(activeSet)}
+              className="mt-5 inline-flex min-h-[42px] items-center rounded-xl bg-[#641c32] px-5 py-2 text-sm font-semibold text-[#f5ebd7] hover:bg-[#481224] cursor-pointer"
+            >
+              Take Active Chapter Quiz
+            </button>
+          ) : (
+            onNavigateView && (
+              <button
+                type="button"
+                onClick={() => onNavigateView('studio')}
+                className="mt-5 inline-flex min-h-[42px] items-center rounded-xl bg-[#641c32] px-5 py-2 text-sm font-semibold text-[#f5ebd7] hover:bg-[#481224] cursor-pointer"
+              >
+                Create Your First Study Set
+              </button>
+            )
+          )}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="stagger-rise space-y-6">
+      {progressOverviewBlock}
       {/* Top summary strip */}
       <div className="rounded-2xl border border-[#d4af61]/45 bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -177,7 +453,7 @@ export function WeaknessDetectorView({
               Real Performance Analytics · {analytics.concepts.length} tracked concepts
             </p>
             <h2 className="font-display mt-0.5 text-2xl font-bold text-[#202b43]">
-              AI Weakness Detector
+              {showFullProgress ? 'Concept Mastery & Weakness Analysis' : 'Weakness Check'}
             </h2>
           </div>
 

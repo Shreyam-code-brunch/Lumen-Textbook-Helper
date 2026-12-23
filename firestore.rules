@@ -1,0 +1,416 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Hardened Global Helpers
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidLanguage(lang) {
+      return lang is string && lang in ['en', 'bn', 'hi'];
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data)
+        || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidBoundedStringList(value, minLen, maxLen) {
+      return value is list
+        && value.size() >= minLen
+        && value.size() <= maxLen
+        && (value.size() == 0 || value[0] is string);
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'fullName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'fullName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.fullName is string
+        && data.fullName.size() >= 1
+        && data.fullName.size() <= 120
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && isValidOptionalString(data, 'photoURL', 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserTelemetry(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'activeDates',
+          'dailyChallengeCompletedDates',
+          'totalReviews',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'activeDates',
+          'dailyChallengeCompletedDates',
+          'totalReviews',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidBoundedStringList(data.activeDates, 0, 120)
+        && isValidBoundedStringList(data.dailyChallengeCompletedDates, 0, 120)
+        && data.totalReviews is number
+        && data.totalReviews >= 0
+        && data.totalReviews <= 10000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudySetRecord(data, userId, setId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'subject',
+          'language',
+          'sourceText',
+          'createdAtIso',
+          'rapLines',
+          'cheatSheet',
+          'quiz',
+          'data',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'subject',
+          'topic',
+          'chapter',
+          'language',
+          'summary',
+          'sourceText',
+          'isFavorite',
+          'createdAtIso',
+          'lastStudiedAt',
+          'rapLines',
+          'cheatSheet',
+          'quiz',
+          'data',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == setId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.subject is string
+        && data.subject.size() >= 1
+        && data.subject.size() <= 100
+        && isValidOptionalString(data, 'topic', 200)
+        && isValidOptionalString(data, 'chapter', 200)
+        && isValidLanguage(data.language)
+        && isValidOptionalString(data, 'summary', 4000)
+        && data.sourceText is string
+        && data.sourceText.size() >= 1
+        && data.sourceText.size() <= 8000
+        && (!('isFavorite' in data) || data.isFavorite is bool)
+        && data.createdAtIso is string
+        && data.createdAtIso.size() >= 1
+        && data.createdAtIso.size() <= 40
+        && isValidOptionalString(data, 'lastStudiedAt', 40)
+        && isValidBoundedStringList(data.rapLines, 4, 4)
+        && isValidBoundedStringList(data.cheatSheet, 3, 3)
+        && data.quiz is list
+        && data.quiz.size() == 3
+        && data.quiz[0] is map
+        && data.data is map
+        && data.data.keys().size() <= 20
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAssistantSessionRecord(data, userId, sessionId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'title',
+          'mode',
+          'selectedDocId',
+          'language',
+          'messages',
+          'createdAtIso',
+          'updatedAtIso',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'title',
+          'mode',
+          'selectedDocId',
+          'language',
+          'messages',
+          'createdAtIso',
+          'updatedAtIso',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == sessionId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 160
+        && data.mode is string
+        && data.mode in ['textbook', 'general']
+        && data.selectedDocId is string
+        && data.selectedDocId.size() >= 1
+        && data.selectedDocId.size() <= 128
+        && isValidLanguage(data.language)
+        && data.messages is list
+        && data.messages.size() <= 60
+        && (data.messages.size() == 0 || data.messages[0] is map)
+        && data.createdAtIso is string
+        && data.createdAtIso.size() >= 1
+        && data.createdAtIso.size() <= 40
+        && data.updatedAtIso is string
+        && data.updatedAtIso.size() >= 1
+        && data.updatedAtIso.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuickNote(data, userId, noteId) {
+      return data.keys().hasAll(['id', 'ownerId', 'content', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'content', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == noteId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.content is string
+        && data.content.size() <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // /users/{userId} — Private Student Profile (PII isolated to owner)
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && request.auth.token.email is string
+        && incoming().email == request.auth.token.email.lower()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'photoURL', 'updatedAt']);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // -----------------------------------------------------------------------
+      // /users/{userId}/meta/{metaId} — Compact Streak & Review Telemetry
+      // -----------------------------------------------------------------------
+      match /meta/{metaId} {
+        allow get: if isValidId(userId) && isValidId(metaId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && metaId == 'telemetry'
+          && isValidUserTelemetry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && metaId == 'telemetry'
+          && isValidUserTelemetry(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'activeDates',
+            'dailyChallengeCompletedDates',
+            'totalReviews',
+            'updatedAt'
+          ])
+          && parentUserExists(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && metaId == 'telemetry';
+      }
+
+      // -----------------------------------------------------------------------
+      // /users/{userId}/studySets/{setId} — Saved Study Sets
+      // -----------------------------------------------------------------------
+      match /studySets/{setId} {
+        allow get: if isValidId(userId) && isValidId(setId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(setId)
+          && isValidStudySetRecord(incoming(), userId, setId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(setId)
+          && isValidStudySetRecord(incoming(), userId, setId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'subject',
+            'topic',
+            'chapter',
+            'language',
+            'summary',
+            'sourceText',
+            'isFavorite',
+            'lastStudiedAt',
+            'rapLines',
+            'cheatSheet',
+            'quiz',
+            'data',
+            'updatedAt'
+          ])
+          && parentUserExists(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(setId);
+      }
+
+      // -----------------------------------------------------------------------
+      // /users/{userId}/assistantSessions/{sessionId} — Ask Lumen Chat History
+      // -----------------------------------------------------------------------
+      match /assistantSessions/{sessionId} {
+        allow get: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(sessionId)
+          && isValidAssistantSessionRecord(incoming(), userId, sessionId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(sessionId)
+          && isValidAssistantSessionRecord(incoming(), userId, sessionId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'mode',
+            'selectedDocId',
+            'language',
+            'messages',
+            'updatedAtIso',
+            'updatedAt'
+          ])
+          && parentUserExists(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(sessionId);
+      }
+
+      // -----------------------------------------------------------------------
+      // /users/{userId}/quickNotes/{noteId} — Scratchpad Notes
+      // -----------------------------------------------------------------------
+      match /quickNotes/{noteId} {
+        allow get: if isValidId(userId) && isValidId(noteId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isValidQuickNote(incoming(), userId, noteId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isValidQuickNote(incoming(), userId, noteId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt'])
+          && parentUserExists(userId);
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(noteId);
+      }
+    }
+  }
+}

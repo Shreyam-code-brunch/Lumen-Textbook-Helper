@@ -1,0 +1,339 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private student profile storing account identity and PII. Strictly isolated to the owning user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified account email address (PII)."
+        },
+        "photoURL": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional avatar image URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account profile was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": ["userId", "fullName", "email", "createdAt", "updatedAt"]
+    },
+    "UserTelemetry": {
+      "title": "UserTelemetry",
+      "description": "Compact study streak and review count metadata stored under /users/{userId}/meta/telemetry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning student."
+        },
+        "activeDates": {
+          "type": "array",
+          "description": "Bounded list of up to 120 YYYY-MM-DD study activity dates."
+        },
+        "dailyChallengeCompletedDates": {
+          "type": "array",
+          "description": "Bounded list of up to 120 YYYY-MM-DD daily challenge completion dates."
+        },
+        "totalReviews": {
+          "type": "number",
+          "description": "Cumulative quiz/flashcard review count."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["ownerId", "activeDates", "dailyChallengeCompletedDates", "totalReviews", "createdAt", "updatedAt"]
+    },
+    "StudySetRecord": {
+      "title": "StudySetRecord",
+      "description": "A single saved study set generated from textbook content, stored per document to stay compact and well under 1 MB.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Study set document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning student."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Detected or assigned subject name."
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Optional topic title."
+        },
+        "chapter": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Optional chapter label."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "bn", "hi"],
+          "description": "Study set language code."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4000,
+          "description": "Optional concise summary."
+        },
+        "sourceText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000,
+          "description": "Source textbook excerpt."
+        },
+        "isFavorite": {
+          "type": "boolean",
+          "description": "Whether the student pinned/favorited this set."
+        },
+        "createdAtIso": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "ISO date string for display sorting."
+        },
+        "lastStudiedAt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "ISO date string of last interaction."
+        },
+        "rapLines": {
+          "type": "array",
+          "description": "Exactly 4 mnemonic rap lines."
+        },
+        "cheatSheet": {
+          "type": "array",
+          "description": "Exactly 3 cheat-sheet bullets."
+        },
+        "quiz": {
+          "type": "array",
+          "description": "Exactly 3 quiz question maps."
+        },
+        "data": {
+          "type": "object",
+          "description": "Optional structured study extensions (story, flashcards, mindMap, quizAttempts, weaknessPractice, visualLab, literature, grammar, writingLab, diagrams, pageLabels) stored as native Firestore maps/lists."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "subject",
+        "language",
+        "sourceText",
+        "createdAtIso",
+        "rapLines",
+        "cheatSheet",
+        "quiz",
+        "data",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AssistantSessionRecord": {
+      "title": "AssistantSessionRecord",
+      "description": "An Ask Lumen chat session owned by a single student.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Chat session document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning student."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Short session title."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["textbook", "general"],
+          "description": "Assistant grounding mode."
+        },
+        "selectedDocId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Target study set ID, 'active', or 'all'."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "bn", "hi"],
+          "description": "Chat language code."
+        },
+        "messages": {
+          "type": "array",
+          "description": "Bounded list of up to 60 chat message maps."
+        },
+        "createdAtIso": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "ISO date string when chat started."
+        },
+        "updatedAtIso": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "ISO date string of latest message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "mode",
+        "selectedDocId",
+        "language",
+        "messages",
+        "createdAtIso",
+        "updatedAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuickNote": {
+      "title": "QuickNote",
+      "description": "Personal scratchpad note owned by a single student.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Note document ID (e.g., scratchpad)."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning student."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10000,
+          "description": "Plain text scratchpad contents."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["id", "ownerId", "content", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profile documents containing PII (email). Owner-only read/write."
+    },
+    "/users/{userId}/meta/{metaId}": {
+      "schema": { "$ref": "#/entities/UserTelemetry" },
+      "description": "Compact streak and review telemetry document (metaId = 'telemetry')."
+    },
+    "/users/{userId}/studySets/{setId}": {
+      "schema": { "$ref": "#/entities/StudySetRecord" },
+      "description": "Saved textbook study sets owned by userId."
+    },
+    "/users/{userId}/assistantSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AssistantSessionRecord" },
+      "description": "Ask Lumen chat session history owned by userId."
+    },
+    "/users/{userId}/quickNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/QuickNote" },
+      "description": "Personal scratchpad notes owned by userId."
+    }
+  }
+}

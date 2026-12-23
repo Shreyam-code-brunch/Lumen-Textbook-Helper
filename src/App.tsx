@@ -2049,11 +2049,18 @@ export default function App() {
               <WeaknessDetectorView
                 savedSets={savedSets}
                 activeSet={currentSet}
+                telemetry={telemetry}
+                showFullProgress
                 isGeneratingPractice={isGeneratingWeakness}
                 onGeneratePractice={(targetSet, weak, missed) =>
                   void handleGenerateWeaknessPractice(targetSet, weak, missed)
                 }
                 onOpenStudySet={(set) => handleSelectSaved(set, 'overview')}
+                onCompleteDailyChallenge={handleCompleteDailyChallenge}
+                onNavigateView={(view) => {
+                  setActiveView(view);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               />
             </div>
           )}

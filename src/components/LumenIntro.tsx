@@ -64,7 +64,7 @@ const ORBIT_PARTICLES = [
 ];
 
 const FEATURE_PAGES = [
-  { cls: 'lumen-cin-leaf-1', num: '01', title: 'AI Summary', subtitle: 'Clear chapter overview', accent: '#15803d', barW: '86%' },
+  { cls: 'lumen-cin-leaf-1', num: '01', title: 'Smart Summary', subtitle: 'Clear chapter overview', accent: '#15803d', barW: '86%' },
   { cls: 'lumen-cin-leaf-2', num: '02', title: 'Key Concepts', subtitle: 'Auto-classified terms', accent: '#1d4ed8', barW: '74%' },
   { cls: 'lumen-cin-leaf-3', num: '03', title: 'Educational Rap', subtitle: '4-bar rhythmic memory', accent: '#0369a1', barW: '92%' },
   { cls: 'lumen-cin-leaf-4', num: '04', title: 'Visual Diagrams', subtitle: 'Flows, curves & cycles', accent: '#b45309', barW: '78%' },

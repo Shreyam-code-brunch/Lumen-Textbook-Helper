@@ -4,9 +4,9 @@ import {
   Menu,
   X,
   Home,
+  LayoutGrid,
   BookOpen,
-  CheckSquare,
-  Layers,
+  Atom,
   BarChart3,
   User as UserIcon,
   LogIn,
@@ -29,10 +29,10 @@ type NavIconComponent = ComponentType<{ className?: string }>;
 
 const PRIMARY_NAV_ITEMS: { id: AppView; label: string; icon: NavIconComponent }[] = [
   { id: 'studio', label: 'Home', icon: Home },
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
   { id: 'library', label: 'Study Notes', icon: BookOpen },
-  { id: 'weakness', label: 'Practice Quiz', icon: CheckSquare },
-  { id: 'visuals', label: 'Flashcards', icon: Layers },
-  { id: 'dashboard', label: 'My Progress', icon: BarChart3 },
+  { id: 'visuals', label: 'Visuals', icon: Atom },
+  { id: 'weakness', label: 'My Progress', icon: BarChart3 },
   { id: 'assistant', label: 'Ask Lumen', icon: AskLumenChatIcon },
 ];
 

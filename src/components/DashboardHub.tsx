@@ -9,8 +9,6 @@ import {
   Library,
   Sparkles,
   ArrowRight,
-  CheckCircle2,
-  Target,
   Feather,
   Landmark,
   TrendingUp,
@@ -20,7 +18,6 @@ import { AppView, StudySet, StudyTelemetry, StudyToolTab } from '../types/study'
 import {
   computeSetMasteryPercent,
   computeStudyStreak,
-  getTodayIsoDate,
 } from '../lib/storage';
 import { formatSubjectLabel } from '../data/samples';
 
@@ -37,52 +34,6 @@ interface DashboardHubProps {
   onOpenReactions?: () => void;
   highlightSubjectsSignal?: number;
   onSubjectsHighlightDone?: () => void;
-}
-
-function ProgressRing({ value, size = 80, stroke = 7, color = '#641c32' }: { value: number; size?: number; stroke?: number; color?: string }) {
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const clamped = Math.max(0, Math.min(100, value));
-  const offset = circumference - (clamped / 100) * circumference;
-
-  return (
-    <div
-      className="relative inline-flex shrink-0 items-center justify-center"
-      style={{ width: size, height: size }}
-    >
-      <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        className="block -rotate-90"
-        aria-hidden="true"
-      >
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="#e8dcc8"
-          strokeWidth={stroke}
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke={color}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          className="transition-all duration-700 ease-out"
-        />
-      </svg>
-      <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-sm font-bold text-[#202b43] tabular-nums">
-        {clamped}%
-      </span>
-    </div>
-  );
 }
 
 export function DashboardHub({
@@ -123,43 +74,15 @@ export function DashboardHub({
   }, [highlightSubjectsSignal, onSubjectsHighlightDone]);
 
   const streak = computeStudyStreak(telemetry.activeDates);
-  const today = getTodayIsoDate();
-  const challengeDoneToday = telemetry.dailyChallengeCompletedDates.includes(today);
 
   const continueSet = activeSet || savedSets[0] || null;
   const recentSets = savedSets.slice(0, 4);
-
-  const masteryValues = savedSets
-    .filter((s) => (s.quizAttempts?.length || 0) > 0 || (s.flashcards?.some((c) => c.reviews > 0) ?? false))
-    .map((s) => computeSetMasteryPercent(s));
-  const overallMastery =
-    masteryValues.length > 0
-      ? Math.round(masteryValues.reduce((sum, v) => sum + v, 0) / masteryValues.length)
-      : 0;
 
   const totalQuizAttempts = savedSets.reduce((sum, s) => sum + (s.quizAttempts?.length || 0), 0);
   const totalFlashcardsReviewed = savedSets.reduce(
     (sum, s) => sum + (s.flashcards?.filter((c) => c.reviews > 0).length || 0),
     0
   );
-
-  // Real revision recommendations strictly from recorded mistakes / hard cards
-  const realWeakRecommendations: { set: StudySet; reason: string }[] = [];
-  for (const s of savedSets) {
-    const hardCards = (s.flashcards || []).filter((c) => c.lastRating === 'hard').length;
-    const latestQuiz = s.quizAttempts?.[0];
-    if (hardCards > 0) {
-      realWeakRecommendations.push({
-        set: s,
-        reason: `${hardCards} flashcard${hardCards > 1 ? 's' : ''} rated Hard`,
-      });
-    } else if (latestQuiz && latestQuiz.score < latestQuiz.total) {
-      realWeakRecommendations.push({
-        set: s,
-        reason: `Latest quiz ${latestQuiz.score}/${latestQuiz.total}`,
-      });
-    }
-  }
 
   const quickTools = [
     {
@@ -198,10 +121,10 @@ export function DashboardHub({
       action: () => (onOpenReactions ? onOpenReactions() : onNavigateView('visuals')),
     },
     {
-      label: 'Weakness Check',
-      desc: 'Real heatmap',
+      label: 'My Progress',
+      desc: 'Mastery & weak areas',
       icon: Activity,
-      color: 'text-[#dc2626]',
+      color: 'text-[#641c32]',
       action: () => onNavigateView('weakness'),
     },
     {
@@ -256,7 +179,7 @@ export function DashboardHub({
             <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-[#f5ebd7] sm:text-4xl">
               {continueSet
                 ? `Continue studying ${continueSet.topic || formatSubjectLabel(continueSet.subject)}`
-                : 'Your Personal AI Study Desk'}
+                : 'Your Personal Study Desk'}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#f5ebd7]/80">
               {continueSet
@@ -295,7 +218,12 @@ export function DashboardHub({
           </div>
 
           <div className="grid grid-cols-2 gap-3 lg:col-span-4">
-            <div className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 backdrop-blur-xs">
+            <button
+              type="button"
+              onClick={() => onNavigateView('weakness')}
+              aria-label="Open My Progress to view study streak"
+              className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 text-left backdrop-blur-xs transition-colors hover:border-[#d4af61]/70 hover:bg-[#f5ebd7]/20 cursor-pointer"
+            >
               <div className="flex items-center gap-1.5 text-xs text-[#d4af61]">
                 <Flame className="h-4 w-4" aria-hidden="true" />
                 <span>Streak</span>
@@ -303,8 +231,13 @@ export function DashboardHub({
               <p className="font-mono mt-1 text-2xl font-bold text-[#f5ebd7] tabular-nums">
                 {streak} {streak === 1 ? 'day' : 'days'}
               </p>
-            </div>
-            <div className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 backdrop-blur-xs">
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigateView('library')}
+              aria-label="Open Study Notes library"
+              className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 text-left backdrop-blur-xs transition-colors hover:border-[#d4af61]/70 hover:bg-[#f5ebd7]/20 cursor-pointer"
+            >
               <div className="flex items-center gap-1.5 text-xs text-[#d4af61]">
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
                 <span>Saved Sets</span>
@@ -312,19 +245,29 @@ export function DashboardHub({
               <p className="font-mono mt-1 text-2xl font-bold text-[#f5ebd7] tabular-nums">
                 {savedSets.length}
               </p>
-            </div>
-            <div className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 backdrop-blur-xs">
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigateView('weakness')}
+              aria-label="Open My Progress to view quizzes taken"
+              className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 text-left backdrop-blur-xs transition-colors hover:border-[#d4af61]/70 hover:bg-[#f5ebd7]/20 cursor-pointer"
+            >
               <p className="text-xs text-[#d4af61]">Quizzes Taken</p>
               <p className="font-mono mt-1 text-2xl font-bold text-[#f5ebd7] tabular-nums">
                 {totalQuizAttempts}
               </p>
-            </div>
-            <div className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 backdrop-blur-xs">
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigateView('weakness')}
+              aria-label="Open My Progress to view cards reviewed"
+              className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 text-left backdrop-blur-xs transition-colors hover:border-[#d4af61]/70 hover:bg-[#f5ebd7]/20 cursor-pointer"
+            >
               <p className="text-xs text-[#d4af61]">Cards Reviewed</p>
               <p className="font-mono mt-1 text-2xl font-bold text-[#f5ebd7] tabular-nums">
                 {totalFlashcardsReviewed}
               </p>
-            </div>
+            </button>
           </div>
         </div>
       </div>
@@ -403,95 +346,26 @@ export function DashboardHub({
         </div>
       </div>
 
-      {/* Analytics Row: Mastery Ring, Daily Challenge, Revision Recommendations */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="flex items-center gap-4 sm:gap-5 rounded-2xl border border-rule bg-sheet p-5 lg:col-span-4">
-          <ProgressRing value={overallMastery} />
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-[#641c32]">Chapter Mastery</p>
-            <p className="font-display mt-0.5 text-lg font-bold text-[#202b43]">
-              {masteryValues.length > 0
-                ? `${masteryValues.length} assessed ${masteryValues.length === 1 ? 'chapter' : 'chapters'}`
-                : 'No quizzes yet'}
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-              Calculated strictly from your completed quizzes and flashcard ratings.
-            </p>
-          </div>
+      {/* Direct link to merged My Progress & Weakness Analysis */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#d4af61]/45 bg-[#f5ebd7]/50 p-5">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-[#641c32]">Mastery, Heatmap &amp; Drills</p>
+          <p className="font-display mt-0.5 text-base font-bold text-[#202b43]">
+            Track your progress and weak areas in My Progress
+          </p>
+          <p className="mt-0.5 text-xs text-[#202b43]/75">
+            View your chapter mastery ring, daily challenge, quiz accuracy trend, and targeted
+            revision plans.
+          </p>
         </div>
-
-        <div className="flex flex-col justify-between rounded-2xl border border-[#d4af61]/45 bg-[#f5ebd7]/55 p-5 lg:col-span-4">
-          <div>
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#641c32]">
-              <Target className="h-4 w-4" aria-hidden="true" />
-              <span>Daily Challenge</span>
-            </div>
-            <p className="mt-1.5 text-sm font-bold text-[#202b43]">
-              {challengeDoneToday
-                ? 'Daily challenge completed today!'
-                : 'Review 1 chapter quiz or 3 flashcards today'}
-            </p>
-            <p className="mt-1 text-xs text-[#202b43]/75">
-              {challengeDoneToday
-                ? 'Your study streak is updated for today.'
-                : 'Consistent short recall sessions lock textbook facts into memory.'}
-            </p>
-          </div>
-          <div className="mt-4">
-            {challengeDoneToday ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-ok">
-                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                Logged for {today}
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  if (continueSet) {
-                    onResumeSet(continueSet, 'flashcards');
-                  } else {
-                    onNavigateView('studio');
-                  }
-                  onCompleteDailyChallenge();
-                }}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#202b43] px-3.5 py-1.5 text-xs font-semibold text-[#f5ebd7] hover:bg-[#172033] cursor-pointer"
-              >
-                <span>Start Today&apos;s Session</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-rule bg-sheet p-5 lg:col-span-4">
-          <p className="text-xs font-semibold text-[#641c32]">Revision Recommendations</p>
-          {realWeakRecommendations.length > 0 ? (
-            <ul className="mt-2.5 space-y-2">
-              {realWeakRecommendations.slice(0, 3).map((rec) => (
-                <li key={rec.set.id} className="flex items-center justify-between gap-2 text-xs">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-[#202b43]">
-                      {rec.set.topic || formatSubjectLabel(rec.set.subject)}
-                    </p>
-                    <p className="text-[11px] text-coral-err">{rec.reason}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onResumeSet(rec.set, 'weakness')}
-                    className="shrink-0 font-semibold text-[#641c32] hover:underline cursor-pointer"
-                  >
-                    Drill
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-              Complete a chapter quiz or rate flashcards as Hard to receive personalized revision
-              priorities here.
-            </p>
-          )}
-        </div>
+        <button
+          type="button"
+          onClick={() => onNavigateView('weakness')}
+          className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl bg-[#641c32] px-4 py-2 text-xs font-semibold text-[#f5ebd7] transition-colors hover:bg-[#481224] cursor-pointer"
+        >
+          <span>Open My Progress</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
       </div>
 
       {/* Recent Textbooks */}
