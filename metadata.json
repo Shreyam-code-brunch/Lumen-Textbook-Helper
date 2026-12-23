@@ -1,0 +1,6 @@
+{
+  "name": "Lumen Textbook Helper",
+  "description": "Turn any textbook paragraph or study context into a 4-line rap, 3-bullet cheat sheet, and live 3-question memory quiz with automatic subject classification.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
