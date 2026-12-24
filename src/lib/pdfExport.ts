@@ -204,7 +204,7 @@ async function generateIndicPdfReport(
   // Brand Header
   setFont(20, '700');
   ctx.fillStyle = '#182230';
-  ctx.fillText('Lumen - Textbook Helper', MARGIN, y);
+  ctx.fillText('Lumen Textbook Helper', MARGIN, y);
 
   setFont(9.5, '600');
   ctx.fillStyle = '#526071';
@@ -532,7 +532,7 @@ async function generateIndicPdfReport(
       pCtx.fillStyle = '#526071';
       pCtx.textAlign = 'left';
       pCtx.textBaseline = 'top';
-      pCtx.fillText('Lumen - Textbook Helper — Study & Quiz Report', MARGIN, PAGE_H - 25);
+      pCtx.fillText('Lumen Textbook Helper — Study & Quiz Report', MARGIN, PAGE_H - 25);
       pCtx.textAlign = 'right';
       pCtx.fillText(`Page ${idx + 1} of ${totalPages}`, PAGE_W - MARGIN, PAGE_H - 25);
     }
@@ -647,7 +647,7 @@ export async function downloadStudyPdfReport(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(20);
   doc.setTextColor(...ink);
-  doc.text('Lumen - Textbook Helper', margin, y);
+  doc.text('Lumen Textbook Helper', margin, y);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
@@ -968,7 +968,7 @@ export async function downloadStudyPdfReport(
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(...muted);
-    doc.text('Lumen - Textbook Helper - Study & Quiz Report', margin, pageHeight - 20);
+    doc.text('Lumen Textbook Helper - Study & Quiz Report', margin, pageHeight - 20);
     doc.text(`Page ${p} of ${pageCount}`, pageWidth - margin, pageHeight - 20, {
       align: 'right',
     });

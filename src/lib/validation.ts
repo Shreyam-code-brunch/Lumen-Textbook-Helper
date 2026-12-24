@@ -1,5 +1,5 @@
 export const MIN_PARAGRAPH_CHARS = 50;
-export const MAX_PARAGRAPH_CHARS = 3000;
+export const MAX_PARAGRAPH_CHARS = 6000;
 export const MIN_WORD_COUNT = 10;
 
 export interface ValidationResult {

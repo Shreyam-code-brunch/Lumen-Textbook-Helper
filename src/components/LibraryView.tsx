@@ -22,6 +22,7 @@ interface LibraryViewProps {
   onRenameSet: (id: string, topic: string, chapter?: string) => void;
   onDeleteSet: (id: string) => void;
   onGoToStudio: () => void;
+  onNotify?: (kind: 'ok' | 'error', message: string) => void;
 }
 
 const COVER_STYLES = [
@@ -40,6 +41,7 @@ export function LibraryView({
   onRenameSet,
   onDeleteSet,
   onGoToStudio,
+  onNotify,
 }: LibraryViewProps) {
   const [search, setSearch] = useState('');
   const [selectedSubject, setSelectedSubject] = useState<string>('ALL');
@@ -97,7 +99,7 @@ export function LibraryView({
         </button>
       </div>
 
-      <QuickNotesPad />
+      <QuickNotesPad onNotify={onNotify} />
 
       {/* Search & Subject Filters */}
       <div className="flex flex-col gap-3 rounded-2xl border border-rule bg-sheet p-4 sm:flex-row sm:items-center sm:justify-between">

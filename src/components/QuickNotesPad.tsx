@@ -16,6 +16,7 @@ export function QuickNotesPad({ onNotify }: QuickNotesPadProps) {
     }
   });
   const [savedStatus, setSavedStatus] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
     try {
@@ -36,13 +37,15 @@ export function QuickNotesPad({ onNotify }: QuickNotesPadProps) {
     }
   };
 
-  const handleClear = () => {
-    if (!noteText.trim()) return;
-    if (window.confirm('Clear all scratch notes?')) {
-      setNoteText('');
+  const handleClearConfirmed = () => {
+    setNoteText('');
+    setConfirmClear(false);
+    try {
       localStorage.removeItem(STORAGE_KEY);
-      onNotify?.('ok', 'Cleared scratch pad.');
+    } catch {
+      // ignore
     }
+    onNotify?.('ok', 'Cleared scratch pad.');
   };
 
   return (
@@ -56,15 +59,38 @@ export function QuickNotesPad({ onNotify }: QuickNotesPadProps) {
           <span className="font-mono text-[11px] text-ink-muted tabular-nums">
             {noteText.length} chars
           </span>
-          <button
-            type="button"
-            onClick={handleClear}
-            disabled={!noteText.trim()}
-            title="Clear notes"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:bg-black/5 hover:text-coral-err disabled:opacity-40 cursor-pointer"
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+          {confirmClear ? (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleClearConfirmed}
+                className="rounded-md bg-coral-err px-2 py-0.5 text-[10px] font-semibold text-white hover:opacity-90 cursor-pointer"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                className="rounded-md border border-rule bg-paper px-2 py-0.5 text-[10px] font-medium text-ink-muted hover:text-ink cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                if (!noteText.trim()) return;
+                setConfirmClear(true);
+              }}
+              disabled={!noteText.trim()}
+              title="Clear notes"
+              aria-label="Clear scratch notes"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:bg-black/5 hover:text-coral-err disabled:opacity-40 cursor-pointer"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
 

@@ -26,6 +26,7 @@ interface DashboardHubProps {
   activeSet: StudySet | null;
   telemetry: StudyTelemetry;
   onResumeSet: (set: StudySet, tab?: StudyToolTab) => void;
+  onOpenQuickTool?: (tab: 'story' | 'flashcards' | 'mindmap') => void;
   onNavigateView: (view: AppView) => void;
   onOpenScanner: () => void;
   onCompleteDailyChallenge: () => void;
@@ -41,6 +42,7 @@ export function DashboardHub({
   activeSet,
   telemetry,
   onResumeSet,
+  onOpenQuickTool,
   onNavigateView,
   onOpenScanner,
   onCompleteDailyChallenge,
@@ -94,24 +96,39 @@ export function DashboardHub({
     },
     {
       label: 'Story Mode',
-      desc: '60s narrative',
+      desc: continueSet ? 'Open 60s narrative' : 'Create & watch story',
       icon: Sparkles,
       color: 'text-[#9c7426]',
-      action: () => (continueSet ? onResumeSet(continueSet, 'story') : onNavigateView('studio')),
+      action: () =>
+        onOpenQuickTool
+          ? onOpenQuickTool('story')
+          : continueSet
+            ? onResumeSet(continueSet, 'story')
+            : onNavigateView('studio'),
     },
     {
       label: 'Flashcards',
-      desc: '3D active recall',
+      desc: continueSet ? 'Open 3D active recall' : 'Create & flip cards',
       icon: Layers,
       color: 'text-[#9c7426]',
-      action: () => (continueSet ? onResumeSet(continueSet, 'flashcards') : onNavigateView('studio')),
+      action: () =>
+        onOpenQuickTool
+          ? onOpenQuickTool('flashcards')
+          : continueSet
+            ? onResumeSet(continueSet, 'flashcards')
+            : onNavigateView('studio'),
     },
     {
       label: 'Mind Map',
-      desc: 'Concept web',
+      desc: continueSet ? 'Open concept web' : 'Create & explore map',
       icon: GitFork,
       color: 'text-[#202b43]',
-      action: () => (continueSet ? onResumeSet(continueSet, 'mindmap') : onNavigateView('studio')),
+      action: () =>
+        onOpenQuickTool
+          ? onOpenQuickTool('mindmap')
+          : continueSet
+            ? onResumeSet(continueSet, 'mindmap')
+            : onNavigateView('studio'),
     },
     {
       label: 'Chemical Reactions',
@@ -149,7 +166,7 @@ export function DashboardHub({
       desc: 'Poetry, prose, grammar exercises & writing',
       icon: Feather,
       color: 'text-[#641c32]',
-      action: () => (continueSet ? onResumeSet(continueSet, 'literature') : onOpenLiterature()),
+      action: () => onOpenLiterature(),
     },
     {
       label: 'History & Geography',

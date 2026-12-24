@@ -15,7 +15,7 @@ function sectionToView(section?: string): AppView | null {
   if (s.includes('history') || s.includes('geography') || s.includes('humanit')) return 'humanities';
   if (s.includes('commerce') || s.includes('econom') || s.includes('account')) return 'commerce';
   if (s.includes('studio')) return 'studio';
-  if (s.includes('assistant')) return 'assistant';
+  if (s.includes('assistant') || s.includes('lumen')) return 'assistant';
   return null;
 }
 

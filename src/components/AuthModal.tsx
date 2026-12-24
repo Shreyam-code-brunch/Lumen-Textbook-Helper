@@ -154,7 +154,7 @@ export function AuthModal({
           </h2>
           <p className="mt-1 text-xs text-ink-muted">
             {mode === 'signup'
-              ? 'Join the AI-powered textbook study platform'
+              ? 'Join the smart textbook study platform'
               : mode === 'forgot'
                 ? 'Enter your email to receive recovery instructions'
                 : 'Sign in to access your saved notes, flashcards and progress'}

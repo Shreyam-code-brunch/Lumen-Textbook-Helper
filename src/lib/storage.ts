@@ -12,7 +12,7 @@ import {
 const STORAGE_KEY = 'textbook-helper:saved-sets:v1';
 const TELEMETRY_KEY = 'textbook-helper:telemetry:v1';
 const ASSISTANT_SESSIONS_KEY = 'textbook-helper:assistant-sessions:v1';
-const MAX_SAVED_SETS = 25;
+const MAX_SAVED_SETS = 50;
 const MAX_ASSISTANT_SESSIONS = 20;
 
 export function getTodayIsoDate(): string {
@@ -87,10 +87,16 @@ export function loadSavedSets(): StudySet[] {
 }
 
 export function persistSavedSets(sets: StudySet[]): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sets.slice(0, MAX_SAVED_SETS)));
-  } catch {
-    // Ignore storage quota errors gracefully
+  let limit = Math.min(sets.length, MAX_SAVED_SETS);
+  while (limit >= 0) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sets.slice(0, limit)));
+      return;
+    } catch {
+      if (limit === 0) return;
+      // Progressively drop oldest sets if browser storage quota is full
+      limit = limit > 10 ? limit - 5 : limit - 1;
+    }
   }
 }
 

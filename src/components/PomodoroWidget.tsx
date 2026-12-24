@@ -697,7 +697,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
 
   const handleResetPosition = () => {
     setDockPos(null);
-    onNotify?.('ok', 'Timer snapped back to bottom-right corner.');
+    onNotify?.('ok', 'Timer snapped back to its default corner.');
   };
 
   const totalDuration = getPhaseDurationSeconds(phase, settings);
@@ -730,7 +730,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
   const availableCardHeight = Math.max(260, Math.min(vh - 76, openBelow ? spaceBelow : spaceAbove));
 
   const cardWidth = Math.min(320, Math.max(260, vw - 24));
-  const pillLeft = dockPos ? dockPos.x : vw - pillApproxW - 20;
+  const pillLeft = dockPos ? dockPos.x : vw < 640 ? 12 : vw - pillApproxW - 20;
   const minLeftOffset = 12 - pillLeft;
   const maxLeftOffset = vw - 12 - cardWidth - pillLeft;
   const preferredLeftOffset = pillLeft < vw * 0.5 ? 0 : pillApproxW - cardWidth;
@@ -759,7 +759,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
       {/* Movable Floating Timer Anchor */}
       <div
         className={`no-print fixed z-40 select-none ${
-          dockPos ? '' : 'right-4 bottom-4 sm:right-5 sm:bottom-5'
+          dockPos ? '' : 'left-3 bottom-3.5 sm:left-auto sm:right-5 sm:bottom-5'
         }`}
         style={dockPos ? { left: `${dockPos.x}px`, top: `${dockPos.y}px` } : undefined}
       >
@@ -1192,7 +1192,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                 ? 'Minimize study timer (drag to move)'
                 : `Open study timer (${formatClock(secondsLeft)} remaining, drag to move)`
             }
-            className={`group inline-flex h-11 items-center gap-2 rounded-full border px-3.5 shadow-[0_10px_28px_-10px_rgba(32,43,67,0.38)] backdrop-blur-md transition-colors touch-none ${
+            className={`group inline-flex h-10 sm:h-11 items-center gap-1.5 sm:gap-2 rounded-full border px-2.5 sm:px-3.5 shadow-[0_10px_28px_-10px_rgba(32,43,67,0.38)] backdrop-blur-md transition-colors touch-none ${
               isDraggingDock ? 'cursor-grabbing scale-[1.03]' : 'cursor-grab'
             } ${
               isRunning

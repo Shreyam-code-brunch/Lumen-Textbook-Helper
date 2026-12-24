@@ -955,7 +955,7 @@ export function ComputerCodingLab({
                 className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#202b43] px-3.5 text-xs font-semibold text-[#f5ebd7] hover:bg-[#172033] shrink-0 cursor-pointer"
               >
                 <MessageSquare className="h-3.5 w-3.5 text-[#d4af61]" aria-hidden="true" />
-                <span>Quiz Me with AI</span>
+                <span>Quiz Me with Lumen</span>
               </button>
             )}
           </div>

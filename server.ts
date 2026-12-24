@@ -134,8 +134,8 @@ function getCliFlag(name: string): string | undefined {
 
 const PORT = Number(getCliFlag('port') || process.env.PORT || 3000);
 const HOST = getCliFlag('host') || '0.0.0.0';
-const MODEL_NAME = 'gemini-helium';
-const FALLBACK_MODEL = 'gemini-3.5-flash-lite';
+const MODEL_NAME = 'gemini-3.5-flash-lite';
+const FALLBACK_MODEL = 'gemini-helium';
 const MODEL_CHAIN = [MODEL_NAME, FALLBACK_MODEL];
 const modelCooldownUntil = new Map<string, number>();
 
@@ -147,6 +147,9 @@ function isRetryableQuotaError(error: unknown): { retryable: boolean; cooldownMs
   const err = error as { status?: number; statusCode?: number; message?: string };
   const status = err?.status || err?.statusCode || 0;
   const msg = String(err?.message || '');
+  if (/per day|free tier|limit:\s*0|please retry in \d+h/i.test(msg)) {
+    return { retryable: false, cooldownMs: 30 * 60 * 1000 };
+  }
   if (status === 429 || /RESOURCE_EXHAUSTED|rate limit|rate exceeded|too many requests|quota/i.test(msg)) {
     return { retryable: true, cooldownMs: 45 * 1000 };
   }
@@ -158,7 +161,7 @@ function isRetryableQuotaError(error: unknown): { retryable: boolean; cooldownMs
 
 async function callGeminiWithBackoff<T>(
   operation: () => Promise<T>,
-  maxRetries = 2
+  maxRetries = 1
 ): Promise<T> {
   let attempt = 0;
   while (true) {
@@ -169,8 +172,8 @@ async function callGeminiWithBackoff<T>(
       if (!retryInfo.retryable || attempt >= maxRetries) {
         throw err;
       }
-      const jitter = Math.floor(Math.random() * 350);
-      const delayMs = 700 * Math.pow(2, attempt) + jitter;
+      const jitter = Math.floor(Math.random() * 250);
+      const delayMs = 600 * Math.pow(2, attempt) + jitter;
       attempt += 1;
       await sleep(delayMs);
     }
@@ -193,7 +196,7 @@ function hasExpectedScript(text: string, language: OutputLanguage): boolean {
 }
 
 const MIN_CHARS = 50;
-const MAX_CHARS = 3000;
+const MAX_CHARS = 6000;
 const MIN_WORDS = 10;
 const VALID_OPTION_KEYS: OptionKey[] = ['A', 'B', 'C', 'D'];
 const VALID_LANGUAGES: OutputLanguage[] = ['en', 'bn', 'hi'];
@@ -262,7 +265,72 @@ const GLOBAL_LETTER_REGEX = /\p{L}/gu;
 const NON_WORD_CLEAN_REGEX = /[^\p{L}\p{M}]/gu;
 
 const app = express();
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
 app.use(express.json({ limit: '15mb' }));
+
+// Lightweight security headers (iframe-safe — no X-Frame-Options)
+app.use((_req: Request, res: Response, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+// Memory-bounded sliding-window rate limiter per client IP
+interface RateBucket {
+  timestamps: number[];
+}
+const MAX_RATE_KEYS = 10_000;
+const heavyRateBuckets = new Map<string, RateBucket>();
+const standardRateBuckets = new Map<string, RateBucket>();
+const HEAVY_API_PATHS = new Set(['/api/generate', '/api/extract', '/api/transcribe', '/api/tts']);
+
+function checkRateLimit(
+  buckets: Map<string, RateBucket>,
+  key: string,
+  windowMs: number,
+  maxRequests: number,
+  now: number
+): { allowed: boolean; retryAfterSec: number } {
+  let bucket = buckets.get(key);
+  if (!bucket) {
+    if (buckets.size >= MAX_RATE_KEYS) {
+      const oldestKey = buckets.keys().next().value;
+      if (oldestKey) buckets.delete(oldestKey);
+    }
+    bucket = { timestamps: [] };
+    buckets.set(key, bucket);
+  }
+
+  const cutoff = now - windowMs;
+  if (bucket.timestamps.length > 0 && bucket.timestamps[0] <= cutoff) {
+    bucket.timestamps = bucket.timestamps.filter((t) => t > cutoff);
+  }
+
+  if (bucket.timestamps.length >= maxRequests) {
+    const oldestInWindow = bucket.timestamps[0] ?? now;
+    const retryAfterSec = Math.max(1, Math.ceil((oldestInWindow + windowMs - now) / 1000));
+    return { allowed: false, retryAfterSec };
+  }
+
+  bucket.timestamps.push(now);
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+const rateCleanupTimer = setInterval(() => {
+  const cutoff = Date.now() - 60 * 60 * 1000;
+  for (const map of [heavyRateBuckets, standardRateBuckets]) {
+    for (const [key, bucket] of map.entries()) {
+      bucket.timestamps = bucket.timestamps.filter((t) => t > cutoff);
+      if (bucket.timestamps.length === 0) {
+        map.delete(key);
+      }
+    }
+  }
+}, 5 * 60 * 1000);
+if (typeof rateCleanupTimer.unref === 'function') {
+  rateCleanupTimer.unref();
+}
 
 // Preserve original /api/* path when Vercel rewrites /api/:path* -> /api/index?__path=:path*
 app.use((req: Request, _res: Response, next) => {
@@ -281,6 +349,48 @@ app.use((req: Request, _res: Response, next) => {
     const qs = params.toString();
     req.url = `/api/${segments.replace(/^\/+/, '')}${qs ? `?${qs}` : ''}`;
   }
+  next();
+});
+
+// Apply per-IP rate limiting after Vercel path rewrite so req.path matches /api/*
+app.use('/api', (req: Request, res: Response, next) => {
+  if (req.method === 'OPTIONS' || req.path === '/health') {
+    next();
+    return;
+  }
+  const fullPath = `/api${req.path}`.replace(/\/+$/, '');
+  const clientIp = req.ip || req.socket?.remoteAddress || 'unknown';
+  const now = Date.now();
+  const isHeavy = HEAVY_API_PATHS.has(fullPath);
+
+  if (isHeavy) {
+    const burst = checkRateLimit(heavyRateBuckets, `${clientIp}:min`, 60 * 1000, 20, now);
+    if (!burst.allowed) {
+      res.setHeader('Retry-After', String(burst.retryAfterSec));
+      res.status(429).json({
+        error: `Too many requests right now. Please wait ${burst.retryAfterSec} seconds and try again.`,
+      });
+      return;
+    }
+    const hourly = checkRateLimit(heavyRateBuckets, `${clientIp}:hr`, 60 * 60 * 1000, 150, now);
+    if (!hourly.allowed) {
+      res.setHeader('Retry-After', String(hourly.retryAfterSec));
+      res.status(429).json({
+        error: 'Hourly study generation limit reached for this connection. Please try again later.',
+      });
+      return;
+    }
+  } else {
+    const std = checkRateLimit(standardRateBuckets, `${clientIp}:min`, 60 * 1000, 40, now);
+    if (!std.allowed) {
+      res.setHeader('Retry-After', String(std.retryAfterSec));
+      res.status(429).json({
+        error: `Too many requests right now. Please wait ${std.retryAfterSec} seconds and try again.`,
+      });
+      return;
+    }
+  }
+
   next();
 });
 
@@ -498,12 +608,12 @@ async function checkContentAndSubjectGuard(
 
   const langConfig = LANGUAGE_INSTRUCTIONS[language];
 
+  const guardModel = getOrderedModels(MODEL_NAME)[0] || MODEL_NAME;
   try {
     const ai = getAiClient();
-    const interaction = await callGeminiWithBackoff(() =>
-      ai.interactions.create({
-        model: 'gemini-helium',
-        system_instruction: `You are an academic safety & subject-routing guard for a student study app.
+    const interaction = await ai.interactions.create({
+      model: guardModel,
+      system_instruction: `You are an academic safety & subject-routing guard for a student study app.
 Evaluate the user's input strictly on TWO rules:
 1. SAFETY / VULGARITY (always checked):
    - Block as "vulgar" ONLY if the text contains profanity, swear words, sexually explicit/NSFW content, harassment, hate speech, derogatory slurs, crude sexual jokes, or abusive trolling unrelated to studies.
@@ -511,19 +621,18 @@ Evaluate the user's input strictly on TWO rules:
 2. SUBJECT BARRIER (${domain}):
    - ${domainRules[domain]}
 
-If blocked, write a calm, polite 1-sentence "message" in ${langConfig.name} explaining why and guiding the student to the right section (if wrong_subject). Keep "suggestedSection" as one of: "Visuals & Solver", "Literature & Grammar", "History & Geography", "Commerce & Economics", "Study Studio", "AI Assistant", or "".`,
-        input: sample,
-        store: false,
-        generation_config: {
-          thinking_level: 'minimal',
-        },
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: CONTENT_GUARD_SCHEMA,
-        },
-      })
-    );
+If blocked, write a calm, polite 1-sentence "message" in ${langConfig.name} explaining why and guiding the student to the right section (if wrong_subject). Keep "suggestedSection" as one of: "Visuals & Solver", "Literature & Grammar", "History & Geography", "Commerce & Economics", "Study Studio", "Ask Lumen", or "".`,
+      input: sample,
+      store: false,
+      generation_config: {
+        thinking_level: 'minimal',
+      },
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: CONTENT_GUARD_SCHEMA,
+      },
+    });
 
     const raw = (interaction.output_text || '').trim();
     if (!raw) return { allowed: true, reason: 'ok' };
@@ -554,7 +663,11 @@ If blocked, write a calm, polite 1-sentence "message" in ${langConfig.name} expl
       suggestedSection,
       error: message,
     };
-  } catch {
+  } catch (guardErr) {
+    const retryInfo = isRetryableQuotaError(guardErr);
+    if (retryInfo.cooldownMs > 0) {
+      modelCooldownUntil.set(guardModel, Date.now() + retryInfo.cooldownMs);
+    }
     // Do not block legitimate students on a transient guard failure; endpoint rules still apply.
     return { allowed: true, reason: 'ok' };
   }
@@ -907,7 +1020,7 @@ async function runStructuredJson<T>(
   schema: Record<string, unknown>,
   validator: (parsed: unknown) => T | null,
   maxAttempts = 2,
-  thinkingLevel: 'low' | 'medium' = 'medium',
+  thinkingLevel: 'low' | 'medium' = 'low',
   modelName: string = MODEL_NAME
 ): Promise<T> {
   const ai = getAiClient();
@@ -955,7 +1068,7 @@ async function runStructuredJson<T>(
       } catch (err) {
         lastError = err;
         const retryInfo = isRetryableQuotaError(err);
-        if (retryInfo.retryable) {
+        if (retryInfo.retryable || retryInfo.cooldownMs > 0) {
           modelCooldownUntil.set(activeModel, Date.now() + retryInfo.cooldownMs);
           quotaHit = true;
           break;
@@ -1086,7 +1199,7 @@ Rules:
         } catch (err) {
           lastErr = err;
           const retryInfo = isRetryableQuotaError(err);
-          if (retryInfo.retryable) {
+          if (retryInfo.retryable || retryInfo.cooldownMs > 0) {
             modelCooldownUntil.set(activeModel, Date.now() + retryInfo.cooldownMs);
             continue;
           }
@@ -1194,7 +1307,7 @@ Rules:
       } catch (err) {
         lastExtractErr = err;
         const retryInfo = isRetryableQuotaError(err);
-        if (retryInfo.retryable) {
+        if (retryInfo.retryable || retryInfo.cooldownMs > 0) {
           modelCooldownUntil.set(activeModel, Date.now() + retryInfo.cooldownMs);
           continue;
         }
@@ -1343,8 +1456,8 @@ Given a raw speech transcript:
     );
 
     const clipped =
-      result.translatedText.length > MAX_CHARS
-        ? result.translatedText.slice(0, MAX_CHARS).trim()
+      result.translatedText.length > transcribeMaxChars
+        ? result.translatedText.slice(0, transcribeMaxChars).trim()
         : result.translatedText;
 
     res.json({
@@ -1520,7 +1633,8 @@ Strict rules:
           quiz,
         };
       },
-      2
+      2,
+      'low'
     );
     res.json(result);
   } catch (error) {
@@ -2156,7 +2270,7 @@ app.post('/api/assistant', async (req: Request, res: Response) => {
   const langConfig = LANGUAGE_INSTRUCTIONS[language];
 
   if (!message) {
-    res.status(400).json({ error: 'Please enter a message for Lumen AI Assistant.' });
+    res.status(400).json({ error: 'Please enter a message for Ask Lumen.' });
     return;
   }
   if (message.length > 2500) {
@@ -2206,7 +2320,7 @@ app.post('/api/assistant', async (req: Request, res: Response) => {
   if (mode === 'textbook' && documents.length === 0) {
     res.status(400).json({
       error:
-        'No uploaded textbook document is selected. Upload a PDF, scan pages, generate a study set, or switch to General AI Mode.',
+        'No uploaded textbook document is selected. Upload a PDF, scan pages, generate a study set, or switch to General Mode.',
     });
     return;
   }
@@ -2216,7 +2330,7 @@ app.post('/api/assistant', async (req: Request, res: Response) => {
     .map((m: unknown) => {
       if (!m || typeof m !== 'object') return '';
       const mo = m as Record<string, unknown>;
-      const role = mo.role === 'user' ? 'Student' : 'Lumen AI Assistant';
+      const role = mo.role === 'user' ? 'Student' : 'Ask Lumen';
       const content = typeof mo.content === 'string' ? mo.content.trim().slice(0, 600) : '';
       return content ? `${role}: ${content}` : '';
     })
@@ -2247,7 +2361,7 @@ app.post('/api/assistant', async (req: Request, res: Response) => {
 - Answer freely and thoroughly as an expert academic assistant across science, math, humanities, commerce, and programming.
 - If uploaded textbook context is also attached below and helpful, you may weave it in and cite its page in "pageReferences"; otherwise set "pageReferences": [] and "groundedInDocument": false.`;
 
-  const systemInstruction = `You are Lumen AI Assistant — a clear, brilliant, multilingual academic study companion inside Lumen Textbook AI.
+  const systemInstruction = `You are Ask Lumen — a clear, brilliant, multilingual academic study companion inside Lumen Textbook Helper.
 OUTPUT LANGUAGE (MANDATORY): Write all explanatory prose, headings, lists, and follow-up questions strictly in ${langConfig.name}. (Keep LaTeX math symbols and programming code standard.)
 ${modeInstructions}
 FORMATTING RULES:

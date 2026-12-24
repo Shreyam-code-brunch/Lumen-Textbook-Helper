@@ -28,7 +28,26 @@ export async function fetchWithBackoff(
 ): Promise<Response> {
   let attempt = 0;
   while (true) {
-    const response = await fetch(input, init);
+    let response: Response;
+    try {
+      response = await fetch(input, init);
+    } catch (err) {
+      if (init?.signal?.aborted) {
+        throw err;
+      }
+      if (attempt < maxRetries) {
+        attempt += 1;
+        await new Promise((resolve) => window.setTimeout(resolve, 700 * attempt));
+        continue;
+      }
+      const msg = err instanceof Error ? err.message : '';
+      if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+        throw new Error(
+          'Could not reach the server. Please check your internet connection and try again.'
+        );
+      }
+      throw err;
+    }
     const shouldRetry = response.status === 429 || response.status === 503;
     if (!shouldRetry || attempt >= maxRetries || init?.signal?.aborted) {
       return response;

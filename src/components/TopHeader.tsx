@@ -15,6 +15,7 @@ import {
 import { AppView } from '../types/study';
 import { UserProfileData } from './AuthModal';
 import { AskLumenChatIcon } from './LumenAssistantPanel';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export interface TopHeaderProps {
   activeView: AppView;
@@ -132,8 +133,9 @@ export function TopHeader({
           })}
         </nav>
 
-        {/* Right: Saved Drawer & Login / User Profile */}
+        {/* Right: Install, Saved Drawer & Login / User Profile */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <PWAInstallButton variant="header" />
           <button
             type="button"
             onClick={onOpenSaved}
@@ -253,6 +255,8 @@ export function TopHeader({
             <UserIcon className="h-4 w-4 shrink-0" />
             <span>My Profile</span>
           </button>
+
+          <PWAInstallButton variant="menu" onAction={() => setIsMobileMenuOpen(false)} />
 
           {!userProfile && (
             <div className="mt-1 grid grid-cols-2 gap-2 border-t border-rule pt-3">

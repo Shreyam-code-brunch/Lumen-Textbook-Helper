@@ -37,6 +37,7 @@ import { CommerceDeskView } from './components/CommerceDeskView';
 import { AuthModal, UserProfileData, loadStoredProfile, persistStoredProfile } from './components/AuthModal';
 import { ProfileView } from './components/ProfileView';
 import { PomodoroWidget } from './components/PomodoroWidget';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import {
   AskLumenMark,
   LumenAssistantPanel,
@@ -44,7 +45,7 @@ import {
 } from './components/LumenAssistantPanel';
 import { AmbientShapesBackground } from './components/AmbientShapesBackground';
 import { SAMPLE_PARAGRAPHS, formatSubjectLabel } from './data/samples';
-import { validateParagraph } from './lib/validation';
+import { MAX_PARAGRAPH_CHARS, validateParagraph } from './lib/validation';
 import {
   applySpacedRepetition,
   clearAllSavedSets,
@@ -217,6 +218,7 @@ export default function App() {
   });
   const [activeView, setActiveView] = useState<AppView>('studio');
   const [studyToolTab, setStudyToolTab] = useState<StudyToolTab>('overview');
+  const [pendingToolTab, setPendingToolTab] = useState<'story' | 'flashcards' | 'mindmap' | null>(null);
   const [pendingPageLabels, setPendingPageLabels] = useState<string[]>([]);
   const [isSavedDrawerOpen, setIsSavedDrawerOpen] = useState(false);
 
@@ -275,6 +277,9 @@ export default function App() {
   const transcribeBusyRef = useRef(false);
   const generateBusyRef = useRef(false);
   const lastAudioRef = useRef<{ blob: Blob; mimeType: string } | null>(null);
+  const handleGenerateStoryRef = useRef<((targetSet?: StudySet) => Promise<void>) | null>(null);
+  const handleGenerateFlashcardsRef = useRef<((targetSet?: StudySet) => Promise<void>) | null>(null);
+  const handleGenerateMindMapRef = useRef<((targetSet?: StudySet) => Promise<void>) | null>(null);
 
   useEffect(() => {
     setSavedSets(loadSavedSets());
@@ -498,7 +503,7 @@ export default function App() {
         result.equations.length > 0
           ? `\n\nKey Equations: ${result.equations.join(' | ')}`
           : '';
-      const combined = `${result.text.trim()}${equationSuffix}`.slice(0, 3000);
+      const combined = `${result.text.trim()}${equationSuffix}`.slice(0, MAX_PARAGRAPH_CHARS);
       setParagraph(combined);
       setPendingPageLabels(
         Array.from({ length: Math.max(1, result.pageCount) }, (_, idx) => `Page ${idx + 1}`)
@@ -825,9 +830,11 @@ export default function App() {
         quiz: payload.quiz,
       };
 
+      const targetTab = pendingToolTab;
       setPendingPageLabels([]);
+      setPendingToolTab(null);
       setCurrentSet(newSet);
-      setStudyToolTab('overview');
+      setStudyToolTab(targetTab || 'overview');
       setQuizSelections({});
       setSavedSets((prev) => upsertSavedSet(prev, newSet));
       setTelemetry((prev) => recordStudyActivity(prev, false));
@@ -835,6 +842,14 @@ export default function App() {
       window.setTimeout(() => {
         resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 80);
+
+      if (targetTab === 'story') {
+        void handleGenerateStoryRef.current?.(newSet);
+      } else if (targetTab === 'flashcards') {
+        void handleGenerateFlashcardsRef.current?.(newSet);
+      } else if (targetTab === 'mindmap') {
+        void handleGenerateMindMapRef.current?.(newSet);
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Something went wrong. Please retry.';
       setApiError(msg);
@@ -843,7 +858,7 @@ export default function App() {
       generateBusyRef.current = false;
       setIsGenerating(false);
     }
-  }, [paragraph, language, stopSpeech, revokeAllTtsUrls, showToast]);
+  }, [paragraph, language, pendingToolTab, pendingPageLabels, stopSpeech, revokeAllTtsUrls, showToast]);
 
   const handleRegenerateRap = useCallback(async () => {
     if (!currentSet || isRegeneratingRap) return;
@@ -1180,17 +1195,18 @@ export default function App() {
     setQuizSelections({});
   }, []);
 
-  const handleGenerateStory = useCallback(async () => {
-    if (!currentSet || isGeneratingStory) return;
+  const handleGenerateStory = useCallback(async (overrideSet?: StudySet) => {
+    const targetSet = overrideSet || currentSet;
+    if (!targetSet || isGeneratingStory) return;
     setIsGeneratingStory(true);
     try {
       const response = await fetchWithBackoff('/api/story', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          paragraph: currentSet.sourceText,
-          subject: currentSet.subject,
-          language: currentSet.language || language,
+          paragraph: targetSet.sourceText,
+          subject: targetSet.subject,
+          language: targetSet.language || language,
         }),
       });
       const payload = await parseJsonSafe<StoryData>(response);
@@ -1198,15 +1214,15 @@ export default function App() {
         throw new Error(payload?.error || 'Could not generate story right now.');
       }
       const story: StoryData = {
-        title: payload.title || currentSet.topic || currentSet.subject,
+        title: payload.title || targetSet.topic || targetSet.subject,
         estimatedSeconds: payload.estimatedSeconds || 60,
         scenes: payload.scenes,
         conceptExplanation: payload.conceptExplanation,
-        language: payload.language || currentSet.language || language,
+        language: payload.language || targetSet.language || language,
         createdAt: payload.createdAt || new Date().toISOString(),
       };
-      const updated = { ...currentSet, story, lastStudiedAt: new Date().toISOString() };
-      setCurrentSet(updated);
+      const updated = { ...targetSet, story, lastStudiedAt: new Date().toISOString() };
+      setCurrentSet((prev) => (!prev || prev.id === targetSet.id ? updated : prev));
       setSavedSets((prev) => upsertSavedSet(prev, updated));
       setTelemetry((prev) => recordStudyActivity(prev, false));
       showToast('ok', 'Your 60-second educational story is ready.');
@@ -1216,18 +1232,20 @@ export default function App() {
       setIsGeneratingStory(false);
     }
   }, [currentSet, isGeneratingStory, language, showToast]);
+  handleGenerateStoryRef.current = handleGenerateStory;
 
-  const handleGenerateFlashcards = useCallback(async () => {
-    if (!currentSet || isGeneratingFlashcards) return;
+  const handleGenerateFlashcards = useCallback(async (overrideSet?: StudySet) => {
+    const targetSet = overrideSet || currentSet;
+    if (!targetSet || isGeneratingFlashcards) return;
     setIsGeneratingFlashcards(true);
     try {
       const response = await fetchWithBackoff('/api/flashcards', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          paragraph: currentSet.sourceText,
-          subject: currentSet.subject,
-          language: currentSet.language || language,
+          paragraph: targetSet.sourceText,
+          subject: targetSet.subject,
+          language: targetSet.language || language,
         }),
       });
       const payload = await parseJsonSafe<{ flashcards?: FlashcardItem[] }>(response);
@@ -1235,11 +1253,11 @@ export default function App() {
         throw new Error(payload?.error || 'Could not generate flashcards right now.');
       }
       const updated = {
-        ...currentSet,
+        ...targetSet,
         flashcards: payload.flashcards,
         lastStudiedAt: new Date().toISOString(),
       };
-      setCurrentSet(updated);
+      setCurrentSet((prev) => (!prev || prev.id === targetSet.id ? updated : prev));
       setSavedSets((prev) => upsertSavedSet(prev, updated));
       setTelemetry((prev) => recordStudyActivity(prev, false));
       showToast('ok', `Generated ${payload.flashcards.length} spaced-repetition flashcards.`);
@@ -1249,6 +1267,7 @@ export default function App() {
       setIsGeneratingFlashcards(false);
     }
   }, [currentSet, isGeneratingFlashcards, language, showToast]);
+  handleGenerateFlashcardsRef.current = handleGenerateFlashcards;
 
   const handleRateFlashcard = useCallback(
     (cardId: string, rating: FlashcardRating) => {
@@ -1268,17 +1287,18 @@ export default function App() {
     [currentSet]
   );
 
-  const handleGenerateMindMap = useCallback(async () => {
-    if (!currentSet || isGeneratingMindMap) return;
+  const handleGenerateMindMap = useCallback(async (overrideSet?: StudySet) => {
+    const targetSet = overrideSet || currentSet;
+    if (!targetSet || isGeneratingMindMap) return;
     setIsGeneratingMindMap(true);
     try {
       const response = await fetchWithBackoff('/api/mindmap', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          paragraph: currentSet.sourceText,
-          subject: currentSet.subject,
-          language: currentSet.language || language,
+          paragraph: targetSet.sourceText,
+          subject: targetSet.subject,
+          language: targetSet.language || language,
         }),
       });
       const payload = await parseJsonSafe<MindMapData>(response);
@@ -1286,13 +1306,13 @@ export default function App() {
         throw new Error(payload?.error || 'Could not generate mind map right now.');
       }
       const mindMap: MindMapData = {
-        title: payload.title || currentSet.topic || currentSet.subject,
+        title: payload.title || targetSet.topic || targetSet.subject,
         root: payload.root,
-        language: payload.language || currentSet.language || language,
+        language: payload.language || targetSet.language || language,
         createdAt: payload.createdAt || new Date().toISOString(),
       };
-      const updated = { ...currentSet, mindMap, lastStudiedAt: new Date().toISOString() };
-      setCurrentSet(updated);
+      const updated = { ...targetSet, mindMap, lastStudiedAt: new Date().toISOString() };
+      setCurrentSet((prev) => (!prev || prev.id === targetSet.id ? updated : prev));
       setSavedSets((prev) => upsertSavedSet(prev, updated));
       setTelemetry((prev) => recordStudyActivity(prev, false));
       showToast('ok', 'Interactive mind map generated.');
@@ -1302,6 +1322,7 @@ export default function App() {
       setIsGeneratingMindMap(false);
     }
   }, [currentSet, isGeneratingMindMap, language, showToast]);
+  handleGenerateMindMapRef.current = handleGenerateMindMap;
 
   const handleGenerateVisualLab = useCallback(async () => {
     if (!currentSet || isGeneratingVisualLab) return;
@@ -1820,6 +1841,33 @@ export default function App() {
     [stopSpeech, revokeAllTtsUrls, showToast]
   );
 
+  const handleOpenQuickTool = useCallback(
+    (tab: 'story' | 'flashcards' | 'mindmap') => {
+      const existing = currentSet || savedSets[0];
+      if (existing) {
+        handleSelectSaved(existing, tab);
+        if (tab === 'story' && !existing.story) {
+          void handleGenerateStoryRef.current?.(existing);
+        } else if (tab === 'flashcards' && (!existing.flashcards || existing.flashcards.length === 0)) {
+          void handleGenerateFlashcardsRef.current?.(existing);
+        } else if (tab === 'mindmap' && !existing.mindMap) {
+          void handleGenerateMindMapRef.current?.(existing);
+        }
+        return;
+      }
+
+      const label = tab === 'story' ? 'Story Mode' : tab === 'flashcards' ? 'Flashcards' : 'Mind Map';
+      setPendingToolTab(tab);
+      setActiveView('studio');
+      showToast('ok', `Add text or pick a quick demo, then tap Generate to open ${label}.`);
+      window.setTimeout(() => {
+        document.getElementById('input-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        textareaRef.current?.focus();
+      }, 120);
+    },
+    [currentSet, savedSets, handleSelectSaved, showToast]
+  );
+
   const handleToggleFavorite = useCallback((id: string) => {
     setSavedSets((prev) => toggleFavoriteSet(prev, id));
     setCurrentSet((prev) => (prev && prev.id === id ? { ...prev, isFavorite: !prev.isFavorite } : prev));
@@ -1890,6 +1938,7 @@ export default function App() {
               activeSet={currentSet}
               telemetry={telemetry}
               onResumeSet={(set, tab) => handleSelectSaved(set, tab)}
+              onOpenQuickTool={handleOpenQuickTool}
               onNavigateView={(view) => {
                 setActiveView(view);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2041,6 +2090,7 @@ export default function App() {
               onRenameSet={handleRenameSaved}
               onDeleteSet={handleDeleteSaved}
               onGoToStudio={() => setActiveView('studio')}
+              onNotify={showToast}
             />
           )}
 
@@ -2144,6 +2194,34 @@ export default function App() {
               }}
             />
 
+            {pendingToolTab && !currentSet && (
+              <div className="no-print mx-auto max-w-6xl px-4 pt-2 sm:px-6 lg:px-8">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d4af61]/60 bg-[#f8efd6]/80 px-4 py-2.5 text-xs text-[#481224]">
+                  <span className="flex items-center gap-2 font-medium">
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#9c7426]" aria-hidden="true" />
+                    <span>
+                      Paste a chapter or pick a quick demo below and tap <strong>Generate</strong> to open{' '}
+                      <strong>
+                        {pendingToolTab === 'story'
+                          ? 'Story Mode'
+                          : pendingToolTab === 'flashcards'
+                            ? 'Flashcards'
+                            : 'Mind Map'}
+                      </strong>{' '}
+                      automatically.
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPendingToolTab(null)}
+                    className="font-semibold text-[#641c32] underline-offset-2 hover:underline cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+
             <InputWorkbench
               paragraph={paragraph}
               language={language}
@@ -2190,7 +2268,7 @@ export default function App() {
                 {/* Print-only sheet header */}
                 <div className="print-only mb-5 border-b border-slate-300 pb-3">
                   <h1 className="font-display text-2xl font-bold text-ink">
-                    Lumen - Textbook Helper — Revision Sheet
+                    Lumen Textbook Helper — Revision Sheet
                   </h1>
                   <p className="mt-1 text-xs text-slate-600">
                     Detected Subject: {formatSubjectLabel(currentSet.subject)}
@@ -2430,9 +2508,9 @@ export default function App() {
           type="button"
           onClick={() => handleLaunchAssistant()}
           aria-label="Open Ask Lumen"
-          className="no-print fixed right-4 bottom-20 z-40 inline-flex items-center gap-2.5 rounded-2xl border border-[#d4af61]/75 bg-gradient-to-br from-[#641c32] to-[#481224] px-4 py-3 text-sm font-semibold text-[#fbf5ea] shadow-[0_14px_30px_-12px_rgba(72,18,36,0.55)] transition-all duration-150 hover:from-[#75223b] hover:to-[#54162b] hover:shadow-[0_18px_36px_-12px_rgba(72,18,36,0.65)] sm:right-5 cursor-pointer"
+          className="no-print fixed right-3 bottom-3.5 z-40 inline-flex h-10 items-center gap-2 rounded-full border border-[#d4af61]/75 bg-gradient-to-br from-[#641c32] to-[#481224] px-3.5 text-xs font-semibold text-[#fbf5ea] shadow-[0_14px_30px_-12px_rgba(72,18,36,0.55)] transition-all duration-150 hover:from-[#75223b] hover:to-[#54162b] hover:shadow-[0_18px_36px_-12px_rgba(72,18,36,0.65)] sm:h-auto sm:right-5 sm:bottom-20 sm:gap-2.5 sm:rounded-2xl sm:px-4 sm:py-3 sm:text-sm cursor-pointer"
         >
-          <AskLumenMark className="h-4.5 w-4.5 text-[#e8cd8b]" />
+          <AskLumenMark className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-[#e8cd8b]" />
           <span>Ask Lumen</span>
         </button>
       )}
@@ -2518,6 +2596,8 @@ export default function App() {
         onClearAll={handleClearSaved}
       />
 
+      <OfflineIndicator />
+
       <PomodoroWidget
         defaultTaskLabel={currentSet?.topic || ''}
         onNotify={showToast}
@@ -2540,7 +2620,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className={`no-print animate-rise fixed right-4 bottom-20 z-50 flex max-w-sm items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${
+          className={`no-print animate-rise fixed right-3 left-3 bottom-16 z-50 flex max-w-sm items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg sm:left-auto sm:right-4 sm:bottom-20 ${
             toast.kind === 'ok'
               ? 'border-emerald-ok/30 bg-sheet text-ink'
               : 'border-coral-err/30 bg-coral-soft text-coral-err'

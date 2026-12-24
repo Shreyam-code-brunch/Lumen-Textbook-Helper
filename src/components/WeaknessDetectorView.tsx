@@ -353,12 +353,13 @@ export function WeaknessDetectorView({
                 onClick={() => {
                   if (activeSet && onOpenStudySet) {
                     onOpenStudySet(activeSet);
+                    onCompleteDailyChallenge?.();
                   } else if (savedSets[0] && onOpenStudySet) {
                     onOpenStudySet(savedSets[0]);
+                    onCompleteDailyChallenge?.();
                   } else if (onNavigateView) {
                     onNavigateView('studio');
                   }
-                  onCompleteDailyChallenge?.();
                 }}
                 className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#641c32] px-3.5 py-1.5 text-xs font-semibold text-[#f5ebd7] hover:bg-[#481224] cursor-pointer"
               >
