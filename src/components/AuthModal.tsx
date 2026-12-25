@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  BookOpen,
   Mail,
   Lock,
   User,
@@ -142,9 +141,11 @@ export function AuthModal({
       <div className="modal-pop relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-rule bg-sheet p-6 shadow-2xl sm:p-8">
         {/* Brand header */}
         <div className="text-center">
-          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#641c32] text-[#f5ebd7] shadow-md">
-            <BookOpen className="h-6 w-6 text-[#d4af61]" aria-hidden="true" />
-          </div>
+          <img
+            src="/pwa-192x192.png"
+            alt="Lumen logo"
+            className="mx-auto h-12 w-12 rounded-2xl object-cover shadow-md"
+          />
           <h2 className="font-display mt-3 text-2xl font-bold tracking-tight text-[#202b43]">
             {mode === 'signup'
               ? 'Create your Lumen Account'

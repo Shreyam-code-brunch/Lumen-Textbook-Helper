@@ -10,7 +10,6 @@ import {
   BarChart3,
   User as UserIcon,
   LogIn,
-  Sparkles,
 } from 'lucide-react';
 import { AppView } from '../types/study';
 import { UserProfileData } from './AuthModal';
@@ -70,9 +69,11 @@ export function TopHeader({
             }}
             className="group flex min-w-0 items-center gap-2 sm:gap-2.5 text-left cursor-pointer"
           >
-            <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[#641c32] text-[#f5ebd7] shadow-sm transition-transform group-hover:scale-105">
-              <Sparkles className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-[#d4af61]" />
-            </div>
+            <img
+              src="/pwa-192x192.png"
+              alt="Lumen logo"
+              className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-xl object-cover shadow-sm transition-transform group-hover:scale-105"
+            />
             <div className="min-w-0">
               <span className="font-display block text-base sm:text-lg leading-tight font-bold tracking-tight text-[#641c32] lumen-heading-shadow">
                 Lumen

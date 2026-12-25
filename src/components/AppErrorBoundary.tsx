@@ -48,9 +48,16 @@ export class AppErrorBoundary extends Component<
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f7f3ee] p-6 text-[#182230]">
         <div className="w-full max-w-md rounded-2xl border border-[#d4af61]/60 bg-[#fffdfa] p-6 shadow-xl">
-          <p className="text-xs font-bold tracking-[0.16em] text-[#641c32] uppercase">
-            Lumen Textbook Helper
-          </p>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/pwa-192x192.png"
+              alt="Lumen logo"
+              className="h-8 w-8 rounded-lg object-cover shadow-xs"
+            />
+            <p className="text-xs font-bold tracking-[0.16em] text-[#641c32] uppercase">
+              Lumen Textbook Helper
+            </p>
+          </div>
           <h1 className="font-display mt-2 text-xl font-bold text-[#202b43]">
             Unable to display this view
           </h1>

@@ -385,11 +385,12 @@ export function LumenIntro({ onComplete }: LumenIntroProps) {
                     <span className="lumen-corner lumen-corner-bl" />
                     <span className="lumen-corner lumen-corner-br" />
                     <div className="flex h-full flex-col items-center justify-center px-3 text-center">
-                      <div className="mb-2.5 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full border border-[#e3c17c]/75 bg-[#3c0f0e]/65 shadow-[inset_0_0_12px_rgba(245,204,126,0.28)]">
-                        <svg viewBox="0 0 28 28" className="h-6 w-6 sm:h-7 sm:w-7 text-[#f1cf88]" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                          <path d="M14 3v5M14 20v5M3 14h5M20 14h5M6.3 6.3l3.5 3.5M18.2 18.2l3.5 3.5M21.7 6.3l-3.5 3.5M9.8 18.2l-3.5 3.5" strokeLinecap="round" />
-                          <circle cx="14" cy="14" r="3.2" fill="currentColor" stroke="none" />
-                        </svg>
+                      <div className="mb-2.5 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center overflow-hidden rounded-xl border border-[#e3c17c]/75 shadow-[0_6px_18px_rgba(20,6,6,0.45)]">
+                        <img
+                          src="/pwa-192x192.png"
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
                       </div>
                       <p className="font-display pl-[0.06em] text-lg sm:text-2xl font-bold tracking-[0.06em] text-[#f4d799] lumen-foil-text">
                         LUMEN

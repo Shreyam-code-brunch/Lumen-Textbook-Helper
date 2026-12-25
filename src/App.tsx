@@ -2576,6 +2576,11 @@ export default function App() {
       <footer className="no-print relative z-[1] border-t border-rule bg-paper/80">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 pt-6 pb-20 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pb-6 sm:pr-44 lg:px-8 lg:pr-48">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <img
+              src="/pwa-192x192.png"
+              alt=""
+              className="h-5 w-5 rounded-md object-cover shadow-xs"
+            />
             <span className="font-display font-semibold text-ink lumen-heading-shadow">
               Lumen Textbook Helper
             </span>
