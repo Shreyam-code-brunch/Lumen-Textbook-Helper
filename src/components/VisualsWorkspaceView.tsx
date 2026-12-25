@@ -8,6 +8,7 @@ import {
   Compass,
   Dna,
   FlaskConical,
+  Image as ImageIcon,
   LineChart,
   Loader2,
   Sigma,
@@ -31,8 +32,18 @@ import { GuardNoticeBanner } from './GuardNoticeBanner';
 import { ChemicalReactionLab } from './ChemicalReactionLab';
 import { ComputerCodingLab } from './ComputerCodingLab';
 import { MathsCalculusLab } from './MathsCalculusLab';
+import { TextbookDiagramStudio } from './TextbookDiagramStudio';
+import { CalculatorsLab } from './CalculatorsLab';
 
-export type VisualWorkspaceMode = 'samples' | 'graphs' | 'reactions' | 'coding' | 'maths' | 'solver';
+export type VisualWorkspaceMode =
+  | 'samples'
+  | 'diagrams'
+  | 'graphs'
+  | 'calculators'
+  | 'reactions'
+  | 'coding'
+  | 'maths'
+  | 'solver';
 
 interface VisualsWorkspaceViewProps {
   language: OutputLanguage;
@@ -251,10 +262,145 @@ function buildShmPreset(): DiagramGraphBundle {
   };
 }
 
+function buildSupplyDemandPreset(): DiagramGraphBundle {
+  const demandPts = Array.from({ length: 17 }, (_, i) => {
+    const q = i * 5;
+    return { x: q, y: Number((100 - 1.0 * q).toFixed(1)) };
+  });
+  const supplyPts = Array.from({ length: 17 }, (_, i) => {
+    const q = i * 5;
+    return { x: q, y: Number((20 + 0.6 * q).toFixed(1)) };
+  });
+  return {
+    title: 'Supply, Demand & Market Equilibrium',
+    subject: 'Economics · Microeconomics',
+    summary: 'Shows downward-sloping Demand Qd(P) and upward-sloping Supply Qs(P) intersecting at equilibrium (Q* = 50, P* = 50).',
+    formula: 'P_d = 100 − Q · P_s = 20 + 0.6Q ⇒ Q* = 50, P* = 50',
+    createdAt: new Date().toISOString(),
+    graph: {
+      title: 'Price (P) vs Quantity (Q) Equilibrium Curves',
+      xLabel: 'Quantity Q',
+      xUnit: 'units',
+      yLabel: 'Price P',
+      yUnit: '₹',
+      xMin: 0,
+      xMax: 80,
+      yMin: 0,
+      yMax: 110,
+      series: [
+        { id: 'demand', label: 'Demand Curve (D)', points: demandPts },
+        { id: 'supply', label: 'Supply Curve (S)', dashed: true, points: supplyPts },
+      ],
+      keyPoints: [
+        { x: 50, y: 50, label: 'Equilibrium (50, 50)' },
+        { x: 0, y: 100, label: 'Choke Price ₹100' },
+      ],
+      caption: 'Above P*, surplus drives price down; below P*, shortage pushes price upward toward equilibrium.',
+    },
+    schematic: {
+      kind: 'custom_concept',
+      title: 'Market Forces & Adjustment Mechanism',
+      summary: 'How buyers and sellers move price to clear excess demand or excess supply.',
+      formula: 'At Equilibrium: Q_d = Q_s',
+      parts: [
+        { id: 'eq', label: 'Market Clearing Point E', badge: 'Q*=50, P*=50', detail: 'Quantity demanded exactly equals quantity supplied.' },
+        { id: 'surplus', label: 'Surplus Zone (P > P*)', badge: 'Q_s > Q_d', detail: 'Unsold stock pushes sellers to lower prices.' },
+        { id: 'shortage', label: 'Shortage Zone (P < P*)', badge: 'Q_d > Q_s', detail: 'Excess buyers bid prices back up toward P*.' },
+      ],
+    },
+  };
+}
+
+function buildEnzymePreset(): DiagramGraphBundle {
+  const pts = Array.from({ length: 21 }, (_, i) => {
+    const temp = 10 + i * 3;
+    const rate = Math.max(0, 100 * Math.exp(-Math.pow((temp - 37) / 14, 2)));
+    return { x: temp, y: Number(rate.toFixed(1)) };
+  });
+  return {
+    title: 'Enzyme Reaction Rate vs Temperature',
+    subject: 'Biology · Biochemistry',
+    summary: 'Illustrates rising kinetic collisions up to optimum temperature (37 °C) followed by rapid denaturation above 45 °C.',
+    formula: 'Optimum T ≈ 37 °C (human enzymes)',
+    createdAt: new Date().toISOString(),
+    graph: {
+      title: 'Relative Enzyme Activity (%) vs Temperature (°C)',
+      xLabel: 'Temperature T',
+      xUnit: '°C',
+      yLabel: 'Reaction Rate',
+      yUnit: '%',
+      xMin: 10,
+      xMax: 70,
+      yMin: 0,
+      yMax: 112,
+      series: [{ id: 'rate', label: 'Enzyme Activity', points: pts }],
+      keyPoints: [
+        { x: 37, y: 100, label: 'Optimum 37 °C' },
+        { x: 58, y: 10.5, label: 'Denatured' },
+      ],
+      caption: 'Shape collapses steeply past the optimum because heat breaks weak hydrogen and ionic bonds.',
+    },
+    schematic: {
+      kind: 'custom_concept',
+      title: 'Active Site Thermal Response',
+      summary: 'Temperature governs both collision frequency and 3D active-site stability.',
+      parts: [
+        { id: 'low', label: 'Low Temperature (10–25 °C)', badge: 'Slow', detail: 'Fewer substrate–enzyme collisions per second.' },
+        { id: 'opt', label: 'Optimum Temperature (37 °C)', badge: 'Peak Rate', detail: 'Maximum successful enzyme–substrate complexes.' },
+        { id: 'den', label: 'Denaturation (> 50 °C)', badge: 'Irreversible', detail: 'Active site unfolds so substrate can no longer bind.' },
+      ],
+    },
+  };
+}
+
+function buildQuadraticPreset(): DiagramGraphBundle {
+  const pts = Array.from({ length: 21 }, (_, i) => {
+    const x = -1 + i * 0.3;
+    return { x: Number(x.toFixed(2)), y: Number((x * x - 4 * x + 3).toFixed(2)) };
+  });
+  return {
+    title: 'Quadratic Function & Real Roots',
+    subject: 'Mathematics · Algebra',
+    summary: 'Exact parabola y = x² − 4x + 3 showing vertex (2, −1), y-intercept (0, 3), and roots at x = 1 and x = 3.',
+    formula: 'y = (x − 1)(x − 3) = (x − 2)² − 1',
+    createdAt: new Date().toISOString(),
+    graph: {
+      title: 'Parabola y = x² − 4x + 3',
+      xLabel: 'x',
+      yLabel: 'y',
+      xMin: -1,
+      xMax: 5,
+      yMin: -2,
+      yMax: 9,
+      series: [{ id: 'quad', label: 'y = x² − 4x + 3', points: pts }],
+      keyPoints: [
+        { x: 1, y: 0, label: 'Root x = 1' },
+        { x: 2, y: -1, label: 'Vertex (2, −1)' },
+        { x: 3, y: 0, label: 'Root x = 3' },
+      ],
+      caption: 'Discriminant D = b² − 4ac = 16 − 12 = 4 > 0 confirms two distinct real roots.',
+    },
+    schematic: {
+      kind: 'custom_concept',
+      title: 'Key Quadratic Features',
+      summary: 'Symmetry around x = −b / 2a controls both turning point and roots.',
+      formula: 'x = (−b ± √D) / 2a',
+      parts: [
+        { id: 'axis', label: 'Axis of Symmetry', badge: 'x = 2', detail: 'Vertical mirror line dividing the parabola into two halves.' },
+        { id: 'vertex', label: 'Minimum Turning Point', badge: '(2, −1)', detail: 'Because a = 1 > 0, the parabola opens upward.' },
+        { id: 'yint', label: 'y-Intercept', badge: '(0, 3)', detail: 'Found directly from the constant term c = 3.' },
+      ],
+    },
+  };
+}
+
 const PRESET_BUNDLES: { id: string; label: string; build: () => DiagramGraphBundle }[] = [
-  { id: 'incline-proj', label: 'Inclined Projectile Curve', build: buildInclinedProjectilePreset },
-  { id: 'kinematics', label: 'Kinematics v(t) & s(t)', build: buildKinematicsPreset },
-  { id: 'shm', label: 'SHM Position & Velocity', build: buildShmPreset },
+  { id: 'econ-sd', label: 'Econ: Supply & Demand', build: buildSupplyDemandPreset },
+  { id: 'bio-enzyme', label: 'Bio: Enzyme Activity', build: buildEnzymePreset },
+  { id: 'math-quad', label: 'Maths: Quadratic Roots', build: buildQuadraticPreset },
+  { id: 'kinematics', label: 'Physics: v(t) & s(t)', build: buildKinematicsPreset },
+  { id: 'incline-proj', label: 'Physics: Inclined Projectile', build: buildInclinedProjectilePreset },
+  { id: 'shm', label: 'Physics: SHM Curves', build: buildShmPreset },
 ];
 
 export function VisualsWorkspaceView({
@@ -358,13 +504,13 @@ export function VisualsWorkspaceView({
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-5">
         <div>
           <p className="text-xs font-semibold tracking-wide text-[#641c32] uppercase">
-            Interactive Science, Graphs & Problem Solving
+            Study Labs, Diagrams, Graphs & Calculators
           </p>
           <h1 className="font-display mt-1 text-2xl font-bold text-[#202b43] sm:text-3xl">
-            Visual Samples, Maths, Reactions & Question Solver
+            Visual Labs, Calculators & Question Solver
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-muted">
-            Explore interactive simulations, exact coordinate & continuity graphs, balanced chemical reactions, coding basics, limits & complex calculus, and step-by-step problem solving.
+            Create labeled diagrams and graphs for any study subject, use Scientific & Commercial calculators, run simulations, balance reactions, practice coding, and solve problems step by step.
           </p>
         </div>
 
@@ -374,12 +520,14 @@ export function VisualsWorkspaceView({
           className="flex flex-wrap items-center gap-1 rounded-xl border border-rule bg-sheet p-1"
         >
           {[
+            { id: 'diagrams' as VisualWorkspaceMode, label: 'Textbook Diagrams', icon: ImageIcon },
             { id: 'samples' as VisualWorkspaceMode, label: 'Visual Samples', icon: Atom },
             { id: 'graphs' as VisualWorkspaceMode, label: 'Diagrams & Graphs', icon: LineChart },
+            { id: 'calculators' as VisualWorkspaceMode, label: 'Calculators', icon: Calculator },
             { id: 'reactions' as VisualWorkspaceMode, label: 'Chemical Reactions', icon: FlaskConical },
             { id: 'coding' as VisualWorkspaceMode, label: 'Computer & Coding', icon: Code2 },
             { id: 'maths' as VisualWorkspaceMode, label: 'Maths & Calculus', icon: Sigma },
-            { id: 'solver' as VisualWorkspaceMode, label: 'Question Solver', icon: Calculator },
+            { id: 'solver' as VisualWorkspaceMode, label: 'Question Solver', icon: Sparkles },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = mode === tab.id;
@@ -418,11 +566,19 @@ export function VisualsWorkspaceView({
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
+                onClick={() => setMode('diagrams')}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper/70 px-3 py-1.5 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
+              >
+                <ImageIcon className="h-3.5 w-3.5 text-[#641c32]" />
+                <span>Textbook Diagrams</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setMode('graphs')}
                 className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper/70 px-3 py-1.5 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
               >
                 <LineChart className="h-3.5 w-3.5 text-[#641c32]" />
-                <span>Open Coordinate Graphs</span>
+                <span>Coordinate Graphs</span>
               </button>
               <button
                 type="button"
@@ -485,6 +641,15 @@ export function VisualsWorkspaceView({
         </section>
       )}
 
+      {/* MODE: LABELED TEXTBOOK DIAGRAMS */}
+      {mode === 'diagrams' && (
+        <TextbookDiagramStudio
+          language={language}
+          onNavigateView={onNavigateView}
+          onNotify={onNotify}
+        />
+      )}
+
       {/* MODE 2: DIAGRAMS & ACTUAL COORDINATE GRAPHS */}
       {mode === 'graphs' && (
         <div className="stagger-rise space-y-6">
@@ -493,10 +658,10 @@ export function VisualsWorkspaceView({
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule/80 pb-4">
               <div>
                 <p className="text-xs font-semibold text-[#641c32]">
-                  Actual Coordinate Graphs & Scientific Schematics · {LANGUAGE_MAP[language].shortLabel}
+                  All-Subject Graphs & Diagrams (Study Topics Only) · {LANGUAGE_MAP[language].shortLabel}
                 </p>
                 <h2 className="font-display mt-0.5 text-xl font-bold text-[#202b43]">
-                  Plot Exact Curves & Labeled Scientific Diagrams
+                  Plot Graphs & Diagrams for Any Academic Subject
                 </h2>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -523,18 +688,18 @@ export function VisualsWorkspaceView({
                   type="text"
                   value={customTopic}
                   onChange={(e) => setCustomTopic(e.target.value)}
-                  placeholder="e.g. Enzyme activity vs pH, Projectile on 25° incline, Photoelectric effect"
+                  placeholder="e.g. Demand & Supply, Enzyme vs pH, Demographic Transition, Big-O O(n log n), Projectile"
                   className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] px-3 py-2 text-sm font-normal text-[#202b43] focus:border-[#641c32] focus:outline-none"
                 />
               </label>
 
               <label className="md:col-span-5 text-xs font-semibold text-[#202b43]">
-                <span>Equation, Parameters or Conditions (Optional)</span>
+                <span>Equation, Data, or Study Parameters (Optional)</span>
                 <input
                   type="text"
                   value={customCondition}
                   onChange={(e) => setCustomCondition(e.target.value)}
-                  placeholder="e.g. v0 = 24 m/s, angle 40 deg up slope, or y = x^2 - 4x + 3"
+                  placeholder="e.g. Break-even FC=5000, P=50, VC=30 or y = x^2 - 4x + 3"
                   className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] px-3 py-2 text-sm font-normal text-[#202b43] focus:border-[#641c32] focus:outline-none"
                 />
               </label>
@@ -623,6 +788,11 @@ export function VisualsWorkspaceView({
             </div>
           </section>
         </div>
+      )}
+
+      {/* MODE: SCIENTIFIC & COMMERCIAL CALCULATORS */}
+      {mode === 'calculators' && (
+        <CalculatorsLab onNotify={onNotify} />
       )}
 
       {/* MODE 3: CHEMICAL REACTIONS LAB */}

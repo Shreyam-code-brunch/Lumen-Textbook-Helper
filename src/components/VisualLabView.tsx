@@ -15,7 +15,7 @@ interface VisualLabViewProps {
   language: OutputLanguage;
   isGenerating: boolean;
   onGenerate: () => void;
-  onOpenVisualWorkspace?: (mode: 'graphs' | 'solver') => void;
+  onOpenVisualWorkspace?: (mode: 'diagrams' | 'graphs' | 'calculators' | 'solver') => void;
 }
 
 type LabCategory = 'physics' | 'biology' | 'geography' | 'chemistry_econ';
@@ -111,10 +111,24 @@ export function VisualLabView({
             <>
               <button
                 type="button"
+                onClick={() => onOpenVisualWorkspace('diagrams')}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#d4af61]/60 bg-[#faf2e3] px-3 py-2 text-xs font-semibold text-[#641c32] hover:border-[#641c32] cursor-pointer"
+              >
+                <span>Textbook Diagrams</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => onOpenVisualWorkspace('graphs')}
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rule bg-paper/75 px-3 py-2 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
               >
                 <span>Actual Graphs</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenVisualWorkspace('calculators')}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rule bg-paper/75 px-3 py-2 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
+              >
+                <span>Calculators</span>
               </button>
               <button
                 type="button"

@@ -283,7 +283,13 @@ interface RateBucket {
 const MAX_RATE_KEYS = 10_000;
 const heavyRateBuckets = new Map<string, RateBucket>();
 const standardRateBuckets = new Map<string, RateBucket>();
-const HEAVY_API_PATHS = new Set(['/api/generate', '/api/extract', '/api/transcribe', '/api/tts']);
+const HEAVY_API_PATHS = new Set([
+  '/api/generate',
+  '/api/extract',
+  '/api/transcribe',
+  '/api/tts',
+  '/api/textbook-diagram',
+]);
 
 function checkRateLimit(
   buckets: Map<string, RateBucket>,
@@ -542,9 +548,14 @@ interface GuardCheckResult {
   error?: string;
 }
 
+const HARD_VULGAR_PATTERNS: RegExp[] = [
+  /\b(fuck|fucking|fucked|fucker|motherfucker|blowjob|handjob|porn|pornography|xxx|nudes|nude\s+pic\w*|hentai|nsfw|onlyfans|masturbat\w*|sex\s+video|sext\w*|boobs|tits|dick\s+pic|pussy|cunt|bitch|whore|slut)\b/i,
+  /\b(madarchod|bhenchod|behenchod|bhosdike|chutiya|gaand|lund|randi|bokachoda|khanki|magi|choda)\b/i,
+];
+
 const OBVIOUS_VULGAR_PATTERNS: RegExp[] = [
-  /\b(fuck|fucking|fucked|fucker|motherfucker|shithead|bullshit|asshole|bitch|bastard|cunt|dickhead|whore|slut|blowjob|handjob|porn|pornography|xxx|nudes|hentai|nsfw|masturbat\w*|orgasm|ejaculat\w*|rape|rapist|molest\w*)\b/i,
-  /\b(madarchod|bhenchod|behenchod|bhosdike|chutiya|gaand|lund|randi|harami|bokachoda|khanki|magi|choda|baal)\b/i,
+  /\b(shithead|bullshit|asshole|bastard|dickhead|orgasm|ejaculat\w*|rape|rapist|molest\w*)\b/i,
+  /\b(harami|baal)\b/i,
 ];
 
 const CONTENT_GUARD_SCHEMA = {
@@ -567,8 +578,19 @@ async function checkContentAndSubjectGuard(
   const sample = rawText.trim().slice(0, 1200);
   if (!sample) return { allowed: true, reason: 'ok' };
 
-  // Fast deterministic pre-filter for unambiguous extreme vulgarity/profanity (non-academic)
-  // Note: carefully excludes common academic/biology/literature/history vocabulary.
+  // Unconditional block for unmistakable profanity, NSFW/explicit content, or severe slurs
+  // (cannot be bypassed by adding an academic word like "biology" or "history").
+  if (HARD_VULGAR_PATTERNS.some((re) => re.test(sample))) {
+    return {
+      allowed: false,
+      reason: 'vulgar',
+      detectedSubject: 'Inappropriate Content',
+      error:
+        'This input contains vulgar or inappropriate language and cannot be processed. Please enter genuine study material only.',
+    };
+  }
+
+  // Fast deterministic pre-filter for other vulgarity unless surrounded by legitimate academic context.
   const isAcademicContextHint =
     /\b(poem|stanza|novel|shakespeare|drama|act\s+[ivx]+|scene|biology|anatomy|reproduction|chromosome|history|war|treaty|ethics|law|court|psychology|sociology)\b/i.test(
       sample
@@ -603,7 +625,7 @@ async function checkContentAndSubjectGuard(
     commerce:
       'ALLOW: Accountancy (journal entries, ledgers, trial balance, balance sheets, depreciation, cash flow, ratios, partnership/company accounts), Economics (demand/supply, elasticity, GDP, inflation, monetary/fiscal policy, market structures, multiplier, cost/revenue curves), and Business Studies (management principles, marketing, finance, case studies, organization). REJECT as wrong_subject: Physics/Chemistry/Biology problems, poetry/figures-of-speech, grammar exercises, or pure History wars/Geography landforms. Suggest "Visuals & Solver", "Literature & Grammar", or "History & Geography".',
     general_study:
-      'ALLOW: ANY genuine academic/educational subject (Science, Math, Literature, Grammar, History, Geography, Commerce, Coding, Languages, Exam Prep). Never reject legitimate study questions as wrong_subject.',
+      'ALLOW: ANY genuine academic or educational subject — Physics, Chemistry, Biology, Mathematics, Statistics, Geography, History, Civics/Polity, Economics, Accountancy, Commerce, Business Studies, Computer Science/IT, Literature, Grammar, Languages, Psychology, Sociology, Environmental Studies, Art/Music Theory, and Exam Prep. REJECT as "vulgar": ANY profanity, sexually explicit/NSFW request, crude jokes, hate speech, harassment, or trolling. REJECT as "wrong_subject": purely non-study requests unrelated to education (celebrity gossip, memes, dating, random insults, adult entertainment, illegal/harmful instructions) with message saying Lumen is strictly for studies.',
   };
 
   const langConfig = LANGUAGE_INSTRUCTIONS[language];
@@ -2902,7 +2924,7 @@ app.post('/api/diagram-graph', async (req: Request, res: Response) => {
   const language = resolveLanguage(req.body?.language);
   const langConfig = LANGUAGE_INSTRUCTIONS[language];
 
-  const guard = await checkContentAndSubjectGuard(combined, 'stem_solver', language);
+  const guard = await checkContentAndSubjectGuard(combined, 'general_study', language);
   if (!guard.allowed) {
     res.status(422).json({
       error: guard.error,
@@ -2913,19 +2935,21 @@ app.post('/api/diagram-graph', async (req: Request, res: Response) => {
     return;
   }
 
-  const systemInstruction = `You are a scientific diagram and mathematical coordinate-graph generator.
+  const systemInstruction = `You are an all-subject academic graph and diagram generator strictly for educational study material.
 OUTPUT LANGUAGE (MANDATORY): Write all titles, summaries, axis labels, series labels, and diagram labels in ${langConfig.name}. Keep enum keys exact lowercase English.
+SAFETY: Never generate vulgar, explicit, offensive, or non-educational content.
 Requirements:
-- Calculate 15 to 24 mathematically ACCURATE (x, y) sample points for "graph.series" using exact physics/chemistry/math/economics equations.
+- Support ANY academic subject: Physics, Chemistry, Biology, Mathematics, Statistics, Economics (supply/demand, elasticity, cost/revenue, break-even, Phillips curve), Commerce/Accountancy (compound interest, depreciation, profit/loss), Geography (climate, demographic transition, river profile), History (chronological growth/phases), Computer Science (Big-O complexity, algorithm steps), Psychology (learning/forgetting curve, normal distribution), and Literature (narrative tension / plot arc).
+- Calculate 15 to 24 mathematically/conceptually ACCURATE (x, y) sample points for "graph.series" using exact formulas or well-known classroom curves.
 - For projectile motion on an inclined plane ONLY (never for flat/unrelated questions!), set "referenceSlopeDeg" and sample the true parabola y(x).
-- Provide clean min/max bounds and 2-3 "keyPoints" (Peak, Range, Intercept, Equilibrium, Inflection).
+- Provide clean min/max bounds and 2-3 "keyPoints" (Peak, Range, Intercept, Equilibrium, Break-even, Inflection, Climax).
 - For "schematic.kind", choose "inclined_projectile" or "forces_incline" ONLY if the user explicitly mentions an inclined plane/ramp/slope; otherwise use "custom_concept" (or exact matching template like "optics_ray" / "circuit_loop").`;
 
   const prompt = `Target Language: ${langConfig.name}
-Topic / Phenomenon: ${topicRaw || 'Custom Scientific Query'}
-Given Equations / Conditions: ${conditionRaw || 'Standard classroom parameters'}
+Study Topic / Subject Concept: ${topicRaw || 'Custom Academic Query'}
+Given Equations / Data / Conditions: ${conditionRaw || 'Standard classroom parameters'}
 
-Produce BOTH a numerically plotted coordinate graph and a labeled scientific schematic that strictly matches THIS exact query.`;
+Produce BOTH a numerically plotted coordinate graph and a labeled explanatory diagram that strictly matches THIS exact study topic.`;
 
   try {
     const result = await runStructuredJson(
@@ -2949,6 +2973,369 @@ Produce BOTH a numerically plotted coordinate graph and a labeled scientific sch
           formula: sanitizeLabel(o.formula, '', 96) || undefined,
           graph,
           schematic,
+          createdAt: new Date().toISOString(),
+        };
+      },
+      2,
+      'low'
+    );
+    res.json(result);
+  } catch (error) {
+    const mapped = mapGeminiError(error);
+    res.status(mapped.status).json({ error: mapped.message });
+  }
+});
+
+/* ------------------------------------------------------------------
+   Custom Labeled Textbook Diagrams (free-tier declarative SVG JSON)
+------------------------------------------------------------------ */
+const TD_SAFE_HEX_COLOR_RE = /^(#[0-9a-fA-F]{3,8}|none)$/;
+const SAFE_PATH_D_RE = /^[MmLlHhVvCcSsQqTtZzAa0-9\s,.\-+eE]+$/;
+const SAFE_POINTS_RE = /^[0-9\s,.\-+]+$/;
+const VALID_DIAGRAM_CATEGORIES = new Set([
+  'biology',
+  'geography',
+  'physics',
+  'chemistry',
+  'mathematics',
+  'economics_commerce',
+  'history_civics',
+  'computer_science',
+  'literature',
+  'other',
+]);
+const VALID_SHAPE_KINDS = new Set([
+  'rect',
+  'circle',
+  'ellipse',
+  'line',
+  'path',
+  'polygon',
+  'polyline',
+  'text',
+]);
+
+function clampDiagramNum(raw: unknown, min: number, max: number): number | undefined {
+  const n = typeof raw === 'number' ? raw : typeof raw === 'string' ? Number(raw) : NaN;
+  if (!Number.isFinite(n)) return undefined;
+  return Math.max(min, Math.min(max, Math.round(n * 10) / 10));
+}
+
+function sanitizeDiagramColor(raw: unknown, fallback: string): string {
+  if (typeof raw !== 'string') return fallback;
+  const trimmed = raw.trim();
+  return TD_SAFE_HEX_COLOR_RE.test(trimmed) ? trimmed : fallback;
+}
+
+const TEXTBOOK_DIAGRAM_SCHEMA = {
+  type: 'object',
+  properties: {
+    title: { type: 'string' },
+    subject: {
+      type: 'string',
+      enum: [
+        'biology',
+        'geography',
+        'physics',
+        'chemistry',
+        'mathematics',
+        'economics_commerce',
+        'history_civics',
+        'computer_science',
+        'literature',
+        'other',
+      ],
+    },
+    subtitle: { type: 'string' },
+    bgColor: { type: 'string' },
+    shapes: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          kind: {
+            type: 'string',
+            enum: ['rect', 'circle', 'ellipse', 'line', 'path', 'polygon', 'polyline', 'text'],
+          },
+          x: { type: 'number' },
+          y: { type: 'number' },
+          w: { type: 'number' },
+          h: { type: 'number' },
+          rx: { type: 'number' },
+          cx: { type: 'number' },
+          cy: { type: 'number' },
+          r: { type: 'number' },
+          ry: { type: 'number' },
+          x1: { type: 'number' },
+          y1: { type: 'number' },
+          x2: { type: 'number' },
+          y2: { type: 'number' },
+          d: { type: 'string' },
+          points: { type: 'string' },
+          text: { type: 'string' },
+          fontSize: { type: 'number' },
+          align: { type: 'string', enum: ['start', 'middle', 'end'] },
+          fill: { type: 'string' },
+          stroke: { type: 'string' },
+          strokeWidth: { type: 'number' },
+          opacity: { type: 'number' },
+          dashed: { type: 'boolean' },
+          arrowEnd: { type: 'boolean' },
+          arrowStart: { type: 'boolean' },
+        },
+        required: ['kind'],
+      },
+    },
+    labels: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          partId: { type: 'string' },
+          label: { type: 'string' },
+          description: { type: 'string' },
+          targetX: { type: 'number' },
+          targetY: { type: 'number' },
+          labelX: { type: 'number' },
+          labelY: { type: 'number' },
+          side: { type: 'string', enum: ['left', 'right'] },
+        },
+        required: ['label', 'description', 'targetX', 'targetY', 'labelX', 'labelY', 'side'],
+      },
+    },
+    legend: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          color: { type: 'string' },
+          label: { type: 'string' },
+        },
+        required: ['color', 'label'],
+      },
+    },
+    keyPoints: {
+      type: 'array',
+      items: { type: 'string' },
+    },
+  },
+  required: ['title', 'subject', 'subtitle', 'shapes', 'labels', 'keyPoints'],
+};
+
+app.post('/api/textbook-diagram', async (req: Request, res: Response) => {
+  const topicRaw = typeof req.body?.topic === 'string' ? req.body.topic.trim() : '';
+  const detailsRaw = typeof req.body?.details === 'string' ? req.body.details.trim() : '';
+  const combined = `${topicRaw} ${detailsRaw}`.trim();
+
+  if (combined.length < 3 || combined.length > 1800) {
+    res.status(400).json({ error: 'Please describe the textbook diagram you want to draw (e.g. Human Kidney, Parts of a Flower, Volcano Cross-Section).' });
+    return;
+  }
+
+  const language = resolveLanguage(req.body?.language);
+  const langConfig = LANGUAGE_INSTRUCTIONS[language];
+
+  const guard = await checkContentAndSubjectGuard(combined, 'general_study', language);
+  if (!guard.allowed) {
+    res.status(422).json({
+      error: guard.error,
+      guardReason: guard.reason,
+      detectedSubject: guard.detectedSubject,
+      suggestedSection: guard.suggestedSection,
+    });
+    return;
+  }
+
+  const systemInstruction = `You are a master textbook illustrator designing clean, academically accurate 2D vector diagrams for ANY school/college subject (Biology, Geography, Physics, Chemistry, Mathematics, Economics, Commerce/Accountancy, History, Civics, Computer Science, Literature, Psychology) on an 800 x 520 canvas.
+SAFETY: Strictly educational study diagrams only. Never draw vulgar, explicit, suggestive, violent-gore, or non-academic imagery.
+OUTPUT LANGUAGE (MANDATORY): Write "title", "subtitle", "labels[].label", "labels[].description", "legend[].label", and "keyPoints" strictly in ${langConfig.name}. Keep enum keys exact lowercase English.
+
+CANVAS & COMPOSITION RULES (800 x 520 viewBox):
+- Draw the main diagram centered strictly inside x: 200..600, y: 60..460 so outer margins stay completely clear for callout labels!
+- Left callout labels: place at labelX = 160 (side: "left"), spaced vertically between y = 85..435 (at least 50px apart so badges never overlap).
+- Right callout labels: place at labelX = 640 (side: "right"), spaced vertically between y = 85..435 (at least 50px apart so badges never overlap).
+- Each label's (targetX, targetY) MUST sit directly on the actual drawn organ/part/layer inside x: 200..600, y: 60..460!
+- Include 12 to 28 layered shapes (ordered back-to-front: outlines/backgrounds first, interior chambers/layers/tubes/apparatus next, fine details/arrows last).
+- Give important labeled parts an "id" matching "labels[].partId" so clicking highlights that part interactively.
+- Use ONLY valid hex colors (#RRGGBB) or "none" with clear textbook contrast (soft warm paper/tint fills, dark crisp strokes like #202b43 or #3b2a22, meaningful accents: oxygenated #d94a4a, deoxygenated #3a6ea5, water #4da6d6, heat #e87a24, plant #4d9a51, earth/soil #8c5d3c).
+- Use "bgColor": "#fdfaf3".
+- For smooth anatomical organs, apparatus curves, vessels, and geological layers, prefer crisp SVG "path" commands (M, L, C, Q, Z), "ellipse", "circle", "rect", and "polygon" with realistic proportions.
+- Never place duplicate overlapping text inside shapes; put all part names inside "labels" (5 to 8 key labeled parts) so students can toggle labels off to quiz themselves.
+- Provide 2 to 4 concise "keyPoints" for exam revision and an optional 2 to 4 item "legend".`;
+
+  const prompt = `Target Language: ${langConfig.name}
+Diagram Topic: ${topicRaw || combined.slice(0, 120)}
+Extra Details / Passage Context: ${detailsRaw || 'Standard school/college textbook labeled diagram'}
+
+Draw a clear, accurate, richly layered labeled textbook diagram on the 800x520 canvas.`;
+
+  try {
+    const result = await runStructuredJson(
+      systemInstruction,
+      prompt,
+      TEXTBOOK_DIAGRAM_SCHEMA,
+      (parsed) => {
+        if (!parsed || typeof parsed !== 'object') return null;
+        const o = parsed as Record<string, unknown>;
+        const title = sanitizeLabel(o.title, topicRaw || 'Textbook Diagram', 80);
+        const subtitle = typeof o.subtitle === 'string' ? o.subtitle.trim().slice(0, 220) : '';
+        const subjRaw = typeof o.subject === 'string' ? o.subject.trim().toLowerCase() : 'other';
+        const subject = VALID_DIAGRAM_CATEGORIES.has(subjRaw) ? subjRaw : 'other';
+        const bgColor = sanitizeDiagramColor(o.bgColor, '#fdfaf3');
+
+        const rawShapes = Array.isArray(o.shapes) ? o.shapes : [];
+        const shapes = rawShapes
+          .slice(0, 36)
+          .map((item) => {
+            if (!item || typeof item !== 'object') return null;
+            const s = item as Record<string, unknown>;
+            const kind = typeof s.kind === 'string' ? s.kind.trim().toLowerCase() : '';
+            if (!VALID_SHAPE_KINDS.has(kind)) return null;
+            const base: Record<string, unknown> = {
+              kind,
+              fill: sanitizeDiagramColor(s.fill, 'none'),
+              stroke: sanitizeDiagramColor(s.stroke, '#202b43'),
+              strokeWidth: clampDiagramNum(s.strokeWidth, 0, 10) ?? 1.8,
+              opacity: clampDiagramNum(s.opacity, 0.05, 1) ?? 1,
+            };
+            if (typeof s.id === 'string' && s.id.trim()) {
+              base.id = s.id.trim().slice(0, 40).replace(/[^a-zA-Z0-9_-]/g, '');
+            }
+            if (s.dashed === true) base.dashed = true;
+            if (s.arrowEnd === true) base.arrowEnd = true;
+            if (s.arrowStart === true) base.arrowStart = true;
+
+            if (kind === 'rect') {
+              const x = clampDiagramNum(s.x, -40, 820);
+              const y = clampDiagramNum(s.y, -40, 540);
+              const w = clampDiagramNum(s.w, 1, 820);
+              const h = clampDiagramNum(s.h, 1, 540);
+              if (x === undefined || y === undefined || w === undefined || h === undefined) return null;
+              base.x = x;
+              base.y = y;
+              base.w = w;
+              base.h = h;
+              const rx = clampDiagramNum(s.rx, 0, 120);
+              if (rx !== undefined) base.rx = rx;
+            } else if (kind === 'circle') {
+              const cx = clampDiagramNum(s.cx, -20, 820);
+              const cy = clampDiagramNum(s.cy, -20, 540);
+              const r = clampDiagramNum(s.r, 1, 280);
+              if (cx === undefined || cy === undefined || r === undefined) return null;
+              base.cx = cx;
+              base.cy = cy;
+              base.r = r;
+            } else if (kind === 'ellipse') {
+              const cx = clampDiagramNum(s.cx, -20, 820);
+              const cy = clampDiagramNum(s.cy, -20, 540);
+              const rx = clampDiagramNum(s.rx, 1, 360);
+              const ry = clampDiagramNum(s.ry, 1, 260);
+              if (cx === undefined || cy === undefined || rx === undefined || ry === undefined) return null;
+              base.cx = cx;
+              base.cy = cy;
+              base.rx = rx;
+              base.ry = ry;
+            } else if (kind === 'line') {
+              const x1 = clampDiagramNum(s.x1, -20, 820);
+              const y1 = clampDiagramNum(s.y1, -20, 540);
+              const x2 = clampDiagramNum(s.x2, -20, 820);
+              const y2 = clampDiagramNum(s.y2, -20, 540);
+              if (x1 === undefined || y1 === undefined || x2 === undefined || y2 === undefined) return null;
+              base.x1 = x1;
+              base.y1 = y1;
+              base.x2 = x2;
+              base.y2 = y2;
+            } else if (kind === 'path') {
+              const d = typeof s.d === 'string' ? s.d.trim() : '';
+              if (!d || d.length > 1600 || !SAFE_PATH_D_RE.test(d)) return null;
+              base.d = d;
+            } else if (kind === 'polygon' || kind === 'polyline') {
+              const pts = typeof s.points === 'string' ? s.points.trim() : '';
+              if (!pts || pts.length > 1200 || !SAFE_POINTS_RE.test(pts)) return null;
+              base.points = pts;
+            } else if (kind === 'text') {
+              const x = clampDiagramNum(s.x, 10, 790);
+              const y = clampDiagramNum(s.y, 14, 510);
+              const text = typeof s.text === 'string' ? s.text.trim().slice(0, 60) : '';
+              if (x === undefined || y === undefined || !text) return null;
+              base.x = x;
+              base.y = y;
+              base.text = text;
+              base.fontSize = clampDiagramNum(s.fontSize, 9, 26) ?? 12;
+              base.align = s.align === 'start' || s.align === 'end' ? s.align : 'middle';
+            }
+            return base;
+          })
+          .filter(Boolean);
+
+        const rawLabels = Array.isArray(o.labels) ? o.labels : [];
+        const labels = rawLabels
+          .slice(0, 12)
+          .map((item, idx) => {
+            if (!item || typeof item !== 'object') return null;
+            const l = item as Record<string, unknown>;
+            const label = sanitizeLabel(l.label, '', 42);
+            const description = typeof l.description === 'string' ? l.description.trim().slice(0, 220) : '';
+            const targetX = clampDiagramNum(l.targetX, 160, 640);
+            const targetY = clampDiagramNum(l.targetY, 40, 480);
+            const side: 'left' | 'right' = l.side === 'right' ? 'right' : 'left';
+            const labelX = clampDiagramNum(l.labelX, 20, 780) ?? (side === 'left' ? 160 : 640);
+            const labelY = clampDiagramNum(l.labelY, 50, 470) ?? 90 + idx * 48;
+            if (!label || !description || targetX === undefined || targetY === undefined) return null;
+            return {
+              id: typeof l.id === 'string' && l.id.trim() ? l.id.trim().slice(0, 32) : `lbl-${idx + 1}`,
+              partId:
+                typeof l.partId === 'string' && l.partId.trim()
+                  ? l.partId.trim().slice(0, 40).replace(/[^a-zA-Z0-9_-]/g, '')
+                  : undefined,
+              label,
+              description,
+              targetX,
+              targetY,
+              labelX,
+              labelY,
+              side,
+            };
+          })
+          .filter(Boolean);
+
+        if (shapes.length < 5 || labels.length < 2) return null;
+
+        const legend = Array.isArray(o.legend)
+          ? o.legend
+              .slice(0, 6)
+              .map((item) => {
+                if (!item || typeof item !== 'object') return null;
+                const lg = item as Record<string, unknown>;
+                const label = sanitizeLabel(lg.label, '', 40);
+                if (!label) return null;
+                return { color: sanitizeDiagramColor(lg.color, '#641c32'), label };
+              })
+              .filter(Boolean)
+          : undefined;
+
+        const keyPoints = Array.isArray(o.keyPoints)
+          ? o.keyPoints
+              .filter((p): p is string => typeof p === 'string' && Boolean(p.trim()))
+              .map((p) => p.trim().slice(0, 220))
+              .slice(0, 5)
+          : [];
+
+        if (!hasExpectedScript(`${title} ${subtitle}`, language)) return null;
+
+        return {
+          id: `td-${Date.now()}`,
+          title,
+          subject,
+          subtitle: subtitle || `Labeled textbook diagram of ${title}.`,
+          bgColor,
+          shapes,
+          labels,
+          legend,
+          keyPoints,
+          language,
           createdAt: new Date().toISOString(),
         };
       },

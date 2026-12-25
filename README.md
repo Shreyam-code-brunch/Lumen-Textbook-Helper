@@ -83,8 +83,15 @@ Students often face long, text-heavy textbook chapters that are slow to read, ha
   - Includes a floating **Ask Lumen** launcher button over the **Dashboard**.
 
 - ⚛️ **Visuals & Interactive Labs**
-  - Dedicated **Visuals** workspace accessible directly from the top navigation bar.
-  - Includes exact coordinate and continuity graphs, **Maths & Calculus Lab**, **Chemical Reaction Lab** (balancing, atom checks, conditions), **Computer & Coding Lab** (error checking, theory, output tracing), interactive scientific diagrams, and a subject-aware **Question Solver**.
+  - Dedicated **Visuals** workspace accessible directly from the top navigation bar, spanning **all academic subjects** (with a strict server-side study-only guard that blocks vulgar or off-topic prompts).
+  - **All-Subject Diagrams & Movable Graphs:** Plot and explore functions, Economics curves (*Supply & Demand*), Biology curves (*Enzyme Activity*), Maths (*Quadratic Roots*), and custom topic graphs on a **movable coordinate plane** with mouse/touch drag panning, scroll-wheel & pinch zoom, directional arrow controls, live coordinate probing, **Reset**, **Expand** (fullscreen modal), and crisp **PNG (`1620×948`)** downloads.
+  - **Textbook Diagrams Studio:** Browse **13 handcrafted, labeled vector diagrams** across Biology (*Human Heart*, *Human Eye*), Geography (*Map of India* with accurate projected coastline, relief, rivers & islands, *Soil Profile*, *Earth Layers*), Physics (*interactive Vernier Callipers* with live jaw slider), Chemistry (*Distillation*, *Titration*), Maths (*Trigonometric Unit Circle*), Economics & Commerce (*Circular Flow of Income*), History & Civics (*Branches of Government*), Computer Science (*CPU Architecture*), and Literature (*Freytag's Pyramid*) — or generate custom labeled study diagrams on any topic. Features **Hide Labels (Quiz)** mode, clickable part explanations, **drag/pan, zoom, arrow buttons, pinch/wheel zoom, fullscreen Expand**, and uncropped **PNG (`2400×1560`) & SVG** downloads.
+  - **Calculators Lab:** Two built-in calculators — a **Scientific Calculator** (safe recursive-descent parser, DEG/RAD, 2nd inverse trig/logs/powers, factorials, memory, keyboard input, history tape) and a **Commercial Calculator** (desktop keypad with GST +/− at 5/12/18/28%, Mark-Up `MU`, Grand Total `GT`, paper tape, plus instant Simple/Compound Interest, Profit & Margin, Discount & GST, Loan/EMI, and SLM/WDV Depreciation tools).
+  - **Maths & Calculus Lab**, **Chemical Reaction Lab** (balancing, atom checks, conditions), **Computer & Coding Lab** (error checking, theory, output tracing), and a subject-aware **Question Solver**.
+
+- 📲 **Installable PWA & Offline Indicator**
+  - Installable **Progressive Web App** powered by `vite-plugin-pwa` with custom maskable, `192×192`, `512×512`, and Apple touch icons (`public/pwa-*.png`, `public/apple-touch-icon.png`).
+  - Includes an in-app **Install** button (`PWAInstallButton`) and a live connectivity banner (`OfflineIndicator`) when offline.
 
 - 👤 **My Profile**
   - Dedicated profile view allowing signed-in users to inspect their account details, edit their full name, update their password (UI modal), or log out.
@@ -95,7 +102,7 @@ Students often face long, text-heavy textbook chapters that are slow to read, ha
   - **Backend readiness:** Firebase (`firebase` SDK), Firestore schema blueprint (`firebase-blueprint.json`), hardened security rules (`firestore.rules`), and cloud sync helpers (`src/lib/firebase.ts`, `src/lib/cloudSync.ts`) are present in the repository as scaffolding, **not yet wired into the active UI components**. No live remote authentication or cross-device sync runs in the UI yet.
 
 - ⏱️ **Study Timer (Pomodoro Widget)**
-  - Collapsible, draggable floating pill anchored in the bottom-right corner that clears the footer cleanly.
+  - Collapsible, draggable floating pill anchored in the bottom-right corner that clears the footer cleanly and adapts cleanly on narrow phones.
   - Supports **Focus**, **Short Break**, and **Long Break** modes with selectable presets (`15m`–`120m`), visual progress ring, sound alert toggle, auto-start option, and an optional **Strict Focus Alert** with configurable idle timeout.
 
 - 🌐 **Multilingual Output & Accessibility**
@@ -115,7 +122,7 @@ Students often face long, text-heavy textbook chapters that are slow to read, ha
 | **Frontend Framework** | React `19`, React DOM `19`, Vite `8` |
 | **Styling & Icons** | Tailwind CSS `4` (`@tailwindcss/vite`), Autoprefixer, Lucide React |
 | **Markdown & Math Rendering** | `react-markdown`, `remark-gfm`, `remark-math`, `rehype-katex`, KaTeX |
-| **PDF Export** | `jspdf` |
+| **PDF Export & PWA** | `jspdf`, `vite-plugin-pwa ^2.0.0` (installable web app, service worker & manifest) |
 | **Backend & API** | Express `4`, `tsx` (dev runner), `dotenv`, Vercel Serverless Functions (`api/index.ts`) |
 | **External API SDK** | `@google/genai` (server-side calls routed through `/api/*`) |
 | **Active Client Persistence** | Browser `localStorage` (study sets, telemetry, chat sessions, quick notes, timer state, local user profile) |
@@ -246,7 +253,11 @@ npx eslint firestore.rules
 │   └── index.ts                    # Vercel serverless API entry point (/api/*)
 ├── public/
 │   ├── assets/                     # Static uploaded/referenced media assets
-│   └── favicon.ico
+│   ├── apple-touch-icon.png        # iOS home-screen icon
+│   ├── favicon.ico
+│   ├── pwa-192x192.png             # PWA launcher icon (192x192)
+│   ├── pwa-512x512.png             # PWA launcher icon (512x512)
+│   └── pwa-maskable-512x512.png    # Android adaptive maskable PWA icon
 ├── src/
 │   ├── assets/
 │   │   └── images/                 # Bundled hero notebook imagery
@@ -255,6 +266,7 @@ npx eslint firestore.rules
 │   │   ├── AnalogClockSetter.tsx
 │   │   ├── AppErrorBoundary.tsx
 │   │   ├── AuthModal.tsx           # Login / Sign Up / Forgot Password modal (currently localStorage)
+│   │   ├── CalculatorsLab.tsx      # Scientific & Commercial calculators lab
 │   │   ├── CameraModal.tsx         # Camera scan capture for textbook pages
 │   │   ├── CheatSheetCard.tsx
 │   │   ├── ChemicalReactionLab.tsx
@@ -279,6 +291,8 @@ npx eslint firestore.rules
 │   │   ├── MathsCalculusLab.tsx
 │   │   ├── MediaInputToolbar.tsx
 │   │   ├── MindMapView.tsx
+│   │   ├── OfflineIndicator.tsx    # Live offline connectivity indicator
+│   │   ├── PWAInstallButton.tsx    # In-app PWA install trigger
 │   │   ├── PomodoroWidget.tsx      # Floating draggable Study Timer
 │   │   ├── ProfileView.tsx         # My Profile view
 │   │   ├── QuestionSolverSection.tsx
@@ -287,13 +301,14 @@ npx eslint firestore.rules
 │   │   ├── RapCard.tsx
 │   │   ├── SavedDrawer.tsx
 │   │   ├── ScienceVisualCanvas.tsx
-│   │   ├── ScientificGraphCanvas.tsx
+│   │   ├── ScientificGraphCanvas.tsx # Movable/zoomable coordinate graph canvas
 │   │   ├── StoryModeView.tsx
 │   │   ├── StudySkeleton.tsx
 │   │   ├── SummaryCard.tsx
+│   │   ├── TextbookDiagramStudio.tsx # All-subject labeled diagrams with pan/zoom
 │   │   ├── TopHeader.tsx           # Responsive sticky navigation bar
 │   │   ├── VisualLabView.tsx
-│   │   ├── VisualsWorkspaceView.tsx # Visuals & Interactive Labs workspace
+│   │   ├── VisualsWorkspaceView.tsx # Visuals, Diagrams, Calculators & Labs workspace
 │   │   ├── WeaknessDetectorView.tsx # My Progress overview + Weakness Detector
 │   │   └── WritingLabPanel.tsx
 │   ├── data/
@@ -340,7 +355,7 @@ npx eslint firestore.rules
 | `POST /api/story` · `/api/flashcards` · `/api/mindmap` | Generates Story Mode, Flashcards, and Mind Maps |
 | `POST /api/weakness-practice` | Builds targeted practice questions from weak topics |
 | `POST /api/assistant` | Powers **Ask Lumen** in Textbook Mode and General Mode |
-| `POST /api/visual-lab` · `/api/diagram-graph` · `/api/solve-question` | Visual labs, graph specs, and subject-aware question solving |
+| `POST /api/visual-lab` · `/api/diagram-graph` · `/api/textbook-diagram` · `/api/solve-question` | Visual labs, all-subject graph specs, labeled vector textbook diagrams (with study-only safety guard), and subject-aware question solving |
 | `POST /api/literature` · `/api/grammar-solve` · `/api/writing-lab` | Literature, grammar, and writing desk endpoints |
 | `POST /api/history-geo` · `/api/commerce-solve` | Humanities and Commerce desk endpoints |
 | `POST /api/chemical-reaction` · `/api/code-lab` · `/api/maths-solve` | Chemistry, Coding, and Maths lab endpoints |
@@ -353,10 +368,10 @@ npx eslint firestore.rules
 2. **Add Textbook Content** — On **Home**, paste a paragraph, load a sample, upload a PDF, scan a page with your camera, or record your voice. Choose your output language (**English**, **বাংলা**, or **हिन्दी**) and generate your study set.
 3. **Revise With Multiple Modes** — Inside the generated chapter workspace, switch between **Overview & Rap**, **Story Mode**, **Visual Lab**, **Flashcards**, **Mind Map**, **Literature & Grammar**, and **Weakness Check**. Export a **PDF Report** anytime.
 4. **Explore Dashboard & Subject Desks** — Open **Dashboard** to access quick-launch tools and jump into the **Literature & Grammar**, **Humanities (History & Geography)**, and **Commerce** desks.
-5. **Run Interactive Labs** — Open **Visuals** from the top bar for plotted graphs, the **Maths & Calculus Lab**, **Chemical Reaction Lab**, **Computer & Coding Lab**, and the guided **Question Solver**.
+5. **Run Interactive Labs, Diagrams & Calculators** — Open **Visuals** from the top bar for movable/zoomable **Diagrams & Graphs** (drag, scroll/pinch, arrow buttons, **Expand** fullscreen, **PNG** download), **Textbook Diagrams** (13 handcrafted diagrams + custom study-only generator with quiz mode & SVG/PNG export), **Calculators** (**Scientific** + **Commercial** with GST, EMI, SI/CI & depreciation), the **Maths & Calculus Lab**, **Chemical Reaction Lab**, **Computer & Coding Lab**, and the guided **Question Solver**.
 6. **Track Progress & Weak Spots** — Visit **My Progress** to monitor your study streak, mastery ring, daily challenge, quiz accuracy trend, weakness heatmap, and targeted practice drills.
 7. **Ask Lumen** — Click **Ask Lumen** in the top bar (look for the glowing golden sparkle icon) to ask doubts in **Textbook Mode** (grounded in your chapter) or **General Mode** (any subject).
-8. **Stay Focused & Save Notes** — Use the collapsible **Study Timer** pill in the bottom-right corner for timed focus sessions, browse bookmarked sets under **Saved** or **Study Notes**, and jot reminders in the **Quick Scratch Notes** pad.
+8. **Install & Stay Focused** — Install Lumen to your home screen/desktop via the **Install** button, use the collapsible **Study Timer** pill in the bottom-right corner for timed focus sessions, browse bookmarked sets under **Saved** or **Study Notes**, and jot reminders in the **Quick Scratch Notes** pad.
 
 ---
 
@@ -366,9 +381,9 @@ The following features are **not yet fully implemented** and are planned for fut
 
 - Wiring the scaffolded Firebase Authentication & Firestore sync helpers (`src/lib/firebase.ts`, `src/lib/cloudSync.ts`) into the Login, Profile, Study Notes, Quick Scratch Notes, and Ask Lumen UI flows
 - Enabling email-based password recovery and optional Email/Password sign-in alongside Google Sign-In
-- Offline-first Progressive Web App (PWA) caching for saved study notes and offline revision
+- Background sync and richer offline chapter generation workflows beyond the current installable PWA shell
 - Collaborative study rooms and shareable revision sheets
-- Expanded diagram presets and interactive exercises across additional school curricula
+- Expanded handcrafted textbook diagrams and interactive exercises across additional school curricula
 
 ---
 
@@ -409,4 +424,4 @@ No `LICENSE` file is currently included in this repository. All rights remain re
 
 - **Creator & Maintainer:** Project Team — **Lumen Textbook Helper** (`royshreyam09@gmail.com`)
 - **Contributors:** Add contributor names and GitHub handles here as the project grows.
-- **Open-Source Libraries:** Built with React, Vite, Tailwind CSS, Express, Lucide React, KaTeX, `react-markdown`, `jsPDF`, Firebase, and `@google/genai`.
+- **Open-Source Libraries:** Built with React, Vite, `vite-plugin-pwa`, Tailwind CSS, Express, Lucide React, KaTeX, `react-markdown`, `jsPDF`, Firebase, and `@google/genai`.

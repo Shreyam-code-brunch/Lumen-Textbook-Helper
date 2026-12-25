@@ -863,3 +863,78 @@ export interface MathsSolveData {
   language: OutputLanguage;
   createdAt: string;
 }
+
+/* 8. Labeled Textbook Diagrams (All Study Subjects) */
+export type TextbookDiagramCategory =
+  | 'biology'
+  | 'geography'
+  | 'physics'
+  | 'chemistry'
+  | 'mathematics'
+  | 'economics_commerce'
+  | 'history_civics'
+  | 'computer_science'
+  | 'literature'
+  | 'other';
+
+export interface TextbookDiagramShape {
+  id?: string;
+  kind: 'rect' | 'circle' | 'ellipse' | 'line' | 'path' | 'polygon' | 'polyline' | 'text';
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
+  rx?: number;
+  cx?: number;
+  cy?: number;
+  r?: number;
+  ry?: number;
+  x1?: number;
+  y1?: number;
+  x2?: number;
+  y2?: number;
+  d?: string;
+  points?: string;
+  text?: string;
+  fontSize?: number;
+  align?: 'start' | 'middle' | 'end';
+  fill?: string;
+  stroke?: string;
+  strokeWidth?: number;
+  opacity?: number;
+  dashed?: boolean;
+  arrowEnd?: boolean;
+  arrowStart?: boolean;
+}
+
+export interface TextbookDiagramLabel {
+  id: string;
+  partId?: string;
+  label: string;
+  description: string;
+  targetX: number;
+  targetY: number;
+  labelX: number;
+  labelY: number;
+  side: 'left' | 'right';
+}
+
+export interface TextbookDiagramLegendItem {
+  color: string;
+  label: string;
+}
+
+export interface TextbookDiagramData {
+  id: string;
+  title: string;
+  subject: TextbookDiagramCategory;
+  subtitle: string;
+  bgColor?: string;
+  shapes: TextbookDiagramShape[];
+  labels: TextbookDiagramLabel[];
+  legend?: TextbookDiagramLegendItem[];
+  keyPoints: string[];
+  language: OutputLanguage;
+  createdAt: string;
+}
+
