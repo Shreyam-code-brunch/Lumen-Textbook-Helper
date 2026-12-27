@@ -1,12 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertCircle,
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Cloud,
+  Download,
   Flame,
   Loader2,
+  NotebookPen,
+  RotateCcw,
   Sparkles,
   Target,
   TrendingUp,
@@ -33,6 +37,9 @@ interface WeaknessDetectorViewProps {
   telemetry?: StudyTelemetry;
   isGeneratingPractice: boolean;
   showFullProgress?: boolean;
+  cloudSynced?: boolean;
+  cloudResolvedMistakesJson?: string | null;
+  onCloudResolvedMistakesSave?: (json: string) => void;
   onGeneratePractice: (
     targetSet: StudySet,
     weakConcepts: string[],
@@ -41,6 +48,7 @@ interface WeaknessDetectorViewProps {
   onOpenStudySet?: (set: StudySet) => void;
   onCompleteDailyChallenge?: () => void;
   onNavigateView?: (view: AppView) => void;
+  onNotify?: (kind: 'ok' | 'error', message: string) => void;
 }
 
 function ProgressRing({
@@ -108,18 +116,107 @@ interface ConceptStat {
   pct: number;
 }
 
+const RESOLVED_MISTAKES_KEY = 'lumen_resolved_mistakes_v1';
+
+function loadResolvedMistakes(): Set<string> {
+  try {
+    const raw = window.localStorage.getItem(RESOLVED_MISTAKES_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? new Set(parsed.filter((x): x is string => typeof x === 'string')) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+interface MistakeNotebookItem {
+  key: string;
+  setId: string;
+  setTitle: string;
+  subject: string;
+  concept: string;
+  question: string;
+  lastPicked: OptionKey | null;
+  correctOption: OptionKey;
+  misses: number;
+  lastDate: string;
+  options?: string[];
+  explanation?: string;
+}
+
 export function WeaknessDetectorView({
   savedSets,
   activeSet,
   telemetry,
   isGeneratingPractice,
   showFullProgress = false,
+  cloudSynced = false,
+  cloudResolvedMistakesJson = null,
+  onCloudResolvedMistakesSave,
   onGeneratePractice,
   onOpenStudySet,
   onCompleteDailyChallenge,
   onNavigateView,
+  onNotify,
 }: WeaknessDetectorViewProps) {
   const [practiceSelections, setPracticeSelections] = useState<Record<string, OptionKey>>({});
+  const [mistakeSelections, setMistakeSelections] = useState<Record<string, OptionKey>>({});
+  const [mistakeSubjectFilter, setMistakeSubjectFilter] = useState<string>('ALL');
+  const [showResolvedMistakes, setShowResolvedMistakes] = useState(false);
+  const [resolvedKeys, setResolvedKeys] = useState<Set<string>>(() => loadResolvedMistakes());
+  const [isExportingRevisionPdf, setIsExportingRevisionPdf] = useState(false);
+  const hydratedResolvedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!cloudSynced || !cloudResolvedMistakesJson || hydratedResolvedRef.current === cloudResolvedMistakesJson) return;
+    hydratedResolvedRef.current = cloudResolvedMistakesJson;
+    try {
+      const parsed = JSON.parse(cloudResolvedMistakesJson) as unknown;
+      if (!Array.isArray(parsed)) return;
+      setResolvedKeys((prev) => {
+        const merged = new Set(prev);
+        let changed = false;
+        for (const item of parsed) {
+          if (typeof item === 'string' && !merged.has(item)) {
+            merged.add(item);
+            changed = true;
+          }
+        }
+        if (changed) {
+          try {
+            window.localStorage.setItem(RESOLVED_MISTAKES_KEY, JSON.stringify(Array.from(merged)));
+          } catch {
+            // Ignore storage errors
+          }
+        }
+        return changed ? merged : prev;
+      });
+    } catch {
+      // Ignore malformed cloud JSON
+    }
+  }, [cloudSynced, cloudResolvedMistakesJson]);
+
+  const toggleResolvedMistake = (key: string) => {
+    setResolvedKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      const arr = Array.from(next);
+      try {
+        window.localStorage.setItem(RESOLVED_MISTAKES_KEY, JSON.stringify(arr));
+      } catch {
+        // Ignore storage quota errors
+      }
+      if (cloudSynced && onCloudResolvedMistakesSave) {
+        const json = JSON.stringify(arr);
+        if (json.length <= 9800) {
+          hydratedResolvedRef.current = json;
+          onCloudResolvedMistakesSave(json);
+        }
+      }
+      return next;
+    });
+  };
 
   const scopeSets = savedSets.length > 0 ? savedSets : activeSet ? [activeSet] : [];
 
@@ -200,6 +297,71 @@ export function WeaknessDetectorView({
       hasData: concepts.length > 0,
     };
   }, [scopeSets]);
+
+  const mistakeNotebook = useMemo(() => {
+    const map = new Map<string, MistakeNotebookItem>();
+    for (const set of scopeSets) {
+      const subjectLabel = formatSubjectLabel(set.subject);
+      const setTitle = set.topic || subjectLabel;
+      const quizList = set.quiz || [];
+      for (const att of set.quizAttempts || []) {
+        for (const r of att.results) {
+          if (r.isCorrect) continue;
+          const normQ = r.question.trim().toLowerCase();
+          const key = `${set.id}::${normQ}`;
+          const matchedQ = quizList.find(
+            (q) =>
+              q.id === r.questionId ||
+              r.questionId.endsWith(`::${q.id}`) ||
+              q.question.trim().toLowerCase() === normQ
+          );
+          const prev = map.get(key);
+          if (prev) {
+            prev.misses += 1;
+            if (new Date(att.createdAt).getTime() >= new Date(prev.lastDate).getTime()) {
+              prev.lastDate = att.createdAt;
+              prev.lastPicked = r.pickedOption;
+              prev.correctOption = r.correctOption;
+            }
+          } else {
+            map.set(key, {
+              key,
+              setId: set.id,
+              setTitle,
+              subject: subjectLabel,
+              concept: r.concept || setTitle,
+              question: r.question,
+              lastPicked: r.pickedOption,
+              correctOption: r.correctOption,
+              misses: 1,
+              lastDate: att.createdAt,
+              options: matchedQ?.options,
+              explanation: matchedQ?.explanation,
+            });
+          }
+        }
+      }
+    }
+    const items = Array.from(map.values()).sort(
+      (a, b) => new Date(b.lastDate).getTime() - new Date(a.lastDate).getTime()
+    );
+    const subjects = Array.from(new Set(items.map((i) => i.subject))).sort();
+    return { items, subjects };
+  }, [scopeSets]);
+
+  const filteredMistakes = useMemo(() => {
+    return mistakeNotebook.items.filter((item) => {
+      if (mistakeSubjectFilter !== 'ALL' && item.subject !== mistakeSubjectFilter) return false;
+      const isResolved = resolvedKeys.has(item.key);
+      if (!showResolvedMistakes && isResolved) return false;
+      return true;
+    });
+  }, [mistakeNotebook.items, mistakeSubjectFilter, resolvedKeys, showResolvedMistakes]);
+
+  const unresolvedMistakeCount = useMemo(
+    () => mistakeNotebook.items.filter((item) => !resolvedKeys.has(item.key)).length,
+    [mistakeNotebook.items, resolvedKeys]
+  );
 
   const targetPracticeSet = useMemo(() => {
     if (activeSet) return activeSet;
@@ -672,6 +834,206 @@ export function WeaknessDetectorView({
               })}
             </div>
           </div>
+        </div>
+      )}
+      {/* Mistake Notebook: Filterable past-paper & quiz missed questions with re-attempt */}
+      {mistakeNotebook.items.length > 0 && (
+        <div className="rounded-2xl border border-[#d4af61]/45 bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule/80 pb-4">
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641c32]">
+                <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Mistake Notebook · {unresolvedMistakeCount} to review</span>
+                {cloudSynced && (
+                  <span className="inline-flex items-center gap-1 font-normal text-emerald-ok">
+                    <Cloud className="h-3 w-3" aria-hidden="true" />
+                    <span>Synced</span>
+                  </span>
+                )}
+              </p>
+              <h3 className="font-display mt-0.5 text-xl font-bold text-[#202b43]">
+                Re-Attempt Missed Questions
+              </h3>
+              <p className="mt-1 text-xs text-ink-muted">
+                Every missed question from your Quizzes and Mock Exams is collected here for quick revision and re-attempts.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={isExportingRevisionPdf}
+                onClick={async () => {
+                  setIsExportingRevisionPdf(true);
+                  try {
+                    const { downloadExamRevisionSheetPdf } = await import('../lib/pdfExport');
+                    const unresolvedList = mistakeNotebook.items
+                      .filter((i) => !resolvedKeys.has(i.key))
+                      .map((i) => ({
+                        subject: i.subject,
+                        concept: i.concept,
+                        question: i.question,
+                        correctOption: i.correctOption,
+                        explanation: i.explanation,
+                      }));
+                    await downloadExamRevisionSheetPdf(activeSet || null, unresolvedList);
+                    onNotify?.('ok', 'Downloaded Exam-Morning Revision Sheet PDF.');
+                  } catch {
+                    onNotify?.('error', 'Could not export Revision Sheet PDF.');
+                  } finally {
+                    setIsExportingRevisionPdf(false);
+                  }
+                }}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#d4af61]/70 bg-[#faf2e3] px-3 py-1.5 text-xs font-semibold text-[#641c32] hover:bg-[#f5ebd7] disabled:opacity-60 cursor-pointer"
+              >
+                {isExportingRevisionPdf ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>Revision Sheet PDF</span>
+              </button>
+              <select
+                value={mistakeSubjectFilter}
+                onChange={(e) => setMistakeSubjectFilter(e.target.value)}
+                aria-label="Filter mistakes by subject"
+                className="min-h-[36px] rounded-lg border border-rule bg-paper px-2.5 py-1.5 text-xs font-semibold text-[#202b43] focus:border-[#641c32] focus:outline-none"
+              >
+                <option value="ALL">All subjects ({mistakeNotebook.items.length})</option>
+                {mistakeNotebook.subjects.map((sub) => (
+                  <option key={sub} value={sub}>
+                    {sub}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => setShowResolvedMistakes((v) => !v)}
+                className={`inline-flex min-h-[36px] items-center rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                  showResolvedMistakes
+                    ? 'border-emerald-ok bg-emerald-soft text-emerald-950'
+                    : 'border-rule bg-paper text-[#202b43] hover:border-[#641c32]/40'
+                }`}
+              >
+                {showResolvedMistakes ? 'Showing Resolved' : 'Show Resolved'}
+              </button>
+            </div>
+          </div>
+
+          {filteredMistakes.length === 0 ? (
+            <p className="mt-4 rounded-xl border border-emerald-ok/35 bg-emerald-soft/60 px-4 py-3 text-xs font-semibold text-emerald-950">
+              All missed questions in this filter are marked resolved. Toggle &ldquo;Show Resolved&rdquo; to review them again.
+            </p>
+          ) : (
+            <div className="mt-4 space-y-3">
+              {filteredMistakes.map((item) => {
+                const picked = mistakeSelections[item.key];
+                const isAnswered = Boolean(picked);
+                const isRight = picked === item.correctOption;
+                const isResolved = resolvedKeys.has(item.key);
+                return (
+                  <div
+                    key={item.key}
+                    className={`rounded-xl border p-4 ${
+                      isResolved ? 'border-emerald-ok/35 bg-emerald-soft/30' : 'border-rule bg-paper/55'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-semibold text-[#641c32]">
+                          {item.subject} · {item.concept} · Missed {item.misses}×
+                          {item.lastPicked ? ` · Last picked ${item.lastPicked}` : ''}
+                        </p>
+                        <p className="mt-1 text-sm font-semibold text-[#202b43]">{item.question}</p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {isAnswered && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setMistakeSelections((prev) => {
+                                const next = { ...prev };
+                                delete next[item.key];
+                                return next;
+                              })
+                            }
+                            className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[11px] font-semibold text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
+                          >
+                            <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                            <span>Re-attempt</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => toggleResolvedMistake(item.key)}
+                          className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
+                            isResolved
+                              ? 'border-rule bg-sheet text-ink-muted hover:text-[#202b43]'
+                              : 'border-emerald-ok/40 bg-emerald-soft text-emerald-950 hover:bg-emerald-100'
+                          }`}
+                        >
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                          <span>{isResolved ? 'Restore' : 'Mark Resolved'}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {item.options && item.options.length > 0 ? (
+                      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {item.options.map((opt, oIdx) => {
+                          const optKey = OPTION_KEYS[oIdx];
+                          const right = optKey === item.correctOption;
+                          const chosen = picked === optKey;
+                          let cls =
+                            'border-rule bg-sheet text-ink hover:border-[#641c32]/45 cursor-pointer';
+                          if (isAnswered) {
+                            if (right) cls = 'border-emerald-ok bg-emerald-soft text-emerald-950';
+                            else if (chosen) cls = 'border-coral-err bg-coral-soft text-red-950';
+                            else cls = 'border-rule/60 bg-sheet/70 text-ink-muted';
+                          }
+                          return (
+                            <button
+                              key={optKey}
+                              type="button"
+                              disabled={isAnswered}
+                              onClick={() =>
+                                setMistakeSelections((prev) => ({ ...prev, [item.key]: optKey }))
+                              }
+                              className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors ${cls}`}
+                            >
+                              <span className="font-mono font-bold">{optKey}.</span>
+                              <span>{opt}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="mt-2.5 text-xs text-ink-muted">
+                        Correct answer key: <span className="font-mono font-bold text-[#202b43]">{item.correctOption}</span> (original choices were replaced when quiz was regenerated).
+                      </p>
+                    )}
+
+                    {isAnswered && (
+                      <p
+                        className={`mt-2.5 flex items-start gap-1.5 text-xs ${
+                          isRight ? 'text-emerald-ok' : 'text-coral-err'
+                        }`}
+                      >
+                        {isRight ? (
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        )}
+                        <span>
+                          {isRight ? 'Correct! ' : `Correct answer is ${item.correctOption}. `}
+                          {item.explanation || 'Nice check — mark this mistake resolved once you feel confident.'}
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </section>

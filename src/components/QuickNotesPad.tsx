@@ -1,13 +1,21 @@
-import { useState, useEffect } from 'react';
-import { Check, Trash2, Edit3, StickyNote } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, Cloud, Edit3, StickyNote, Trash2 } from 'lucide-react';
 
 interface QuickNotesPadProps {
+  cloudSynced?: boolean;
+  cloudNote?: string | null;
+  onCloudSave?: (content: string) => void;
   onNotify?: (kind: 'ok' | 'error', message: string) => void;
 }
 
 const STORAGE_KEY = 'lumen_quick_notes_pad_v1';
 
-export function QuickNotesPad({ onNotify }: QuickNotesPadProps) {
+export function QuickNotesPad({
+  cloudSynced = false,
+  cloudNote = null,
+  onCloudSave,
+  onNotify,
+}: QuickNotesPadProps) {
   const [noteText, setNoteText] = useState(() => {
     try {
       return localStorage.getItem(STORAGE_KEY) || '';
@@ -17,6 +25,32 @@ export function QuickNotesPad({ onNotify }: QuickNotesPadProps) {
   });
   const [savedStatus, setSavedStatus] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const hydratedCloudRef = useRef<string | null>(null);
+  const noteTextRef = useRef<string>(noteText);
+  const cloudTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    noteTextRef.current = noteText;
+  }, [noteText]);
+
+  // Pull cloud note once when it arrives from Firestore without wiping local offline notes
+  useEffect(() => {
+    if (cloudNote === null || cloudNote === hydratedCloudRef.current) return;
+    hydratedCloudRef.current = cloudNote;
+    const localCurrent = noteTextRef.current;
+    if (cloudNote.trim() === '' && localCurrent.trim() !== '') {
+      // Preserve local offline notes when cloud scratchpad is still empty
+      return;
+    }
+    if (cloudNote !== localCurrent) {
+      setNoteText(cloudNote);
+      try {
+        localStorage.setItem(STORAGE_KEY, cloudNote);
+      } catch {
+        // ignore quota
+      }
+    }
+  }, [cloudNote]);
 
   useEffect(() => {
     try {
@@ -26,11 +60,43 @@ export function QuickNotesPad({ onNotify }: QuickNotesPadProps) {
     }
   }, [noteText]);
 
+  useEffect(() => {
+    return () => {
+      if (cloudTimerRef.current !== null) {
+        window.clearTimeout(cloudTimerRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleCloudSave = (text: string) => {
+    if (!cloudSynced || !onCloudSave) return;
+    if (cloudTimerRef.current !== null) {
+      window.clearTimeout(cloudTimerRef.current);
+    }
+    cloudTimerRef.current = window.setTimeout(() => {
+      hydratedCloudRef.current = text;
+      onCloudSave(text);
+    }, 1500);
+  };
+
+  const handleChange = (next: string) => {
+    const clamped = next.slice(0, 10000);
+    setNoteText(clamped);
+    scheduleCloudSave(clamped);
+  };
+
   const handleSave = () => {
     try {
       localStorage.setItem(STORAGE_KEY, noteText);
+      if (cloudSynced && onCloudSave) {
+        if (cloudTimerRef.current !== null) {
+          window.clearTimeout(cloudTimerRef.current);
+        }
+        hydratedCloudRef.current = noteText;
+        onCloudSave(noteText);
+      }
       setSavedStatus(true);
-      onNotify?.('ok', 'Saved scratch notes.');
+      onNotify?.('ok', cloudSynced ? 'Saved scratch notes to cloud.' : 'Saved scratch notes.');
       window.setTimeout(() => setSavedStatus(false), 2000);
     } catch {
       onNotify?.('error', 'Could not save notes.');
@@ -44,6 +110,13 @@ export function QuickNotesPad({ onNotify }: QuickNotesPadProps) {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
       // ignore
+    }
+    if (cloudSynced && onCloudSave) {
+      if (cloudTimerRef.current !== null) {
+        window.clearTimeout(cloudTimerRef.current);
+      }
+      hydratedCloudRef.current = '';
+      onCloudSave('');
     }
     onNotify?.('ok', 'Cleared scratch pad.');
   };
@@ -96,14 +169,18 @@ export function QuickNotesPad({ onNotify }: QuickNotesPadProps) {
 
       <textarea
         value={noteText}
-        onChange={(e) => setNoteText(e.target.value)}
+        onChange={(e) => handleChange(e.target.value)}
         rows={4}
+        maxLength={10000}
         placeholder="Jot down quick formulas, reminders, or scratch thoughts here (persists automatically)..."
         className="mt-3 w-full resize-y rounded-xl border border-rule/80 bg-[#fffdf9]/90 p-3 text-xs leading-relaxed text-[#202b43] placeholder:text-slate-400 focus:border-[#641c32] focus:bg-sheet focus:outline-none"
       />
 
       <div className="mt-2.5 flex items-center justify-between">
-        <span className="text-[10px] italic text-ink-muted">Auto-saved in browser</span>
+        <span className="inline-flex items-center gap-1 text-[10px] italic text-ink-muted">
+          {cloudSynced && <Cloud className="h-3 w-3 text-emerald-ok" aria-hidden="true" />}
+          <span>{cloudSynced ? 'Auto-synced to cloud' : 'Auto-saved in browser'}</span>
+        </span>
         <button
           type="button"
           onClick={handleSave}

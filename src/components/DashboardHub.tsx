@@ -13,6 +13,10 @@ import {
   Landmark,
   TrendingUp,
   FlaskConical,
+  Timer,
+  CalendarDays,
+  BookMarked,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { AppView, StudySet, StudyTelemetry, StudyToolTab } from '../types/study';
 import {
@@ -33,6 +37,8 @@ interface DashboardHubProps {
   onOpenAssistant: () => void;
   onOpenLiterature: () => void;
   onOpenReactions?: () => void;
+  onOpenReference?: () => void;
+  onOpenDiagrams?: () => void;
   highlightSubjectsSignal?: number;
   onSubjectsHighlightDone?: () => void;
 }
@@ -49,6 +55,8 @@ export function DashboardHub({
   onOpenAssistant,
   onOpenLiterature,
   onOpenReactions,
+  onOpenReference,
+  onOpenDiagrams,
   highlightSubjectsSignal = 0,
   onSubjectsHighlightDone,
 }: DashboardHubProps) {
@@ -157,6 +165,34 @@ export function DashboardHub({
       icon: Library,
       color: 'text-[#9c7426]',
       action: () => onNavigateView('library'),
+    },
+    {
+      label: 'Mock Exam',
+      desc: 'Timed test & analysis',
+      icon: Timer,
+      color: 'text-[#641c32]',
+      action: () => onNavigateView('exam'),
+    },
+    {
+      label: 'Exam Planner',
+      desc: 'Countdowns & checklist',
+      icon: CalendarDays,
+      color: 'text-[#9c7426]',
+      action: () => onNavigateView('planner'),
+    },
+    {
+      label: 'Periodic & Formulas',
+      desc: '118 elements & sheets',
+      icon: BookMarked,
+      color: 'text-[#202b43]',
+      action: () => (onOpenReference ? onOpenReference() : onNavigateView('visuals')),
+    },
+    {
+      label: 'Textbook Diagrams',
+      desc: '20 labeled diagrams',
+      icon: ImageIcon,
+      color: 'text-[#641c32]',
+      action: () => (onOpenDiagrams ? onOpenDiagrams() : onNavigateView('visuals')),
     },
   ];
 

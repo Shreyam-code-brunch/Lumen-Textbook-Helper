@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { onAuthStateChanged, signOut, type User as FirebaseUser } from 'firebase/auth';
 import {
   FileDown,
   CheckCircle2,
@@ -11,6 +12,9 @@ import {
   Activity,
   Atom,
   Feather,
+  Loader2,
+  Share2,
+  ImageDown,
 } from 'lucide-react';
 import { TopHeader } from './components/TopHeader';
 import { HeroSection } from './components/HeroSection';
@@ -26,14 +30,10 @@ import { LumenIntro } from './components/LumenIntro';
 import { StoryModeView } from './components/StoryModeView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { MindMapView } from './components/MindMapView';
-import { WeaknessDetectorView } from './components/WeaknessDetectorView';
 import { DashboardHub } from './components/DashboardHub';
 import { LibraryView } from './components/LibraryView';
 import { VisualLabView } from './components/VisualLabView';
-import { VisualsWorkspaceView, VisualWorkspaceMode } from './components/VisualsWorkspaceView';
-import { LiteratureView } from './components/LiteratureView';
-import { HumanitiesDeskView } from './components/HumanitiesDeskView';
-import { CommerceDeskView } from './components/CommerceDeskView';
+import type { VisualWorkspaceMode } from './components/VisualsWorkspaceView';
 import { AuthModal, UserProfileData, loadStoredProfile, persistStoredProfile } from './components/AuthModal';
 import { ProfileView } from './components/ProfileView';
 import { PomodoroWidget } from './components/PomodoroWidget';
@@ -46,6 +46,34 @@ import {
 import { AmbientShapesBackground } from './components/AmbientShapesBackground';
 import { SAMPLE_PARAGRAPHS, formatSubjectLabel } from './data/samples';
 import { MAX_PARAGRAPH_CHARS, validateParagraph } from './lib/validation';
+import { auth } from './lib/firebase';
+import {
+  canWriteToCloud,
+  deleteCloudAssistantSession,
+  deleteCloudCustomDiagram,
+  deleteCloudStudySet,
+  ensureCloudUserProfile,
+  fetchCloudAssistantSessions,
+  fetchCloudCustomDiagrams,
+  fetchCloudDiagramScores,
+  fetchCloudExamPlanner,
+  fetchCloudFormulaBookmarks,
+  fetchCloudQuickNote,
+  fetchCloudResolvedMistakes,
+  fetchCloudStudySets,
+  fetchCloudTelemetry,
+  saveCloudAssistantSession,
+  saveCloudCustomDiagram,
+  saveCloudDiagramScores,
+  saveCloudExamPlanner,
+  saveCloudFormulaBookmarks,
+  saveCloudQuickNote,
+  saveCloudResolvedMistakes,
+  saveCloudStudySet,
+  saveCloudTelemetry,
+  updateCloudUserProfileName,
+} from './lib/cloudSync';
+import { downloadStudyShareCardPng, shareStudySetNativeOrCopy } from './lib/shareCard';
 import {
   applySpacedRepetition,
   clearAllSavedSets,
@@ -55,6 +83,8 @@ import {
   loadTelemetry,
   markDailyChallengeCompleted,
   persistAssistantSessions,
+  persistSavedSets,
+  persistTelemetry,
   recordStudyActivity,
   removeSavedSet,
   renameSavedSet,
@@ -89,13 +119,45 @@ import {
   StudySet,
   StudyTelemetry,
   StudyToolTab,
+  TextbookDiagramData,
   VisualLabData,
   WeaknessPracticeData,
   WritingLabData,
   WritingLabMode,
 } from './types/study';
-import { downloadStudyPdfReport } from './lib/pdfExport';
+// pdfExport is dynamically imported on demand to keep initial startup bundle lean
 import { fetchWithBackoff, parseJsonSafe } from './lib/speech';
+
+const VisualsWorkspaceView = lazy(() =>
+  import('./components/VisualsWorkspaceView').then((m) => ({ default: m.VisualsWorkspaceView }))
+);
+const WeaknessDetectorView = lazy(() =>
+  import('./components/WeaknessDetectorView').then((m) => ({ default: m.WeaknessDetectorView }))
+);
+const LiteratureView = lazy(() =>
+  import('./components/LiteratureView').then((m) => ({ default: m.LiteratureView }))
+);
+const HumanitiesDeskView = lazy(() =>
+  import('./components/HumanitiesDeskView').then((m) => ({ default: m.HumanitiesDeskView }))
+);
+const CommerceDeskView = lazy(() =>
+  import('./components/CommerceDeskView').then((m) => ({ default: m.CommerceDeskView }))
+);
+const MockExamView = lazy(() =>
+  import('./components/MockExamView').then((m) => ({ default: m.MockExamView }))
+);
+const ExamPlannerView = lazy(() =>
+  import('./components/ExamPlannerView').then((m) => ({ default: m.ExamPlannerView }))
+);
+
+function ViewLoadingFallback({ label }: { label: string }) {
+  return (
+    <div className="mx-auto flex min-h-[320px] max-w-6xl flex-col items-center justify-center px-4 py-16 text-center">
+      <Loader2 className="h-7 w-7 animate-spin text-[#641c32]" aria-hidden="true" />
+      <p className="mt-3 text-xs font-semibold text-ink-muted">Loading {label}...</p>
+    </div>
+  );
+}
 
 interface ToastState {
   id: number;
@@ -247,6 +309,15 @@ export default function App() {
   const [activeAssistantSessionId, setActiveAssistantSessionId] = useState<string>('');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfileData | null>(() => loadStoredProfile());
+  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [isCloudSyncing, setIsCloudSyncing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [cloudQuickNote, setCloudQuickNote] = useState<string | null>(null);
+  const [cloudExamPlannerJson, setCloudExamPlannerJson] = useState<string | null>(null);
+  const [cloudDiagramScoresJson, setCloudDiagramScoresJson] = useState<string | null>(null);
+  const [cloudResolvedMistakesJson, setCloudResolvedMistakesJson] = useState<string | null>(null);
+  const [cloudFormulaBookmarksJson, setCloudFormulaBookmarksJson] = useState<string | null>(null);
+  const [cloudCustomDiagrams, setCloudCustomDiagrams] = useState<TextbookDiagramData[]>([]);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup' | null>(null);
   const [isAssistantDrawerOpen, setIsAssistantDrawerOpen] = useState(false);
   const [pendingAssistantLaunch, setPendingAssistantLaunch] =
@@ -281,6 +352,327 @@ export default function App() {
   const handleGenerateFlashcardsRef = useRef<((targetSet?: StudySet) => Promise<void>) | null>(null);
   const handleGenerateMindMapRef = useRef<((targetSet?: StudySet) => Promise<void>) | null>(null);
 
+  const firebaseUserRef = useRef<FirebaseUser | null>(null);
+  const assistantCloudTimerRef = useRef<number | null>(null);
+  const cloudHydratedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    firebaseUserRef.current = firebaseUser;
+  }, [firebaseUser]);
+
+  const showToast = useCallback((kind: 'ok' | 'error', message: string) => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    const id = Date.now();
+    setToast({ id, kind, message });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast((prev) => (prev && prev.id === id ? null : prev));
+    }, 3200);
+  }, []);
+
+  const syncWithCloud = useCallback(
+    async (user: FirebaseUser, showBanner = false) => {
+      if (!canWriteToCloud(user)) return;
+      setIsCloudSyncing(true);
+      try {
+        const cloudProfile = await ensureCloudUserProfile(user);
+        const mappedProfile: UserProfileData = {
+          userId: cloudProfile.userId,
+          fullName: cloudProfile.fullName,
+          email: cloudProfile.email,
+          photoURL: cloudProfile.photoURL,
+          createdAt: cloudProfile.createdAt,
+          isCloud: true,
+          emailVerified: cloudProfile.emailVerified,
+          providerIds: cloudProfile.providerIds,
+        };
+        setUserProfile(mappedProfile);
+        persistStoredProfile(mappedProfile);
+
+        const [
+          cloudSets,
+          cloudTel,
+          cloudChats,
+          cloudNote,
+          cloudPlanner,
+          cloudDiagScores,
+          cloudResolved,
+          cloudBookmarks,
+          cloudCustomDiags,
+        ] = await Promise.all([
+          fetchCloudStudySets(user.uid),
+          fetchCloudTelemetry(user.uid),
+          fetchCloudAssistantSessions(user.uid),
+          fetchCloudQuickNote(user.uid),
+          fetchCloudExamPlanner(user.uid),
+          fetchCloudDiagramScores(user.uid),
+          fetchCloudResolvedMistakes(user.uid),
+          fetchCloudFormulaBookmarks(user.uid),
+          fetchCloudCustomDiagrams(user.uid),
+        ]);
+
+        // Merge study sets (keep newer timestamp by id; push local-only sets up)
+        const localSets = loadSavedSets();
+        const mergedMap = new Map<string, StudySet>();
+        cloudSets.forEach((s) => mergedMap.set(s.id, s));
+        const localToPush: StudySet[] = [];
+        localSets.forEach((ls) => {
+          const existing = mergedMap.get(ls.id);
+          const localStamp = ls.lastStudiedAt || ls.createdAt || '';
+          const cloudStamp = existing?.lastStudiedAt || existing?.createdAt || '';
+          if (!existing || localStamp > cloudStamp) {
+            mergedMap.set(ls.id, ls);
+            localToPush.push(ls);
+          }
+        });
+        const mergedSets = Array.from(mergedMap.values()).sort((a, b) =>
+          (b.lastStudiedAt || b.createdAt).localeCompare(a.lastStudiedAt || a.createdAt)
+        );
+        setSavedSets(mergedSets);
+        persistSavedSets(mergedSets);
+        if (localToPush.length > 0) {
+          void Promise.allSettled(localToPush.slice(0, 25).map((s) => saveCloudStudySet(user.uid, s)));
+        }
+
+        // Merge telemetry (union dates, max reviews)
+        const localTel = loadTelemetry();
+        const mergedTel: StudyTelemetry = {
+          activeDates: Array.from(
+            new Set([...(cloudTel?.activeDates || []), ...localTel.activeDates])
+          )
+            .sort()
+            .reverse()
+            .slice(0, 120),
+          dailyChallengeCompletedDates: Array.from(
+            new Set([
+              ...(cloudTel?.dailyChallengeCompletedDates || []),
+              ...localTel.dailyChallengeCompletedDates,
+            ])
+          )
+            .sort()
+            .reverse()
+            .slice(0, 120),
+          totalReviews: Math.max(cloudTel?.totalReviews || 0, localTel.totalReviews),
+        };
+        setTelemetry(mergedTel);
+        persistTelemetry(mergedTel);
+        void saveCloudTelemetry(user.uid, mergedTel).catch(() => {});
+
+        // Merge assistant sessions (keep latest updatedAt by id)
+        if (cloudChats.length > 0) {
+          const localChats = loadAssistantSessions();
+          const chatMap = new Map<string, AssistantSession>();
+          cloudChats.forEach((c) => chatMap.set(c.id, c));
+          localChats.forEach((lc) => {
+            const existing = chatMap.get(lc.id);
+            if (lc.messages.length > 0 && (!existing || lc.updatedAt > existing.updatedAt)) {
+              chatMap.set(lc.id, lc);
+            }
+          });
+          const mergedChats = Array.from(chatMap.values())
+            .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+            .slice(0, 20);
+          setAssistantSessions(mergedChats);
+          persistAssistantSessions(mergedChats);
+          setActiveAssistantSessionId((prev) =>
+            mergedChats.some((c) => c.id === prev) ? prev : mergedChats[0]?.id || ''
+          );
+        }
+
+        if (cloudNote !== null) {
+          setCloudQuickNote(cloudNote);
+        }
+        if (cloudPlanner !== null) {
+          setCloudExamPlannerJson(cloudPlanner);
+        }
+        if (cloudDiagScores !== null) {
+          setCloudDiagramScoresJson(cloudDiagScores);
+        }
+        if (cloudResolved !== null) {
+          setCloudResolvedMistakesJson(cloudResolved);
+        }
+        try {
+          const rawLocalBookmarks = window.localStorage.getItem('lumen_formula_bookmarks_v1');
+          const localList: string[] = rawLocalBookmarks
+            ? ((JSON.parse(rawLocalBookmarks) as unknown[]) || []).filter(
+                (id): id is string => typeof id === 'string' && id.length > 0
+              )
+            : [];
+          const cloudList: string[] = cloudBookmarks
+            ? ((JSON.parse(cloudBookmarks) as unknown[]) || []).filter(
+                (id): id is string => typeof id === 'string' && id.length > 0
+              )
+            : [];
+          const mergedBookmarks = Array.from(new Set([...cloudList, ...localList]));
+          if (mergedBookmarks.length > 0) {
+            const mergedJson = JSON.stringify(mergedBookmarks);
+            window.localStorage.setItem('lumen_formula_bookmarks_v1', mergedJson);
+            setCloudFormulaBookmarksJson(mergedJson);
+            if (mergedBookmarks.length > cloudList.length && mergedJson.length <= 9800) {
+              void saveCloudFormulaBookmarks(user.uid, mergedJson).catch(() => {});
+            }
+          } else if (cloudBookmarks !== null) {
+            setCloudFormulaBookmarksJson(cloudBookmarks);
+          }
+        } catch {
+          if (cloudBookmarks !== null) {
+            setCloudFormulaBookmarksJson(cloudBookmarks);
+          }
+        }
+        setCloudCustomDiagrams(cloudCustomDiags);
+        // Push local-only custom diagrams up to cloud on sign-in
+        try {
+          const rawLocalDiags = window.localStorage.getItem('lumen_custom_diagrams_v1');
+          if (rawLocalDiags) {
+            const parsedLocal = JSON.parse(rawLocalDiags) as TextbookDiagramData[];
+            if (Array.isArray(parsedLocal)) {
+              const cloudIds = new Set(cloudCustomDiags.map((d) => d.id));
+              const localOnly = parsedLocal
+                .filter((d) => d && typeof d.id === 'string' && !cloudIds.has(d.id))
+                .slice(0, 15);
+              if (localOnly.length > 0) {
+                void Promise.allSettled(localOnly.map((d) => saveCloudCustomDiagram(user.uid, d)));
+                setCloudCustomDiagrams(
+                  [...localOnly, ...cloudCustomDiags]
+                    .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+                    .slice(0, 15)
+                );
+              }
+            }
+          }
+        } catch {
+          // ignore localStorage read failure
+        }
+
+        setLastSyncedAt(new Date().toISOString());
+        if (showBanner) {
+          showToast('ok', 'Synced your library, notes, and progress with the cloud.');
+        }
+      } catch {
+        if (showBanner) {
+          showToast('error', 'Could not sync with cloud right now. Local data is safe.');
+        }
+      } finally {
+        setIsCloudSyncing(false);
+      }
+    },
+    [showToast]
+  );
+
+  const pushSetToCloud = useCallback((set: StudySet) => {
+    const user = firebaseUserRef.current;
+    if (!canWriteToCloud(user) || !user) return;
+    void saveCloudStudySet(user.uid, set)
+      .then(() => setLastSyncedAt(new Date().toISOString()))
+      .catch(() => {});
+  }, []);
+
+  const pushTelemetryToCloud = useCallback((nextTelemetry: StudyTelemetry) => {
+    const user = firebaseUserRef.current;
+    if (!canWriteToCloud(user) || !user) return;
+    void saveCloudTelemetry(user.uid, nextTelemetry).catch(() => {});
+  }, []);
+
+  const handleSaveCloudQuickNote = useCallback((content: string) => {
+    const user = firebaseUserRef.current;
+    if (!canWriteToCloud(user) || !user) return;
+    setCloudQuickNote(content);
+    void saveCloudQuickNote(user.uid, content)
+      .then(() => setLastSyncedAt(new Date().toISOString()))
+      .catch(() => {});
+  }, []);
+
+  const handleSaveCloudExamPlanner = useCallback((json: string) => {
+    const user = firebaseUserRef.current;
+    if (!canWriteToCloud(user) || !user) return;
+    setCloudExamPlannerJson(json);
+    void saveCloudExamPlanner(user.uid, json)
+      .then(() => setLastSyncedAt(new Date().toISOString()))
+      .catch(() => {});
+  }, []);
+
+  const handleSaveCloudDiagramScores = useCallback((json: string) => {
+    const user = firebaseUserRef.current;
+    if (!canWriteToCloud(user) || !user) return;
+    setCloudDiagramScoresJson(json);
+    void saveCloudDiagramScores(user.uid, json)
+      .then(() => setLastSyncedAt(new Date().toISOString()))
+      .catch(() => {});
+  }, []);
+
+  const handleSaveCloudResolvedMistakes = useCallback((json: string) => {
+    const user = firebaseUserRef.current;
+    if (!canWriteToCloud(user) || !user) return;
+    setCloudResolvedMistakesJson(json);
+    void saveCloudResolvedMistakes(user.uid, json)
+      .then(() => setLastSyncedAt(new Date().toISOString()))
+      .catch(() => {});
+  }, []);
+
+  const handleSaveCloudFormulaBookmarks = useCallback((json: string) => {
+    const user = firebaseUserRef.current;
+    if (!canWriteToCloud(user) || !user) return;
+    setCloudFormulaBookmarksJson(json);
+    void saveCloudFormulaBookmarks(user.uid, json)
+      .then(() => setLastSyncedAt(new Date().toISOString()))
+      .catch(() => {});
+  }, []);
+
+  const handleSaveCloudCustomDiagram = useCallback(async (diagram: TextbookDiagramData) => {
+    const user = firebaseUserRef.current;
+    if (!canWriteToCloud(user) || !user) return false;
+    const saved = await saveCloudCustomDiagram(user.uid, diagram).catch(() => false);
+    if (saved) {
+      setCloudCustomDiagrams((prev) =>
+        [diagram, ...prev.filter((d) => d.id !== diagram.id)].slice(0, 15)
+      );
+      setLastSyncedAt(new Date().toISOString());
+    }
+    return saved;
+  }, []);
+
+  const handleDeleteCloudCustomDiagram = useCallback((diagramId: string) => {
+    const user = firebaseUserRef.current;
+    if (!canWriteToCloud(user) || !user) return;
+    setCloudCustomDiagrams((prev) => prev.filter((d) => d.id !== diagramId));
+    void deleteCloudCustomDiagram(user.uid, diagramId)
+      .then(() => setLastSyncedAt(new Date().toISOString()))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setFirebaseUser(user);
+      if (user && canWriteToCloud(user)) {
+        if (cloudHydratedRef.current !== user.uid) {
+          cloudHydratedRef.current = user.uid;
+          void syncWithCloud(user, false);
+        }
+      } else {
+        cloudHydratedRef.current = null;
+        setCloudQuickNote(null);
+        setCloudExamPlannerJson(null);
+        setCloudDiagramScoresJson(null);
+        setCloudResolvedMistakesJson(null);
+        setCloudFormulaBookmarksJson(null);
+        setCloudCustomDiagrams([]);
+        setLastSyncedAt(null);
+        const stored = loadStoredProfile();
+        if (stored?.isCloud) {
+          setUserProfile(null);
+          persistStoredProfile(null);
+        }
+      }
+    });
+    return () => {
+      unsubscribe();
+      if (assistantCloudTimerRef.current !== null) {
+        window.clearTimeout(assistantCloudTimerRef.current);
+      }
+    };
+  }, [syncWithCloud]);
+
   useEffect(() => {
     setSavedSets(loadSavedSets());
     setTelemetry(loadTelemetry());
@@ -300,17 +692,6 @@ export default function App() {
       persistAssistantSessions(assistantSessions);
     }
   }, [assistantSessions]);
-
-  const showToast = useCallback((kind: 'ok' | 'error', message: string) => {
-    if (toastTimerRef.current) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    const id = Date.now();
-    setToast({ id, kind, message });
-    toastTimerRef.current = window.setTimeout(() => {
-      setToast((prev) => (prev && prev.id === id ? null : prev));
-    }, 3200);
-  }, []);
 
   const revokeAllTtsUrls = useCallback(() => {
     ttsUrlCacheRef.current.forEach((url) => {
@@ -837,7 +1218,12 @@ export default function App() {
       setStudyToolTab(targetTab || 'overview');
       setQuizSelections({});
       setSavedSets((prev) => upsertSavedSet(prev, newSet));
-      setTelemetry((prev) => recordStudyActivity(prev, false));
+      setTelemetry((prev) => {
+        const next = recordStudyActivity(prev, false);
+        pushTelemetryToCloud(next);
+        return next;
+      });
+      pushSetToCloud(newSet);
 
       window.setTimeout(() => {
         resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -858,7 +1244,7 @@ export default function App() {
       generateBusyRef.current = false;
       setIsGenerating(false);
     }
-  }, [paragraph, language, pendingToolTab, pendingPageLabels, stopSpeech, revokeAllTtsUrls, showToast]);
+  }, [paragraph, language, pendingToolTab, pendingPageLabels, stopSpeech, revokeAllTtsUrls, showToast, pushSetToCloud, pushTelemetryToCloud]);
 
   const handleRegenerateRap = useCallback(async () => {
     if (!currentSet || isRegeneratingRap) return;
@@ -893,6 +1279,7 @@ export default function App() {
       };
       setCurrentSet(updated);
       setSavedSets((prev) => upsertSavedSet(prev, updated));
+      pushSetToCloud(updated);
       showToast('ok', 'Generated a fresh 4-bar rap.');
     } catch (err) {
       showToast('error', err instanceof Error ? err.message : 'Failed to regenerate rap.');
@@ -932,6 +1319,7 @@ export default function App() {
       };
       setCurrentSet(updated);
       setSavedSets((prev) => upsertSavedSet(prev, updated));
+      pushSetToCloud(updated);
       showToast('ok', 'Refreshed your 3-bullet cheat sheet.');
     } catch (err) {
       showToast('error', err instanceof Error ? err.message : 'Failed to regenerate notes.');
@@ -1185,10 +1573,15 @@ export default function App() {
         };
         setCurrentSet(updated);
         setSavedSets((prevSets) => upsertSavedSet(prevSets, updated));
-        setTelemetry((prevTel) => recordStudyActivity(prevTel, true));
+        setTelemetry((prevTel) => {
+          const nextTel = recordStudyActivity(prevTel, true);
+          pushTelemetryToCloud(nextTel);
+          return nextTel;
+        });
+        pushSetToCloud(updated);
       }
     },
-    [quizSelections, currentSet]
+    [quizSelections, currentSet, pushSetToCloud, pushTelemetryToCloud]
   );
 
   const handleRetakeQuiz = useCallback(() => {
@@ -1224,7 +1617,12 @@ export default function App() {
       const updated = { ...targetSet, story, lastStudiedAt: new Date().toISOString() };
       setCurrentSet((prev) => (!prev || prev.id === targetSet.id ? updated : prev));
       setSavedSets((prev) => upsertSavedSet(prev, updated));
-      setTelemetry((prev) => recordStudyActivity(prev, false));
+      pushSetToCloud(updated);
+      setTelemetry((prev) => {
+        const next = recordStudyActivity(prev, false);
+        pushTelemetryToCloud(next);
+        return next;
+      });
       showToast('ok', 'Your 60-second educational story is ready.');
     } catch (err) {
       showToast('error', err instanceof Error ? err.message : 'Story generation failed.');
@@ -1259,7 +1657,12 @@ export default function App() {
       };
       setCurrentSet((prev) => (!prev || prev.id === targetSet.id ? updated : prev));
       setSavedSets((prev) => upsertSavedSet(prev, updated));
-      setTelemetry((prev) => recordStudyActivity(prev, false));
+      pushSetToCloud(updated);
+      setTelemetry((prev) => {
+        const next = recordStudyActivity(prev, false);
+        pushTelemetryToCloud(next);
+        return next;
+      });
       showToast('ok', `Generated ${payload.flashcards.length} spaced-repetition flashcards.`);
     } catch (err) {
       showToast('error', err instanceof Error ? err.message : 'Flashcard generation failed.');
@@ -1282,9 +1685,42 @@ export default function App() {
       };
       setCurrentSet(updated);
       setSavedSets((prev) => upsertSavedSet(prev, updated));
-      setTelemetry((prev) => recordStudyActivity(prev, true));
+      pushSetToCloud(updated);
+      setTelemetry((prev) => {
+        const next = recordStudyActivity(prev, true);
+        pushTelemetryToCloud(next);
+        return next;
+      });
     },
-    [currentSet]
+    [currentSet, pushSetToCloud, pushTelemetryToCloud]
+  );
+
+  const handleRateFlashcardInSet = useCallback(
+    (setId: string, cardId: string, rating: FlashcardRating) => {
+      setSavedSets((prev) => {
+        const target = prev.find((s) => s.id === setId);
+        if (!target || !target.flashcards) return prev;
+        const nextCards = target.flashcards.map((card) =>
+          card.id === cardId ? applySpacedRepetition(card, rating) : card
+        );
+        const updated = {
+          ...target,
+          flashcards: nextCards,
+          lastStudiedAt: new Date().toISOString(),
+        };
+        if (currentSet?.id === setId) {
+          setCurrentSet(updated);
+        }
+        pushSetToCloud(updated);
+        return upsertSavedSet(prev, updated);
+      });
+      setTelemetry((prev) => {
+        const next = recordStudyActivity(prev, true);
+        pushTelemetryToCloud(next);
+        return next;
+      });
+    },
+    [currentSet?.id, pushSetToCloud, pushTelemetryToCloud]
   );
 
   const handleGenerateMindMap = useCallback(async (overrideSet?: StudySet) => {
@@ -1314,7 +1750,12 @@ export default function App() {
       const updated = { ...targetSet, mindMap, lastStudiedAt: new Date().toISOString() };
       setCurrentSet((prev) => (!prev || prev.id === targetSet.id ? updated : prev));
       setSavedSets((prev) => upsertSavedSet(prev, updated));
-      setTelemetry((prev) => recordStudyActivity(prev, false));
+      pushSetToCloud(updated);
+      setTelemetry((prev) => {
+        const next = recordStudyActivity(prev, false);
+        pushTelemetryToCloud(next);
+        return next;
+      });
       showToast('ok', 'Interactive mind map generated.');
     } catch (err) {
       showToast('error', err instanceof Error ? err.message : 'Mind map generation failed.');
@@ -1358,7 +1799,12 @@ export default function App() {
       const updated = { ...currentSet, visualLab, lastStudiedAt: new Date().toISOString() };
       setCurrentSet(updated);
       setSavedSets((prev) => upsertSavedSet(prev, updated));
-      setTelemetry((prev) => recordStudyActivity(prev, false));
+      pushSetToCloud(updated);
+      setTelemetry((prev) => {
+        const next = recordStudyActivity(prev, false);
+        pushTelemetryToCloud(next);
+        return next;
+      });
       showToast('ok', 'Interactive visual diagram & timeline generated.');
     } catch (err) {
       showToast('error', err instanceof Error ? err.message : 'Visual lab generation failed.');
@@ -1430,6 +1876,7 @@ export default function App() {
           const updated = { ...currentSet, literature: analysis, lastStudiedAt: new Date().toISOString() };
           setCurrentSet(updated);
           setSavedSets((prev) => upsertSavedSet(prev, updated));
+          pushSetToCloud(updated);
         }
         setTelemetry((prev) => recordStudyActivity(prev, false));
         showToast('ok', `Detected ${analysis.figuresOfSpeech.length} figures of speech & deeper meanings.`);
@@ -1695,12 +2142,27 @@ export default function App() {
       setAssistantSessions((prev) => {
         const targetId = activeAssistantSessionId || prev[0]?.id;
         const exists = prev.some((s) => s.id === targetId);
+        let changedSession: AssistantSession;
+        let nextList: AssistantSession[];
         if (!exists) {
-          const fresh = updater(createEmptyAssistantSession('textbook', 'active', language));
-          setActiveAssistantSessionId(fresh.id);
-          return [fresh, ...prev];
+          changedSession = updater(createEmptyAssistantSession('textbook', 'active', language));
+          setActiveAssistantSessionId(changedSession.id);
+          nextList = [changedSession, ...prev];
+        } else {
+          changedSession = updater(prev.find((s) => s.id === targetId)!);
+          nextList = prev.map((s) => (s.id === targetId ? changedSession : s));
         }
-        return prev.map((s) => (s.id === targetId ? updater(s) : s));
+        const user = firebaseUserRef.current;
+        if (canWriteToCloud(user) && user && changedSession.messages.length > 0) {
+          if (assistantCloudTimerRef.current !== null) {
+            window.clearTimeout(assistantCloudTimerRef.current);
+          }
+          const snapshot = changedSession;
+          assistantCloudTimerRef.current = window.setTimeout(() => {
+            void saveCloudAssistantSession(user.uid, snapshot).catch(() => {});
+          }, 1500);
+        }
+        return nextList;
       });
     },
     [activeAssistantSessionId, language]
@@ -1727,6 +2189,10 @@ export default function App() {
 
   const handleDeleteAssistantSession = useCallback(
     (id: string) => {
+      const user = firebaseUserRef.current;
+      if (canWriteToCloud(user) && user) {
+        void deleteCloudAssistantSession(user.uid, id).catch(() => {});
+      }
       setAssistantSessions((prev) => {
         const remaining = prev.filter((s) => s.id !== id);
         if (remaining.length === 0) {
@@ -1807,6 +2273,7 @@ export default function App() {
         };
         const updated = { ...targetSet, weaknessPractice };
         setSavedSets((prev) => upsertSavedSet(prev, updated));
+        pushSetToCloud(updated);
         setCurrentSet((prev) => (prev && prev.id === targetSet.id ? updated : prev));
         showToast('ok', 'Generated personalized revision plan & drill questions.');
       } catch (err) {
@@ -1869,23 +2336,37 @@ export default function App() {
   );
 
   const handleToggleFavorite = useCallback((id: string) => {
-    setSavedSets((prev) => toggleFavoriteSet(prev, id));
+    setSavedSets((prev) => {
+      const next = toggleFavoriteSet(prev, id);
+      const updated = next.find((s) => s.id === id);
+      if (updated) pushSetToCloud(updated);
+      return next;
+    });
     setCurrentSet((prev) => (prev && prev.id === id ? { ...prev, isFavorite: !prev.isFavorite } : prev));
-  }, []);
+  }, [pushSetToCloud]);
 
   const handleRenameSaved = useCallback(
     (id: string, topic: string, chapter?: string) => {
-      setSavedSets((prev) => renameSavedSet(prev, id, topic, chapter));
+      setSavedSets((prev) => {
+        const next = renameSavedSet(prev, id, topic, chapter);
+        const updated = next.find((s) => s.id === id);
+        if (updated) pushSetToCloud(updated);
+        return next;
+      });
       setCurrentSet((prev) =>
         prev && prev.id === id ? { ...prev, topic: topic.trim() || prev.topic, chapter: chapter?.trim() || undefined } : prev
       );
       showToast('ok', 'Updated book details.');
     },
-    [showToast]
+    [showToast, pushSetToCloud]
   );
 
   const handleDeleteSaved = useCallback(
     (id: string) => {
+      const user = firebaseUserRef.current;
+      if (canWriteToCloud(user) && user) {
+        void deleteCloudStudySet(user.uid, id).catch(() => {});
+      }
       setSavedSets((prev) => removeSavedSet(prev, id));
       setCurrentSet((prev) => (prev && prev.id === id ? null : prev));
       showToast('ok', 'Removed study set from library.');
@@ -1894,19 +2375,68 @@ export default function App() {
   );
 
   const handleClearSaved = useCallback(() => {
+    const user = firebaseUserRef.current;
+    if (canWriteToCloud(user) && user) {
+      const currentIds = savedSets.map((s) => s.id);
+      void Promise.allSettled(currentIds.map((id) => deleteCloudStudySet(user.uid, id)));
+    }
     setSavedSets(clearAllSavedSets());
     setCurrentSet(null);
     showToast('ok', 'Cleared all saved study sets.');
-  }, [showToast]);
+  }, [savedSets, showToast]);
 
   const handleCompleteDailyChallenge = useCallback(() => {
-    setTelemetry((prev) => markDailyChallengeCompleted(prev));
+    setTelemetry((prev) => {
+      const next = markDailyChallengeCompleted(prev);
+      pushTelemetryToCloud(next);
+      return next;
+    });
     showToast('ok', 'Daily challenge logged for your streak!');
-  }, [showToast]);
+  }, [showToast, pushTelemetryToCloud]);
+
+  const handleRecordMockExamResults = useCallback(
+    (attempts: QuizAttemptRecord[]) => {
+      if (attempts.length === 0) return;
+      const bySetId = new Map<string, QuizAttemptRecord>();
+      attempts.forEach((a) => bySetId.set(a.setId, a));
+      setSavedSets((prev) => {
+        let next = prev;
+        bySetId.forEach((attempt, setId) => {
+          const target = next.find((s) => s.id === setId);
+          if (!target) return;
+          const updated: StudySet = {
+            ...target,
+            quizAttempts: [attempt, ...(target.quizAttempts || [])].slice(0, 20),
+            lastStudiedAt: attempt.createdAt,
+          };
+          next = upsertSavedSet(next, updated);
+          pushSetToCloud(updated);
+        });
+        return next;
+      });
+      setCurrentSet((prev) => {
+        if (!prev) return prev;
+        const attempt = bySetId.get(prev.id);
+        if (!attempt) return prev;
+        return {
+          ...prev,
+          quizAttempts: [attempt, ...(prev.quizAttempts || [])].slice(0, 20),
+          lastStudiedAt: attempt.createdAt,
+        };
+      });
+      setTelemetry((prev) => {
+        const next = recordStudyActivity(prev, true);
+        pushTelemetryToCloud(next);
+        return next;
+      });
+    },
+    [pushSetToCloud, pushTelemetryToCloud]
+  );
 
   const handleDownloadPdf = useCallback(async () => {
     if (!currentSet) return;
     try {
+      const { downloadStudyPdfReport } = await import('./lib/pdfExport');
       const filename = await downloadStudyPdfReport(currentSet, quizSelections);
       showToast('ok', `Downloaded ${filename}`);
     } catch {
@@ -1955,63 +2485,38 @@ export default function App() {
                 setActiveView('visuals');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
+              onOpenReference={() => {
+                setVisualWorkspaceMode('reference');
+                setActiveView('visuals');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenDiagrams={() => {
+                setVisualWorkspaceMode('diagrams');
+                setActiveView('visuals');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               highlightSubjectsSignal={highlightSubjectsSignal}
               onSubjectsHighlightDone={() => setHighlightSubjectsSignal(0)}
             />
           )}
 
           {activeView === 'visuals' && (
-            <VisualsWorkspaceView
-              language={language}
-              initialMode={visualWorkspaceMode}
-              onNavigateView={(view) => {
-                setActiveView(view);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onAskAssistant={(prompt) =>
-                handleLaunchAssistant({
-                  text: prompt,
-                  docId: currentSet?.id || 'active',
-                  mode: currentSet ? 'textbook' : 'general',
-                  autoSend: true,
-                })
-              }
-              onNotify={showToast}
-            />
-          )}
-
-          {activeView === 'literature' && (
-            <div className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 lg:px-8">
-              <LiteratureView
-                analysis={customLiterature || currentSet?.literature}
-                grammarData={customGrammar || currentSet?.grammar}
-                writingData={customWriting || currentSet?.writingLab}
-                sourceText={currentSet?.sourceText || ''}
+            <Suspense fallback={<ViewLoadingFallback label="Visual Labs & Reference" />}>
+              <VisualsWorkspaceView
                 language={language}
-                isGenerating={isGeneratingLiterature}
-                isSolvingGrammar={isSolvingGrammar}
-                isGeneratingWriting={isGeneratingWriting}
-                literatureGuardNotice={literatureGuardNotice}
-                grammarGuardNotice={grammarGuardNotice}
-                writingGuardNotice={writingGuardNotice}
-                onDismissGuardNotice={(tab: LiteratureSectionTab) => {
-                  if (tab === 'literature') setLiteratureGuardNotice(null);
-                  else if (tab === 'grammar') setGrammarGuardNotice(null);
-                  else setWritingGuardNotice(null);
-                }}
+                initialMode={visualWorkspaceMode}
+                cloudSynced={canWriteToCloud(firebaseUser)}
+                cloudDiagramScoresJson={cloudDiagramScoresJson}
+                onCloudDiagramScoresSave={handleSaveCloudDiagramScores}
+                cloudFormulaBookmarksJson={cloudFormulaBookmarksJson}
+                onCloudFormulaBookmarksSave={handleSaveCloudFormulaBookmarks}
+                cloudCustomDiagrams={cloudCustomDiagrams}
+                onCloudCustomDiagramSave={handleSaveCloudCustomDiagram}
+                onCloudCustomDiagramDelete={handleDeleteCloudCustomDiagram}
                 onNavigateView={(view) => {
                   setActiveView(view);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                onGenerate={(customPassage, genreHint) =>
-                  void handleGenerateLiterature(customPassage, genreHint)
-                }
-                onSolveGrammar={(input, topicHint) =>
-                  void handleSolveGrammar(input, topicHint)
-                }
-                onGenerateWriting={(input, mode) =>
-                  void handleGenerateWritingLab(input, mode)
-                }
                 onAskAssistant={(prompt) =>
                   handleLaunchAssistant({
                     text: prompt,
@@ -2022,62 +2527,116 @@ export default function App() {
                 }
                 onNotify={showToast}
               />
+            </Suspense>
+          )}
+
+          {activeView === 'literature' && (
+            <div className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 lg:px-8">
+              <Suspense fallback={<ViewLoadingFallback label="Literature & Grammar" />}>
+                <LiteratureView
+                  analysis={customLiterature || currentSet?.literature}
+                  grammarData={customGrammar || currentSet?.grammar}
+                  writingData={customWriting || currentSet?.writingLab}
+                  sourceText={currentSet?.sourceText || ''}
+                  language={language}
+                  isGenerating={isGeneratingLiterature}
+                  isSolvingGrammar={isSolvingGrammar}
+                  isGeneratingWriting={isGeneratingWriting}
+                  literatureGuardNotice={literatureGuardNotice}
+                  grammarGuardNotice={grammarGuardNotice}
+                  writingGuardNotice={writingGuardNotice}
+                  onDismissGuardNotice={(tab: LiteratureSectionTab) => {
+                    if (tab === 'literature') setLiteratureGuardNotice(null);
+                    else if (tab === 'grammar') setGrammarGuardNotice(null);
+                    else setWritingGuardNotice(null);
+                  }}
+                  onNavigateView={(view) => {
+                    setActiveView(view);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onGenerate={(customPassage, genreHint) =>
+                    void handleGenerateLiterature(customPassage, genreHint)
+                  }
+                  onSolveGrammar={(input, topicHint) =>
+                    void handleSolveGrammar(input, topicHint)
+                  }
+                  onGenerateWriting={(input, mode) =>
+                    void handleGenerateWritingLab(input, mode)
+                  }
+                  onAskAssistant={(prompt) =>
+                    handleLaunchAssistant({
+                      text: prompt,
+                      docId: currentSet?.id || 'active',
+                      mode: currentSet ? 'textbook' : 'general',
+                      autoSend: true,
+                    })
+                  }
+                  onNotify={showToast}
+                />
+              </Suspense>
             </div>
           )}
 
           {activeView === 'humanities' && (
-            <HumanitiesDeskView
-              data={customHumanities}
-              sourceText={currentSet?.sourceText || ''}
-              language={language}
-              isGenerating={isGeneratingHumanities}
-              guardNotice={humanitiesGuardNotice}
-              onDismissGuardNotice={() => setHumanitiesGuardNotice(null)}
-              onNavigateView={(view) => {
-                setActiveView(view);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onGenerate={(input, mode) => void handleGenerateHumanities(input, mode)}
-              onAskAssistant={(prompt) =>
-                handleLaunchAssistant({
-                  text: prompt,
-                  docId: currentSet?.id || 'active',
-                  mode: currentSet ? 'textbook' : 'general',
-                  autoSend: true,
-                })
-              }
-              onNotify={showToast}
-            />
+            <Suspense fallback={<ViewLoadingFallback label="History & Geography" />}>
+              <HumanitiesDeskView
+                data={customHumanities}
+                sourceText={currentSet?.sourceText || ''}
+                language={language}
+                isGenerating={isGeneratingHumanities}
+                guardNotice={humanitiesGuardNotice}
+                onDismissGuardNotice={() => setHumanitiesGuardNotice(null)}
+                onNavigateView={(view) => {
+                  setActiveView(view);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onGenerate={(input, mode) => void handleGenerateHumanities(input, mode)}
+                onAskAssistant={(prompt) =>
+                  handleLaunchAssistant({
+                    text: prompt,
+                    docId: currentSet?.id || 'active',
+                    mode: currentSet ? 'textbook' : 'general',
+                    autoSend: true,
+                  })
+                }
+                onNotify={showToast}
+              />
+            </Suspense>
           )}
 
           {activeView === 'commerce' && (
-            <CommerceDeskView
-              data={customCommerce}
-              sourceText={currentSet?.sourceText || ''}
-              language={language}
-              isGenerating={isSolvingCommerce}
-              guardNotice={commerceGuardNotice}
-              onDismissGuardNotice={() => setCommerceGuardNotice(null)}
-              onNavigateView={(view) => {
-                setActiveView(view);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onSolve={(input, mode) => void handleSolveCommerce(input, mode)}
-              onAskAssistant={(prompt) =>
-                handleLaunchAssistant({
-                  text: prompt,
-                  docId: currentSet?.id || 'active',
-                  mode: currentSet ? 'textbook' : 'general',
-                  autoSend: true,
-                })
-              }
-              onNotify={showToast}
-            />
+            <Suspense fallback={<ViewLoadingFallback label="Commerce & Economics" />}>
+              <CommerceDeskView
+                data={customCommerce}
+                sourceText={currentSet?.sourceText || ''}
+                language={language}
+                isGenerating={isSolvingCommerce}
+                guardNotice={commerceGuardNotice}
+                onDismissGuardNotice={() => setCommerceGuardNotice(null)}
+                onNavigateView={(view) => {
+                  setActiveView(view);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onSolve={(input, mode) => void handleSolveCommerce(input, mode)}
+                onAskAssistant={(prompt) =>
+                  handleLaunchAssistant({
+                    text: prompt,
+                    docId: currentSet?.id || 'active',
+                    mode: currentSet ? 'textbook' : 'general',
+                    autoSend: true,
+                  })
+                }
+                onNotify={showToast}
+              />
+            </Suspense>
           )}
 
           {activeView === 'library' && (
             <LibraryView
               savedSets={savedSets}
+              cloudSynced={canWriteToCloud(firebaseUser)}
+              cloudNote={cloudQuickNote}
+              onCloudNoteSave={handleSaveCloudQuickNote}
               onOpenSet={(set, tab) => handleSelectSaved(set, tab)}
               onAskAssistant={(set) =>
                 handleLaunchAssistant({
@@ -2094,24 +2653,63 @@ export default function App() {
             />
           )}
 
-          {activeView === 'weakness' && (
-            <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
-              <WeaknessDetectorView
+          {activeView === 'exam' && (
+            <Suspense fallback={<ViewLoadingFallback label="Timed Mock Exam" />}>
+              <MockExamView
                 savedSets={savedSets}
-                activeSet={currentSet}
-                telemetry={telemetry}
-                showFullProgress
-                isGeneratingPractice={isGeneratingWeakness}
-                onGeneratePractice={(targetSet, weak, missed) =>
-                  void handleGenerateWeaknessPractice(targetSet, weak, missed)
-                }
-                onOpenStudySet={(set) => handleSelectSaved(set, 'overview')}
-                onCompleteDailyChallenge={handleCompleteDailyChallenge}
-                onNavigateView={(view) => {
-                  setActiveView(view);
+                onRecordExamResults={handleRecordMockExamResults}
+                onNavigateLibrary={() => setActiveView('library')}
+                onNotify={showToast}
+              />
+            </Suspense>
+          )}
+
+          {activeView === 'planner' && (
+            <Suspense fallback={<ViewLoadingFallback label="Exam Revision Planner" />}>
+              <ExamPlannerView
+                savedSets={savedSets}
+                cloudSynced={canWriteToCloud(firebaseUser)}
+                cloudPlannerJson={cloudExamPlannerJson}
+                onCloudPlannerSave={handleSaveCloudExamPlanner}
+                onOpenSet={(set, tab) => handleSelectSaved(set, tab)}
+                onStartMockExam={() => {
+                  setActiveView('exam');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
+                onOpenReference={() => {
+                  setVisualWorkspaceMode('reference');
+                  setActiveView('visuals');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onNotify={showToast}
               />
+            </Suspense>
+          )}
+
+          {activeView === 'weakness' && (
+            <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+              <Suspense fallback={<ViewLoadingFallback label="My Progress" />}>
+                <WeaknessDetectorView
+                  savedSets={savedSets}
+                  activeSet={currentSet}
+                  telemetry={telemetry}
+                  showFullProgress
+                  cloudSynced={canWriteToCloud(firebaseUser)}
+                  cloudResolvedMistakesJson={cloudResolvedMistakesJson}
+                  onCloudResolvedMistakesSave={handleSaveCloudResolvedMistakes}
+                  isGeneratingPractice={isGeneratingWeakness}
+                  onGeneratePractice={(targetSet, weak, missed) =>
+                    void handleGenerateWeaknessPractice(targetSet, weak, missed)
+                  }
+                  onOpenStudySet={(set) => handleSelectSaved(set, 'overview')}
+                  onCompleteDailyChallenge={handleCompleteDailyChallenge}
+                  onNavigateView={(view) => {
+                    setActiveView(view);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onNotify={showToast}
+                />
+              </Suspense>
             </div>
           )}
 
@@ -2144,15 +2742,39 @@ export default function App() {
               <ProfileView
                 profile={userProfile}
                 language={language}
-                onUpdateProfile={(updated) => {
+                isSyncing={isCloudSyncing}
+                lastSyncedAt={lastSyncedAt}
+                onSyncNow={async () => {
+                  const user = firebaseUserRef.current;
+                  if (user && canWriteToCloud(user)) {
+                    await syncWithCloud(user, true);
+                  } else {
+                    showToast('error', 'Sign in with Google to enable cloud sync.');
+                  }
+                }}
+                onUpdateProfile={async (updated) => {
+                  const user = firebaseUserRef.current;
+                  if (user && canWriteToCloud(user)) {
+                    await updateCloudUserProfileName(user.uid, updated.fullName, updated.photoURL);
+                  }
                   setUserProfile(updated);
                   persistStoredProfile(updated);
                 }}
-                onLogout={() => {
+                onLogout={async () => {
+                  try {
+                    if (auth.currentUser) {
+                      await signOut(auth);
+                    }
+                  } catch {
+                    // continue clearing local profile state
+                  }
+                  cloudHydratedRef.current = null;
                   setUserProfile(null);
+                  setCloudQuickNote(null);
+                  setLastSyncedAt(null);
                   persistStoredProfile(null);
                   setActiveView('studio');
-                  showToast('ok', 'Logged out successfully.');
+                  showToast('ok', 'Signed out successfully.');
                 }}
                 onNotify={showToast}
               />
@@ -2160,7 +2782,7 @@ export default function App() {
               <div className="mx-auto max-w-md px-4 py-20 text-center">
                 <div className="rounded-3xl border border-rule bg-sheet p-8 shadow-sm">
                   <h2 className="font-display text-xl font-bold text-[#202b43]">Account Sign In Required</h2>
-                  <p className="mt-2 text-xs text-ink-muted">Please sign in or create an account to view and edit your profile.</p>
+                  <p className="mt-2 text-xs text-ink-muted">Please sign in with Google to view your profile and enable cloud sync across devices.</p>
                   <div className="mt-6 flex justify-center gap-3">
                     <button
                       type="button"
@@ -2174,7 +2796,7 @@ export default function App() {
                       onClick={() => setAuthModalMode('signup')}
                       className="btn-glow inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#641c32] px-4 py-2 text-xs font-bold text-[#f5ebd7] hover:bg-[#481224] cursor-pointer"
                     >
-                      Create Account
+                      Continue with Google
                     </button>
                   </div>
                 </div>
@@ -2300,14 +2922,47 @@ export default function App() {
                     <span>{LANGUAGE_MAP[currentSet.language || 'en'].shortLabel}</span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleDownloadPdf}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rule bg-sheet px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/55 hover:text-[#641c32] whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <FileDown className="h-3.5 w-3.5 text-[#641c32] shrink-0" aria-hidden="true" />
-                    <span>Download PDF Report</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void shareStudySetNativeOrCopy(currentSet)
+                          .then((res) =>
+                            showToast(
+                              'ok',
+                              res === 'shared'
+                                ? 'Study summary shared!'
+                                : 'Study summary copied to clipboard.'
+                            )
+                          )
+                          .catch(() => showToast('error', 'Could not share study set.'));
+                      }}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rule bg-sheet px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/55 hover:text-[#641c32] whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Share2 className="h-3.5 w-3.5 text-[#641c32] shrink-0" aria-hidden="true" />
+                      <span>Share</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void downloadStudyShareCardPng(currentSet)
+                          .then((filename) => showToast('ok', `Saved ${filename}`))
+                          .catch(() => showToast('error', 'Could not generate share card image.'));
+                      }}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rule bg-sheet px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/55 hover:text-[#641c32] whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <ImageDown className="h-3.5 w-3.5 text-[#641c32] shrink-0" aria-hidden="true" />
+                      <span>Card PNG</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadPdf}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rule bg-sheet px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/55 hover:text-[#641c32] whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <FileDown className="h-3.5 w-3.5 text-[#641c32] shrink-0" aria-hidden="true" />
+                      <span>Download PDF Report</span>
+                    </button>
+                  </div>
                 </div>
 
                 {/* Unified Study Suite Tabs — All 8 features share the same document */}
@@ -2416,10 +3071,12 @@ export default function App() {
                 {studyToolTab === 'flashcards' && (
                   <FlashcardsView
                     cards={currentSet.flashcards}
+                    allSets={savedSets}
                     language={currentSet.language || language}
                     isGenerating={isGeneratingFlashcards}
                     onGenerate={() => void handleGenerateFlashcards()}
                     onRateCard={handleRateFlashcard}
+                    onRateCardInSet={handleRateFlashcardInSet}
                     onAskAboutCard={(prompt) =>
                       handleLaunchAssistant({
                         text: prompt,
@@ -2443,58 +3100,66 @@ export default function App() {
                 )}
 
                 {studyToolTab === 'literature' && (
-                  <LiteratureView
-                    analysis={customLiterature || currentSet.literature}
-                    grammarData={customGrammar || currentSet.grammar}
-                    writingData={customWriting || currentSet.writingLab}
-                    sourceText={currentSet.sourceText}
-                    language={currentSet.language || language}
-                    isGenerating={isGeneratingLiterature}
-                    isSolvingGrammar={isSolvingGrammar}
-                    isGeneratingWriting={isGeneratingWriting}
-                    literatureGuardNotice={literatureGuardNotice}
-                    grammarGuardNotice={grammarGuardNotice}
-                    writingGuardNotice={writingGuardNotice}
-                    onDismissGuardNotice={(tab: LiteratureSectionTab) => {
-                      if (tab === 'literature') setLiteratureGuardNotice(null);
-                      else if (tab === 'grammar') setGrammarGuardNotice(null);
-                      else setWritingGuardNotice(null);
-                    }}
-                    onNavigateView={(view) => {
-                      setActiveView(view);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    onGenerate={(customPassage, genreHint) =>
-                      void handleGenerateLiterature(customPassage, genreHint)
-                    }
-                    onSolveGrammar={(input, topicHint) =>
-                      void handleSolveGrammar(input, topicHint)
-                    }
-                    onGenerateWriting={(input, mode) =>
-                      void handleGenerateWritingLab(input, mode)
-                    }
-                    onAskAssistant={(prompt) =>
-                      handleLaunchAssistant({
-                        text: prompt,
-                        docId: currentSet.id,
-                        mode: 'textbook',
-                        autoSend: true,
-                      })
-                    }
-                    onNotify={showToast}
-                  />
+                  <Suspense fallback={<ViewLoadingFallback label="Literature & Grammar" />}>
+                    <LiteratureView
+                      analysis={customLiterature || currentSet.literature}
+                      grammarData={customGrammar || currentSet.grammar}
+                      writingData={customWriting || currentSet.writingLab}
+                      sourceText={currentSet.sourceText}
+                      language={currentSet.language || language}
+                      isGenerating={isGeneratingLiterature}
+                      isSolvingGrammar={isSolvingGrammar}
+                      isGeneratingWriting={isGeneratingWriting}
+                      literatureGuardNotice={literatureGuardNotice}
+                      grammarGuardNotice={grammarGuardNotice}
+                      writingGuardNotice={writingGuardNotice}
+                      onDismissGuardNotice={(tab: LiteratureSectionTab) => {
+                        if (tab === 'literature') setLiteratureGuardNotice(null);
+                        else if (tab === 'grammar') setGrammarGuardNotice(null);
+                        else setWritingGuardNotice(null);
+                      }}
+                      onNavigateView={(view) => {
+                        setActiveView(view);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onGenerate={(customPassage, genreHint) =>
+                        void handleGenerateLiterature(customPassage, genreHint)
+                      }
+                      onSolveGrammar={(input, topicHint) =>
+                        void handleSolveGrammar(input, topicHint)
+                      }
+                      onGenerateWriting={(input, mode) =>
+                        void handleGenerateWritingLab(input, mode)
+                      }
+                      onAskAssistant={(prompt) =>
+                        handleLaunchAssistant({
+                          text: prompt,
+                          docId: currentSet.id,
+                          mode: 'textbook',
+                          autoSend: true,
+                        })
+                      }
+                      onNotify={showToast}
+                    />
+                  </Suspense>
                 )}
 
                 {studyToolTab === 'weakness' && (
-                  <WeaknessDetectorView
-                    savedSets={savedSets}
-                    activeSet={currentSet}
-                    isGeneratingPractice={isGeneratingWeakness}
-                    onGeneratePractice={(targetSet, weak, missed) =>
-                      void handleGenerateWeaknessPractice(targetSet, weak, missed)
-                    }
-                    onOpenStudySet={() => setStudyToolTab('overview')}
-                  />
+                  <Suspense fallback={<ViewLoadingFallback label="Weakness Check" />}>
+                    <WeaknessDetectorView
+                      savedSets={savedSets}
+                      activeSet={currentSet}
+                      cloudSynced={canWriteToCloud(firebaseUser)}
+                      cloudResolvedMistakesJson={cloudResolvedMistakesJson}
+                      onCloudResolvedMistakesSave={handleSaveCloudResolvedMistakes}
+                      isGeneratingPractice={isGeneratingWeakness}
+                      onGeneratePractice={(targetSet, weak, missed) =>
+                        void handleGenerateWeaknessPractice(targetSet, weak, missed)
+                      }
+                      onOpenStudySet={() => setStudyToolTab('overview')}
+                      onNotify={showToast}
+                    />
+                  </Suspense>
                 )}
               </div>
             )}

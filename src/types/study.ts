@@ -444,7 +444,7 @@ export interface AssistantSession {
   updatedAt: string;
 }
 
-export type AppView = 'studio' | 'visuals' | 'literature' | 'humanities' | 'commerce' | 'dashboard' | 'library' | 'weakness' | 'assistant' | 'profile';
+export type AppView = 'studio' | 'visuals' | 'literature' | 'humanities' | 'commerce' | 'dashboard' | 'library' | 'weakness' | 'assistant' | 'profile' | 'exam' | 'planner';
 export type StudyToolTab = 'overview' | 'story' | 'visuals' | 'flashcards' | 'mindmap' | 'literature' | 'weakness';
 
 /* 7. Actual Plotted Graphs, Scientific Schematics & Guided Question Solver */

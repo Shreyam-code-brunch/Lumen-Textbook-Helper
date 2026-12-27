@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   Activity,
   AlertCircle,
   Atom,
+  BookMarked,
   Calculator,
   Code2,
   Compass,
@@ -24,22 +25,48 @@ import {
   OutputLanguage,
   ScienceSimulationKind,
 } from '../types/study';
-import { QuestionSolverSection } from './QuestionSolverSection';
 import { ScienceVisualCanvas } from './ScienceVisualCanvas';
 import { SchematicRenderer, ScientificGraphCanvas } from './ScientificGraphCanvas';
 import { MediaInputToolbar } from './MediaInputToolbar';
 import { GuardNoticeBanner } from './GuardNoticeBanner';
-import { ChemicalReactionLab } from './ChemicalReactionLab';
-import { ComputerCodingLab } from './ComputerCodingLab';
-import { MathsCalculusLab } from './MathsCalculusLab';
-import { TextbookDiagramStudio } from './TextbookDiagramStudio';
-import { CalculatorsLab } from './CalculatorsLab';
+
+const QuestionSolverSection = lazy(() =>
+  import('./QuestionSolverSection').then((m) => ({ default: m.QuestionSolverSection }))
+);
+const ChemicalReactionLab = lazy(() =>
+  import('./ChemicalReactionLab').then((m) => ({ default: m.ChemicalReactionLab }))
+);
+const ComputerCodingLab = lazy(() =>
+  import('./ComputerCodingLab').then((m) => ({ default: m.ComputerCodingLab }))
+);
+const MathsCalculusLab = lazy(() =>
+  import('./MathsCalculusLab').then((m) => ({ default: m.MathsCalculusLab }))
+);
+const TextbookDiagramStudio = lazy(() =>
+  import('./TextbookDiagramStudio').then((m) => ({ default: m.TextbookDiagramStudio }))
+);
+const CalculatorsLab = lazy(() =>
+  import('./CalculatorsLab').then((m) => ({ default: m.CalculatorsLab }))
+);
+const ReferenceLab = lazy(() =>
+  import('./ReferenceLab').then((m) => ({ default: m.ReferenceLab }))
+);
+
+function LabLoadingFallback({ label }: { label: string }) {
+  return (
+    <div className="flex min-h-[260px] flex-col items-center justify-center rounded-2xl border border-rule bg-sheet p-8 text-center">
+      <Loader2 className="h-6 w-6 animate-spin text-[#641c32]" aria-hidden="true" />
+      <p className="mt-2.5 text-xs font-semibold text-ink-muted">Loading {label}...</p>
+    </div>
+  );
+}
 
 export type VisualWorkspaceMode =
   | 'samples'
   | 'diagrams'
   | 'graphs'
   | 'calculators'
+  | 'reference'
   | 'reactions'
   | 'coding'
   | 'maths'
@@ -49,6 +76,14 @@ interface VisualsWorkspaceViewProps {
   language: OutputLanguage;
   initialMode?: VisualWorkspaceMode;
   initialSimulator?: ScienceSimulationKind;
+  cloudSynced?: boolean;
+  cloudDiagramScoresJson?: string | null;
+  onCloudDiagramScoresSave?: (json: string) => void;
+  cloudFormulaBookmarksJson?: string | null;
+  onCloudFormulaBookmarksSave?: (json: string) => void;
+  cloudCustomDiagrams?: import('../types/study').TextbookDiagramData[];
+  onCloudCustomDiagramSave?: (diagram: import('../types/study').TextbookDiagramData) => Promise<boolean> | void;
+  onCloudCustomDiagramDelete?: (diagramId: string) => void;
   onNavigateView?: (view: AppView) => void;
   onAskAssistant?: (prompt: string) => void;
   onNotify?: (kind: 'ok' | 'error', message: string) => void;
@@ -110,6 +145,7 @@ function buildInclinedProjectilePreset(): DiagramGraphBundle {
     };
   });
   const endPt = points[points.length - 1];
+  const rInc = Number((endPt.x / Math.cos(beta)).toFixed(1));
   const peakT = vy0 / g;
   const peakPt = {
     x: Number((vx * peakT).toFixed(2)),
@@ -122,7 +158,7 @@ function buildInclinedProjectilePreset(): DiagramGraphBundle {
     subject: 'Physics · Kinematics',
     summary:
       'Actual coordinate plot of y(x) against the 20° inclined surface for v₀ = 28 m/s launched at 35° above the slope.',
-    formula: 'T = (2 v₀ sin α) / (g cos β) = 3.48 s · R_inc = 56.8 m',
+    formula: `T = (2 v₀ sin α) / (g cos β) = ${T.toFixed(2)} s · R_inc = ${rInc} m`,
     createdAt: new Date().toISOString(),
     graph: {
       title: 'Trajectory y(x) vs Inclined Slope Surface',
@@ -154,7 +190,7 @@ function buildInclinedProjectilePreset(): DiagramGraphBundle {
         { id: 'v0', label: 'Launch Speed v₀ = 28 m/s', badge: 'α = 35°', detail: 'Measured above the inclined surface (55° horizontal).' },
         { id: 'gx', label: 'Parallel Deceleration', badge: 'g sin β', detail: 'Slows projectile parallel to the incline during ascent.' },
         { id: 'gy', label: 'Perpendicular Gravity', badge: 'g cos β', detail: 'Controls time of flight T = 2 v₀ sin α / (g cos β).' },
-        { id: 'range', label: 'Range Along Incline', badge: '56.8 m', detail: 'Measured directly along the sloped surface.' },
+        { id: 'range', label: 'Range Along Incline', badge: `${rInc} m`, detail: 'Measured directly along the sloped surface.' },
       ],
     },
   };
@@ -407,6 +443,14 @@ export function VisualsWorkspaceView({
   language,
   initialMode = 'samples',
   initialSimulator = 'projectile',
+  cloudSynced = false,
+  cloudDiagramScoresJson = null,
+  onCloudDiagramScoresSave,
+  cloudFormulaBookmarksJson = null,
+  onCloudFormulaBookmarksSave,
+  cloudCustomDiagrams,
+  onCloudCustomDiagramSave,
+  onCloudCustomDiagramDelete,
   onNavigateView,
   onAskAssistant,
   onNotify,
@@ -524,6 +568,7 @@ export function VisualsWorkspaceView({
             { id: 'samples' as VisualWorkspaceMode, label: 'Visual Samples', icon: Atom },
             { id: 'graphs' as VisualWorkspaceMode, label: 'Diagrams & Graphs', icon: LineChart },
             { id: 'calculators' as VisualWorkspaceMode, label: 'Calculators', icon: Calculator },
+            { id: 'reference' as VisualWorkspaceMode, label: 'Periodic & Formulas', icon: BookMarked },
             { id: 'reactions' as VisualWorkspaceMode, label: 'Chemical Reactions', icon: FlaskConical },
             { id: 'coding' as VisualWorkspaceMode, label: 'Computer & Coding', icon: Code2 },
             { id: 'maths' as VisualWorkspaceMode, label: 'Maths & Calculus', icon: Sigma },
@@ -643,11 +688,19 @@ export function VisualsWorkspaceView({
 
       {/* MODE: LABELED TEXTBOOK DIAGRAMS */}
       {mode === 'diagrams' && (
-        <TextbookDiagramStudio
-          language={language}
-          onNavigateView={onNavigateView}
-          onNotify={onNotify}
-        />
+        <Suspense fallback={<LabLoadingFallback label="Textbook Diagrams" />}>
+          <TextbookDiagramStudio
+            language={language}
+            cloudSynced={cloudSynced}
+            cloudScoresJson={cloudDiagramScoresJson}
+            onCloudScoresSave={onCloudDiagramScoresSave}
+            cloudCustomDiagrams={cloudCustomDiagrams}
+            onCloudCustomDiagramSave={onCloudCustomDiagramSave}
+            onCloudCustomDiagramDelete={onCloudCustomDiagramDelete}
+            onNavigateView={onNavigateView}
+            onNotify={onNotify}
+          />
+        </Suspense>
       )}
 
       {/* MODE 2: DIAGRAMS & ACTUAL COORDINATE GRAPHS */}
@@ -792,59 +845,81 @@ export function VisualsWorkspaceView({
 
       {/* MODE: SCIENTIFIC & COMMERCIAL CALCULATORS */}
       {mode === 'calculators' && (
-        <CalculatorsLab onNotify={onNotify} />
+        <Suspense fallback={<LabLoadingFallback label="Calculators" />}>
+          <CalculatorsLab onNotify={onNotify} />
+        </Suspense>
+      )}
+
+      {/* MODE: OFFLINE PERIODIC TABLE & FORMULA REFERENCE */}
+      {mode === 'reference' && (
+        <Suspense fallback={<LabLoadingFallback label="Periodic Table & Formulas" />}>
+          <ReferenceLab
+            cloudSynced={cloudSynced}
+            cloudBookmarksJson={cloudFormulaBookmarksJson}
+            onCloudBookmarksSave={onCloudFormulaBookmarksSave}
+            onNotify={onNotify}
+          />
+        </Suspense>
       )}
 
       {/* MODE 3: CHEMICAL REACTIONS LAB */}
       {mode === 'reactions' && (
         <div className="stagger-rise">
-          <ChemicalReactionLab
-            language={language}
-            onNavigateView={onNavigateView}
-            onAskAssistant={onAskAssistant}
-            onNotify={onNotify}
-          />
+          <Suspense fallback={<LabLoadingFallback label="Chemical Reactions Lab" />}>
+            <ChemicalReactionLab
+              language={language}
+              onNavigateView={onNavigateView}
+              onAskAssistant={onAskAssistant}
+              onNotify={onNotify}
+            />
+          </Suspense>
         </div>
       )}
 
       {/* MODE 4: COMPUTER & CODING LAB */}
       {mode === 'coding' && (
         <div className="stagger-rise">
-          <ComputerCodingLab
-            language={language}
-            onNavigateView={onNavigateView}
-            onAskAssistant={onAskAssistant}
-            onNotify={onNotify}
-          />
+          <Suspense fallback={<LabLoadingFallback label="Computer & Coding Lab" />}>
+            <ComputerCodingLab
+              language={language}
+              onNavigateView={onNavigateView}
+              onAskAssistant={onAskAssistant}
+              onNotify={onNotify}
+            />
+          </Suspense>
         </div>
       )}
 
       {/* MODE 5: MATHS & CALCULUS LAB */}
       {mode === 'maths' && (
         <div className="stagger-rise">
-          <MathsCalculusLab
-            language={language}
-            onNavigateView={onNavigateView}
-            onAskAssistant={onAskAssistant}
-            onNotify={onNotify}
-          />
+          <Suspense fallback={<LabLoadingFallback label="Maths & Calculus Lab" />}>
+            <MathsCalculusLab
+              language={language}
+              onNavigateView={onNavigateView}
+              onAskAssistant={onAskAssistant}
+              onNotify={onNotify}
+            />
+          </Suspense>
         </div>
       )}
 
       {/* MODE 6: GUIDED QUESTION & CONDITION SOLVER */}
       {mode === 'solver' && (
         <div className="stagger-rise">
-          <QuestionSolverSection
-            language={language}
-            onLaunchSimulator={(simKind) => {
-              setSelectedSample(simKind);
-              const match = SAMPLE_CATALOG.find((s) => s.kind === simKind);
-              if (match) setSampleCategory(match.category);
-              setMode('samples');
-            }}
-            onNavigateView={onNavigateView}
-            onNotify={onNotify}
-          />
+          <Suspense fallback={<LabLoadingFallback label="Question Solver" />}>
+            <QuestionSolverSection
+              language={language}
+              onLaunchSimulator={(simKind) => {
+                setSelectedSample(simKind);
+                const match = SAMPLE_CATALOG.find((s) => s.kind === simKind);
+                if (match) setSampleCategory(match.category);
+                setMode('samples');
+              }}
+              onNavigateView={onNavigateView}
+              onNotify={onNotify}
+            />
+          </Suspense>
         </div>
       )}
     </div>

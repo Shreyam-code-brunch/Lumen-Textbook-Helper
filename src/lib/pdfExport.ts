@@ -4,14 +4,36 @@ import { LANGUAGE_MAP, OPTION_KEYS, OptionKey, StudySet } from '../types/study';
 
 function sanitizePdfText(input: string): string {
   return (input || '')
-    .replace(/[\u2018\u2019\u201A\u201B]/g, "'")
-    .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
+    .replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'")
+    .replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"')
     .replace(/[\u2013\u2014]/g, ' - ')
+    .replace(/\u2212/g, '-')
     .replace(/\u2026/g, '...')
     .replace(/\u2022/g, '-')
     .replace(/\u00A0/g, ' ')
     .replace(/\u2192/g, '->')
+    .replace(/\u2260/g, '!=')
+    .replace(/\u2264/g, '<=')
+    .replace(/\u2265/g, '>=')
+    .replace(/\u2248/g, '~')
+    .replace(/\u221E/g, 'inf')
+    .replace(/\u221A/g, 'sqrt')
+    .replace(/\u03C0/g, 'pi')
+    .replace(/\u03B8/g, 'theta')
+    .replace(/\u03A9/g, 'ohm')
+    .replace(/\u0394/g, 'delta')
+    .replace(/\u03B1/g, 'alpha')
+    .replace(/\u03B2/g, 'beta')
+    .replace(/\u2080/g, '0')
+    .replace(/\u2081/g, '1')
     .replace(/\u2082/g, '2')
+    .replace(/\u2083/g, '3')
+    .replace(/\u2084/g, '4')
+    .replace(/\u2085/g, '5')
+    .replace(/\u2086/g, '6')
+    .replace(/\u2087/g, '7')
+    .replace(/\u2088/g, '8')
+    .replace(/\u2089/g, '9')
     .replace(/[^\x20-\x7E\xA1-\xFF]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -977,3 +999,412 @@ export async function downloadStudyPdfReport(
   doc.save(filename);
   return filename;
 }
+
+export interface RevisionSheetMistake {
+  subject: string;
+  concept: string;
+  question: string;
+  correctOption: string;
+  explanation?: string;
+}
+
+async function generateIndicRevisionSheetPdf(
+  studySet: StudySet | null,
+  mistakes: RevisionSheetMistake[],
+  filename: string
+): Promise<string> {
+  if (typeof document !== 'undefined' && 'fonts' in document) {
+    try {
+      await document.fonts.ready;
+    } catch {
+      // Proceed with available fonts
+    }
+  }
+  const PAGE_W = 595;
+  const PAGE_H = 842;
+  const SCALE = 2;
+  const MARGIN = 40;
+  const CONTENT_W = PAGE_W - MARGIN * 2;
+  const BOTTOM = PAGE_H - 44;
+  const fontStack =
+    '"Noto Sans Bengali", "Noto Sans Devanagari", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+
+  const pages: HTMLCanvasElement[] = [];
+  const createPage = () => {
+    const c = document.createElement('canvas');
+    c.width = PAGE_W * SCALE;
+    c.height = PAGE_H * SCALE;
+    const g = c.getContext('2d');
+    if (!g) throw new Error('Could not initialize canvas for PDF rendering.');
+    g.scale(SCALE, SCALE);
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, PAGE_W, PAGE_H);
+    g.textBaseline = 'top';
+    pages.push(c);
+    return g;
+  };
+
+  let ctx = createPage();
+  let y = MARGIN;
+  const ensure = (h: number) => {
+    if (y + h > BOTTOM) {
+      ctx = createPage();
+      y = MARGIN;
+    }
+  };
+  const setFont = (size: number, weight: '400' | '600' | '700' = '400') => {
+    ctx.font = `${weight} ${size}px ${fontStack}`;
+  };
+  const drawHeading = (title: string) => {
+    ensure(34);
+    setFont(12, '700');
+    ctx.fillStyle = '#641c32';
+    ctx.fillText(title, MARGIN, y);
+    y += 18;
+    ctx.strokeStyle = '#d8cebc';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(MARGIN, y);
+    ctx.lineTo(PAGE_W - MARGIN, y);
+    ctx.stroke();
+    y += 10;
+  };
+
+  ctx.fillStyle = '#641c32';
+  ctx.fillRect(MARGIN, y, CONTENT_W, 5);
+  y += 14;
+  setFont(18, '700');
+  ctx.fillStyle = '#202b43';
+  ctx.fillText('Exam-Morning Revision Sheet', MARGIN, y);
+  setFont(9, '400');
+  ctx.fillStyle = '#526071';
+  ctx.textAlign = 'right';
+  ctx.fillText('Lumen Textbook Helper', PAGE_W - MARGIN, y + 6);
+  ctx.textAlign = 'left';
+  y += 26;
+
+  if (studySet) {
+    setFont(9.5, '400');
+    ctx.fillStyle = '#526071';
+    ctx.fillText(
+      `${formatSubjectLabel(studySet.subject)} · ${studySet.topic || 'Chapter Notes'} · ${new Date().toLocaleDateString()}`,
+      MARGIN,
+      y
+    );
+    y += 20;
+
+    if (studySet.summary) {
+      drawHeading('1. Chapter Snapshot');
+      setFont(9.5, '400');
+      const lines = wrapCanvasText(ctx, studySet.summary, CONTENT_W - 20);
+      const boxH = lines.length * 14 + 14;
+      ensure(boxH + 8);
+      drawRoundedRectPath(ctx, MARGIN, y, CONTENT_W, boxH, 6);
+      ctx.fillStyle = '#faf4e8';
+      ctx.fill();
+      ctx.fillStyle = '#202b43';
+      lines.forEach((l, i) => ctx.fillText(l, MARGIN + 10, y + 7 + i * 14));
+      y += boxH + 14;
+    }
+
+    drawHeading('2. Key Takeaways & Cheat Sheet');
+    studySet.cheatSheet.forEach((pt, idx) => {
+      setFont(9.5, '400');
+      const lines = wrapCanvasText(ctx, `${idx + 1}. ${pt}`, CONTENT_W - 8);
+      ensure(lines.length * 14 + 6);
+      ctx.fillStyle = '#202b43';
+      lines.forEach((l, i) => ctx.fillText(l, MARGIN + 4, y + i * 14));
+      y += lines.length * 14 + 6;
+    });
+    y += 8;
+
+    drawHeading('3. Memory Verse (4-Bar Mnemonic)');
+    setFont(9.5, '600');
+    studySet.rapLines.forEach((line, idx) => {
+      const lines = wrapCanvasText(ctx, `0${idx + 1}. ${line}`, CONTENT_W - 14);
+      ensure(lines.length * 14 + 5);
+      ctx.fillStyle = '#202b43';
+      lines.forEach((l, i) => ctx.fillText(l, MARGIN + 6, y + i * 14));
+      y += lines.length * 14 + 5;
+    });
+    y += 10;
+
+    if (studySet.flashcards && studySet.flashcards.length > 0) {
+      drawHeading(`4. Quick-Flip Flashcards (${studySet.flashcards.length})`);
+      studySet.flashcards.forEach((card, idx) => {
+        setFont(9, '700');
+        const qLines = wrapCanvasText(ctx, `Q${idx + 1}. ${card.front}`, CONTENT_W - 18);
+        setFont(9, '400');
+        const aLines = wrapCanvasText(ctx, `A: ${card.back}`, CONTENT_W - 18);
+        const cardH = (qLines.length + aLines.length) * 13 + 14;
+        ensure(cardH + 6);
+        drawRoundedRectPath(ctx, MARGIN, y, CONTENT_W, cardH, 5);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#d8cebc';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+        setFont(9, '700');
+        ctx.fillStyle = '#202b43';
+        qLines.forEach((l, i) => ctx.fillText(l, MARGIN + 9, y + 6 + i * 13));
+        setFont(9, '400');
+        ctx.fillStyle = '#526071';
+        aLines.forEach((l, i) => ctx.fillText(l, MARGIN + 9, y + 6 + (qLines.length + i) * 13 + 2));
+        y += cardH + 6;
+      });
+      y += 8;
+    }
+  }
+
+  if (mistakes.length > 0) {
+    drawHeading(`${studySet ? '5. ' : ''}Unresolved Mistake Notebook (${mistakes.length})`);
+    mistakes.slice(0, 20).forEach((m, idx) => {
+      setFont(9, '700');
+      const hLines = wrapCanvasText(ctx, `${idx + 1}. [${m.subject} · ${m.concept}] ${m.question}`, CONTENT_W - 18);
+      setFont(9, '400');
+      const eLines = wrapCanvasText(ctx, `Answer: ${m.correctOption}${m.explanation ? ` — ${m.explanation}` : ''}`, CONTENT_W - 18);
+      const bH = (hLines.length + eLines.length) * 13 + 14;
+      ensure(bH + 6);
+      drawRoundedRectPath(ctx, MARGIN, y, CONTENT_W, bH, 5);
+      ctx.fillStyle = '#fff8f7';
+      ctx.fill();
+      ctx.strokeStyle = '#ebc8c6';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+      setFont(9, '700');
+      ctx.fillStyle = '#202b43';
+      hLines.forEach((l, i) => ctx.fillText(l, MARGIN + 9, y + 6 + i * 13));
+      setFont(9, '400');
+      ctx.fillStyle = '#057857';
+      eLines.forEach((l, i) => ctx.fillText(l, MARGIN + 9, y + 6 + (hLines.length + i) * 13 + 2));
+      y += bH + 6;
+    });
+  }
+
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  pages.forEach((canvas, idx) => {
+    const pCtx = canvas.getContext('2d');
+    if (pCtx) {
+      pCtx.strokeStyle = '#d8cebc';
+      pCtx.lineWidth = 0.6;
+      pCtx.beginPath();
+      pCtx.moveTo(MARGIN, PAGE_H - 30);
+      pCtx.lineTo(PAGE_W - MARGIN, PAGE_H - 30);
+      pCtx.stroke();
+      pCtx.font = `400 8px ${fontStack}`;
+      pCtx.fillStyle = '#526071';
+      pCtx.textAlign = 'left';
+      pCtx.textBaseline = 'top';
+      pCtx.fillText('Lumen Textbook Helper - Printable Exam-Morning Revision Sheet', MARGIN, PAGE_H - 22);
+      pCtx.textAlign = 'right';
+      pCtx.fillText(`Page ${idx + 1} of ${pages.length}`, PAGE_W - MARGIN, PAGE_H - 22);
+    }
+    if (idx > 0) doc.addPage();
+    doc.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, PAGE_W, PAGE_H, undefined, 'FAST');
+  });
+  doc.save(filename);
+  return filename;
+}
+
+export async function downloadExamRevisionSheetPdf(
+  studySet: StudySet | null,
+  mistakes: RevisionSheetMistake[]
+): Promise<string> {
+  const titleSlug = studySet ? slugify(studySet.topic || formatSubjectLabel(studySet.subject)) : 'all-subjects';
+  const filename = `lumen-revision-sheet-${titleSlug}.pdf`;
+
+  const combinedText = [
+    studySet?.topic || '',
+    studySet?.summary || '',
+    ...(studySet?.cheatSheet || []),
+    ...(studySet?.rapLines || []),
+    ...(studySet?.flashcards?.flatMap((c) => [c.front, c.back]) || []),
+    ...mistakes.flatMap((m) => [m.question, m.explanation || '']),
+  ].join(' ');
+  if (
+    (studySet && (studySet.language === 'bn' || studySet.language === 'hi')) ||
+    /[\u0900-\u0DFF]/.test(combinedText)
+  ) {
+    return generateIndicRevisionSheetPdf(studySet, mistakes, filename);
+  }
+
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 40;
+  const contentWidth = pageWidth - margin * 2;
+  const bottomLimit = pageHeight - 44;
+
+  const burgundy = [100, 28, 50] as const;
+  const ink = [32, 43, 67] as const;
+  const muted = [82, 96, 113] as const;
+  const rule = [216, 206, 188] as const;
+  const cream = [250, 244, 232] as const;
+  const emerald = [5, 120, 87] as const;
+
+  let y = margin;
+  const ensureSpace = (h: number) => {
+    if (y + h > bottomLimit) {
+      doc.addPage();
+      y = margin;
+    }
+  };
+
+  const drawHeading = (text: string) => {
+    ensureSpace(34);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(...burgundy);
+    doc.text(sanitizePdfText(text), margin, y);
+    y += 6;
+    doc.setDrawColor(...rule);
+    doc.setLineWidth(0.8);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 14;
+  };
+
+  // Top banner
+  doc.setFillColor(...burgundy);
+  doc.rect(margin, y, contentWidth, 5, 'F');
+  y += 22;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(...ink);
+  doc.text('Exam-Morning Revision Sheet', margin, y);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(...muted);
+  doc.text('Lumen Textbook Helper', pageWidth - margin, y - 2, { align: 'right' });
+  y += 16;
+
+  const subtitle = studySet
+    ? `${formatSubjectLabel(studySet.subject)}  |  ${studySet.topic || 'Chapter Notes'}  |  ${new Date().toLocaleDateString()}`
+    : `Cross-Subject Mistake Review  |  ${new Date().toLocaleDateString()}`;
+  doc.setFontSize(9.5);
+  doc.setTextColor(...muted);
+  doc.text(sanitizePdfText(subtitle), margin, y);
+  y += 22;
+
+  if (studySet) {
+    if (studySet.summary) {
+      drawHeading('1. Chapter Snapshot');
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      const sumLines = doc.splitTextToSize(sanitizePdfText(studySet.summary), contentWidth - 20);
+      const boxH = sumLines.length * 13.5 + 16;
+      ensureSpace(boxH + 10);
+      doc.setFillColor(...cream);
+      doc.setDrawColor(...rule);
+      doc.roundedRect(margin, y, contentWidth, boxH, 6, 6, 'FD');
+      doc.setTextColor(...ink);
+      doc.text(sumLines, margin + 10, y + 16);
+      y += boxH + 16;
+    }
+
+    drawHeading('2. Key Takeaways & Cheat Sheet');
+    studySet.cheatSheet.forEach((point, i) => {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      const lines = doc.splitTextToSize(`${i + 1}. ${sanitizePdfText(point)}`, contentWidth - 10);
+      ensureSpace(lines.length * 13 + 8);
+      doc.setTextColor(...ink);
+      doc.text(lines, margin + 4, y);
+      y += lines.length * 13 + 7;
+    });
+    y += 8;
+
+    drawHeading('3. Memory Verse (4-Bar Mnemonic)');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    const rapHeight = studySet.rapLines.length * 15 + 16;
+    ensureSpace(rapHeight + 10);
+    doc.setFillColor(...cream);
+    doc.roundedRect(margin, y, contentWidth, rapHeight, 6, 6, 'F');
+    let ry = y + 17;
+    studySet.rapLines.forEach((line, idx) => {
+      doc.setTextColor(...burgundy);
+      doc.text(`0${idx + 1}`, margin + 10, ry);
+      doc.setTextColor(...ink);
+      const rLines = doc.splitTextToSize(sanitizePdfText(line), contentWidth - 42);
+      doc.text(rLines[0] || '', margin + 30, ry);
+      ry += 15;
+    });
+    y += rapHeight + 18;
+
+    if (studySet.flashcards && studySet.flashcards.length > 0) {
+      drawHeading(`4. Quick-Flip Flashcards (${studySet.flashcards.length})`);
+      studySet.flashcards.forEach((card, idx) => {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        const qLines = doc.splitTextToSize(
+          `Q${idx + 1}. ${sanitizePdfText(card.front)}`,
+          contentWidth - 20
+        );
+        doc.setFont('helvetica', 'normal');
+        const aLines = doc.splitTextToSize(
+          `A: ${sanitizePdfText(card.back)}`,
+          contentWidth - 20
+        );
+        const cardH = (qLines.length + aLines.length) * 12.5 + 16;
+        ensureSpace(cardH + 6);
+        doc.setFillColor(255, 255, 255);
+        doc.setDrawColor(...rule);
+        doc.roundedRect(margin, y, contentWidth, cardH, 5, 5, 'FD');
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(...ink);
+        doc.text(qLines, margin + 10, y + 14);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(...muted);
+        doc.text(aLines, margin + 10, y + 14 + qLines.length * 12.5 + 2);
+        y += cardH + 6;
+      });
+      y += 10;
+    }
+  }
+
+  if (mistakes.length > 0) {
+    drawHeading(
+      `${studySet ? '5. ' : ''}Unresolved Mistake Notebook (${mistakes.length})`
+    );
+    mistakes.slice(0, 20).forEach((m, idx) => {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      const header = sanitizePdfText(`${idx + 1}. [${m.subject} · ${m.concept}] ${m.question}`);
+      const hLines = doc.splitTextToSize(header, contentWidth - 20);
+      doc.setFont('helvetica', 'normal');
+      const expText = sanitizePdfText(
+        `Answer: ${m.correctOption}${m.explanation ? ` — ${m.explanation}` : ''}`
+      );
+      const eLines = doc.splitTextToSize(expText, contentWidth - 20);
+      const bH = (hLines.length + eLines.length) * 12.5 + 16;
+      ensureSpace(bH + 6);
+      doc.setFillColor(255, 248, 247);
+      doc.setDrawColor(235, 200, 198);
+      doc.roundedRect(margin, y, contentWidth, bH, 5, 5, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...ink);
+      doc.text(hLines, margin + 10, y + 14);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...emerald);
+      doc.text(eLines, margin + 10, y + 14 + hLines.length * 12.5 + 2);
+      y += bH + 6;
+    });
+  }
+
+  const pageCount = doc.getNumberOfPages();
+  for (let p = 1; p <= pageCount; p += 1) {
+    doc.setPage(p);
+    doc.setDrawColor(...rule);
+    doc.line(margin, pageHeight - 30, pageWidth - margin, pageHeight - 30);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(...muted);
+    doc.text('Lumen Textbook Helper - Printable Exam-Morning Revision Sheet', margin, pageHeight - 18);
+    doc.text(`Page ${p} of ${pageCount}`, pageWidth - margin, pageHeight - 18, { align: 'right' });
+  }
+
+  doc.save(filename);
+  return filename;
+}
+

@@ -21,6 +21,7 @@ import {
   QuizQuestion,
   StudySet,
   StudyTelemetry,
+  TextbookDiagramData,
 } from '../types/study';
 import { db, handleFirestoreError, OperationType } from './firebase';
 
@@ -548,3 +549,173 @@ export async function saveCloudQuickNote(uid: string, content: string): Promise<
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Synced Study Docs (/users/{userId}/quickNotes/{docId})                     */
+/* Uses existing owner-isolated quickNotes rule (content string <= 10,000 B). */
+/* -------------------------------------------------------------------------- */
+async function fetchCloudKeyedDoc(uid: string, docId: string): Promise<string | null> {
+  const safeId = sanitizeId(docId, 'doc');
+  const path = `users/${uid}/quickNotes/${safeId}`;
+  try {
+    const snap = await getDoc(doc(db, 'users', uid, 'quickNotes', safeId));
+    if (!snap.exists()) return null;
+    const data = snap.data() as Record<string, unknown>;
+    return typeof data.content === 'string' ? data.content : null;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+    return null;
+  }
+}
+
+async function saveCloudKeyedDoc(uid: string, docId: string, content: string): Promise<void> {
+  const safeId = sanitizeId(docId, 'doc');
+  const path = `users/${uid}/quickNotes/${safeId}`;
+  const clamped = clampString(content, MAX_QUICK_NOTE_LEN, '{}');
+  try {
+    const ref = doc(db, 'users', uid, 'quickNotes', safeId);
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      await updateDoc(ref, {
+        content: clamped,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        id: safeId,
+        ownerId: uid,
+        content: clamped,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export const fetchCloudExamPlanner = (uid: string) => fetchCloudKeyedDoc(uid, 'exam-planner');
+export const saveCloudExamPlanner = (uid: string, json: string) =>
+  saveCloudKeyedDoc(uid, 'exam-planner', json);
+
+export const fetchCloudDiagramScores = (uid: string) => fetchCloudKeyedDoc(uid, 'diagram-scores');
+export const saveCloudDiagramScores = (uid: string, json: string) =>
+  saveCloudKeyedDoc(uid, 'diagram-scores', json);
+
+export const fetchCloudResolvedMistakes = (uid: string) =>
+  fetchCloudKeyedDoc(uid, 'resolved-mistakes');
+export const saveCloudResolvedMistakes = (uid: string, json: string) =>
+  saveCloudKeyedDoc(uid, 'resolved-mistakes', json);
+
+export const fetchCloudFormulaBookmarks = (uid: string) =>
+  fetchCloudKeyedDoc(uid, 'formula-bookmarks');
+export const saveCloudFormulaBookmarks = (uid: string, json: string) =>
+  saveCloudKeyedDoc(uid, 'formula-bookmarks', json);
+
+/* -------------------------------------------------------------------------- */
+/* Custom User-Created Diagrams (/users/{userId}/quickNotes/custom-diagram-*) */
+/* Each diagram lives in its own owner-isolated doc (<= 10,000 B JSON).       */
+/* -------------------------------------------------------------------------- */
+const CUSTOM_DIAGRAM_PREFIX = 'custom-diagram-';
+const MAX_CUSTOM_DIAGRAMS = 15;
+
+function getCustomDiagramDocId(diagramId: string): string {
+  const cleaned = diagramId.replace(/[^a-zA-Z0-9_\-]/g, '-').slice(0, 100);
+  return `${CUSTOM_DIAGRAM_PREFIX}${cleaned || Date.now()}`;
+}
+
+export async function fetchCloudCustomDiagrams(uid: string): Promise<TextbookDiagramData[]> {
+  const path = `users/${uid}/quickNotes`;
+  try {
+    const q = query(
+      collection(db, 'users', uid, 'quickNotes'),
+      where('ownerId', '==', uid),
+      limit(50)
+    );
+    const snap = await getDocs(q);
+    const items: TextbookDiagramData[] = [];
+    snap.forEach((docSnap) => {
+      if (!docSnap.id.startsWith(CUSTOM_DIAGRAM_PREFIX)) return;
+      const data = docSnap.data() as Record<string, unknown>;
+      if (typeof data.content !== 'string') return;
+      try {
+        const parsed = JSON.parse(data.content) as Partial<TextbookDiagramData>;
+        if (
+          parsed &&
+          typeof parsed.id === 'string' &&
+          typeof parsed.title === 'string' &&
+          Array.isArray(parsed.shapes) &&
+          Array.isArray(parsed.labels)
+        ) {
+          items.push({
+            id: parsed.id,
+            title: parsed.title,
+            subject: parsed.subject || 'other',
+            subtitle: typeof parsed.subtitle === 'string' ? parsed.subtitle : '',
+            bgColor: typeof parsed.bgColor === 'string' ? parsed.bgColor : '#fdfaf3',
+            shapes: parsed.shapes,
+            labels: parsed.labels,
+            legend: Array.isArray(parsed.legend) ? parsed.legend : undefined,
+            keyPoints: Array.isArray(parsed.keyPoints) ? parsed.keyPoints : [],
+            language: normalizeLanguage(parsed.language),
+            createdAt:
+              typeof parsed.createdAt === 'string' ? parsed.createdAt : new Date().toISOString(),
+          });
+        }
+      } catch {
+        // Ignore malformed custom diagram doc
+      }
+    });
+    return items
+      .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+      .slice(0, MAX_CUSTOM_DIAGRAMS);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+    return [];
+  }
+}
+
+export async function saveCloudCustomDiagram(
+  uid: string,
+  diagram: TextbookDiagramData
+): Promise<boolean> {
+  const safeId = getCustomDiagramDocId(diagram.id);
+  const path = `users/${uid}/quickNotes/${safeId}`;
+  const serialized = JSON.stringify(diagram);
+  if (serialized.length > 9800) {
+    return false;
+  }
+  try {
+    const ref = doc(db, 'users', uid, 'quickNotes', safeId);
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      await updateDoc(ref, {
+        content: serialized,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        id: safeId,
+        ownerId: uid,
+        content: serialized,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    return false;
+  }
+}
+
+export async function deleteCloudCustomDiagram(uid: string, diagramId: string): Promise<void> {
+  const safeId = getCustomDiagramDocId(diagramId);
+  const path = `users/${uid}/quickNotes/${safeId}`;
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'quickNotes', safeId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+

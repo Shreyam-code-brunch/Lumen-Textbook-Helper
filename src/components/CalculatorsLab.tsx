@@ -360,7 +360,9 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
         return token;
       }
       if (justEvaluated && isOperator) {
-        return `${sciResult}${token}`;
+        const base =
+          sciResult.startsWith('-') && token.startsWith('^') ? `(${sciResult})` : sciResult;
+        return `${base}${token}`;
       }
       return `${prev}${token}`;
     });
@@ -400,7 +402,8 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
   };
 
   const handleSciMemory = (action: 'MC' | 'MR' | 'M+' | 'M-') => {
-    const current = Number(sciExpr ? undefined : sciResult) || sciLastAns;
+    const parsedResult = Number(sciResult);
+    const current = Number.isFinite(parsedResult) ? parsedResult : sciLastAns;
     let val = current;
     if (sciExpr.trim()) {
       try {
@@ -427,11 +430,13 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
   };
 
   const handleComDigit = (d: string) => {
+    const reset = comFresh || comDisplay === '0' || comDisplay === 'Error';
+    if (reset) {
+      setComFresh(false);
+      setComDisplay(d === '00' ? '0' : d);
+      return;
+    }
     setComDisplay((prev) => {
-      if (comFresh || prev === '0' || prev === 'Error') {
-        setComFresh(false);
-        return d === '00' ? '0' : d;
-      }
       if (prev.replace(/[^0-9]/g, '').length >= 14) return prev;
       return `${prev}${d}`;
     });
@@ -467,7 +472,8 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
         const res = computeBinary(comPending, comValue, comOp);
         setComPending(res);
         setComDisplay(formatNumber(res, 4));
-        pushTape(`${formatNumber(comPending, 4)} ${comOp} ${formatNumber(comValue, 4)}`, res);
+        const sym = comOp === '*' ? '×' : comOp === '/' ? '÷' : comOp;
+        pushTape(`${formatNumber(comPending, 4)} ${sym} ${formatNumber(comValue, 4)}`, res);
       } catch {
         setComDisplay('Error');
         setComPending(null);
@@ -510,7 +516,10 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
   const handleComPercent = () => {
     if (comDisplay === 'Error') return;
     if (comPending !== null && comOp) {
-      const pctVal = (comPending * comValue) / 100;
+      const pctVal =
+        comOp === '+' || comOp === '-'
+          ? (comPending * comValue) / 100
+          : comValue / 100;
       setComDisplay(formatNumber(pctVal, 4));
       setComFresh(false);
     } else {
@@ -538,7 +547,7 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
       setComOp(null);
       setComFresh(true);
     } else if (comPending !== null && comOp === '-') {
-      // Gross profit margin % = (SP - CP) / SP * 100
+      // Mark-up % on cost = (SP - CP) / CP * 100
       if (comValue === 0) {
         setComDisplay('Error');
         setComFresh(true);
@@ -638,7 +647,11 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
           handleComPercent();
         } else if (e.key === 'Backspace') {
           e.preventDefault();
-          setComDisplay((p) => (p.length <= 1 || comFresh ? '0' : p.slice(0, -1)));
+          setComDisplay((p) =>
+            comFresh || p.length <= 1 || (p.startsWith('-') && p.length === 2)
+              ? '0'
+              : p.slice(0, -1)
+          );
         } else if (e.key === 'Escape') {
           e.preventDefault();
           setComDisplay('0');
@@ -698,7 +711,12 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
     const salvage = Math.max(0, Number(salvageValue) || 0);
     const life = Math.max(1, Math.round(Number(usefulLife) || 1));
     const slmAnnual = Math.max(0, (cost - salvage) / life);
-    const wdvRate = cost > 0 && salvage > 0 ? (1 - Math.pow(salvage / cost, 1 / life)) * 100 : 100 / life;
+    const wdvRate =
+      cost > 0 && salvage > 0 && salvage < cost
+        ? (1 - Math.pow(salvage / cost, 1 / life)) * 100
+        : salvage >= cost
+          ? 0
+          : 100 / life;
     const schedule = Array.from({ length: Math.min(life, 6) }, (_, idx) => {
       const year = idx + 1;
       const slmBook = Math.max(salvage, cost - slmAnnual * year);
@@ -1066,6 +1084,11 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
               <CalcKey label="." onClick={handleComDot} />
               <CalcKey label="=" tone="equals" onClick={handleComEquals} />
             </div>
+
+            <p className="mt-2.5 text-[10.5px] leading-relaxed text-ink-muted">
+              <strong className="text-[#202b43]">MU guide:</strong>{' '}
+              Cost × Margin% MU = selling price · SP − CP MU = mark-up % on cost · Solo value MU = 20% margin.
+            </p>
 
             {/* Paper Tape inside commercial column */}
             <div className="mt-4 border-t border-rule/80 pt-3">

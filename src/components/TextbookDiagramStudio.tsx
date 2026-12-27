@@ -6,7 +6,10 @@ import {
   ArrowRight,
   ArrowUp,
   Atom,
+  Award,
   BookOpen,
+  CheckCircle2,
+  Cloud,
   Compass,
   Cpu,
   Dna,
@@ -19,9 +22,12 @@ import {
   Loader2,
   Maximize2,
   Move,
+  Play,
   RotateCcw,
   Sigma,
   Sparkles,
+  Timer,
+  Trash2,
   TrendingUp,
   X,
   ZoomIn,
@@ -43,10 +49,20 @@ import { GuardNoticeBanner } from './GuardNoticeBanner';
 export type BuiltinDiagramId =
   | 'heart'
   | 'eye'
+  | 'plant_cell'
+  | 'animal_cell'
+  | 'digestive_system'
+  | 'nephron'
   | 'soil_layers'
+  | 'water_cycle'
   | 'india_map'
   | 'earth_layers'
   | 'vernier_callipers'
+  | 'ray_convex_lens'
+  | 'ray_concave_mirror'
+  | 'ray_snells_law'
+  | 'ohms_law_circuit'
+  | 'ac_generator'
   | 'distillation'
   | 'titration'
   | 'trig_unit_circle'
@@ -155,7 +171,7 @@ const BUILTIN_DIAGRAMS: BuiltinDiagramMeta[] = [
       { id: 'deccan', partId: 'deccan', label: 'Deccan Plateau', description: 'Triangular volcanic plateau in peninsular India rich in black cotton soil and minerals.', targetX: 339, targetY: 312, labelX: 638, labelY: 286, side: 'right' },
       { id: 'ghats', partId: 'ghats', label: 'Western Ghats', description: 'Continuous mountain escarpment along the Arabian Sea causing heavy orographic monsoon rain.', targetX: 302, targetY: 346, labelX: 162, labelY: 336, side: 'left' },
       { id: 'bob', partId: 'bob', label: 'Andaman & Nicobar Islands', description: 'Eastern island archipelago curving through the Bay of Bengal.', targetX: 512, targetY: 378, labelX: 638, labelY: 382, side: 'right' },
-      { id: 'laksh', partId: 'laksh', label: 'Lakshadweep Islands', description: 'Coral island group in the Arabian Sea off the Malabar coast of Kerala.', targetX: 285, targetY: 394, labelX: 162, labelY: 416, side: 'left' },
+      { id: 'laksh', partId: 'laksh', label: 'Lakshadweep Islands', description: 'Coral island group in the Arabian Sea off the Malabar coast of Kerala.', targetX: 285, targetY: 394, labelX: 162, labelY: 408, side: 'left' },
     ],
     keyPoints: [
       'The Tropic of Cancer (23°30′N) passes through 8 Indian states from Gujarat to Mizoram.',
@@ -245,7 +261,7 @@ const BUILTIN_DIAGRAMS: BuiltinDiagramMeta[] = [
       { id: 'q2', partId: 'q2', label: 'Quadrant II (Sin +)', description: '90° to 180°: only sine and cosecant are positive (x < 0, y > 0).', targetX: 332, targetY: 192, labelX: 162, labelY: 146, side: 'left' },
       { id: 'q3', partId: 'q3', label: 'Quadrant III (Tan +)', description: '180° to 270°: tangent and cotangent are positive (x < 0, y < 0).', targetX: 332, targetY: 328, labelX: 162, labelY: 358, side: 'left' },
       { id: 'q4', partId: 'q4', label: 'Quadrant IV (Cos +)', description: '270° to 360°: cosine and secant are positive (x > 0, y < 0).', targetX: 468, targetY: 328, labelX: 638, labelY: 358, side: 'right' },
-      { id: 'pt', partId: 'pt', label: 'Point (cos θ, sin θ)', description: 'Horizontal projection equals cos θ; vertical height equals sin θ on a radius-1 circle.', targetX: 472, targetY: 166, labelX: 638, labelY: 252, side: 'right' },
+      { id: 'pt', partId: 'pt', label: 'Point (cos θ, sin θ)', description: 'Horizontal projection equals cos θ; vertical height equals sin θ on a radius-1 circle.', targetX: 480, targetY: 164, labelX: 638, labelY: 252, side: 'right' },
       { id: 'radius', partId: 'radius', label: 'Hypotenuse r = 1', description: 'By Pythagoras, cos²θ + sin²θ = 1 holds for every angle θ.', targetX: 434, targetY: 214, labelX: 162, labelY: 252, side: 'left' },
     ],
     keyPoints: [
@@ -283,11 +299,11 @@ const BUILTIN_DIAGRAMS: BuiltinDiagramMeta[] = [
     title: 'Separation of Powers (3 Branches)',
     subtitle: 'Constitutional checks and balances dividing state authority across Legislature, Executive, and Judiciary.',
     labels: [
-      { id: 'leg', partId: 'leg', label: 'Legislature (Parliament)', description: 'Makes and amends laws, approves budgets, and debates national policy.', targetX: 400, targetY: 146, labelX: 638, labelY: 120, side: 'right' },
-      { id: 'exec', partId: 'exec', label: 'Executive (Government)', description: 'Implements and enforces laws through ministries, cabinet, and administration.', targetX: 292, targetY: 332, labelX: 162, labelY: 274, side: 'left' },
-      { id: 'jud', partId: 'jud', label: 'Judiciary (Courts)', description: 'Interprets laws independently and protects citizens’ constitutional rights.', targetX: 508, targetY: 332, labelX: 638, labelY: 274, side: 'right' },
-      { id: 'checks', partId: 'checks', label: 'Checks & Balances', description: 'Mutual oversight ensures no single branch becomes unchecked or authoritarian.', targetX: 400, targetY: 262, labelX: 162, labelY: 140, side: 'left' },
-      { id: 'const', partId: 'const', label: 'Constitution', description: 'Supreme foundational law from which all three branches derive their powers.', targetX: 400, targetY: 424, labelX: 638, labelY: 416, side: 'right' },
+      { id: 'leg', partId: 'leg', label: 'Legislature (Parliament)', description: 'Makes and amends laws, approves budgets, and debates national policy.', targetX: 482, targetY: 142, labelX: 638, labelY: 120, side: 'right' },
+      { id: 'exec', partId: 'exec', label: 'Executive (Government)', description: 'Implements and enforces laws through ministries, cabinet, and administration.', targetX: 218, targetY: 329, labelX: 162, labelY: 294, side: 'left' },
+      { id: 'jud', partId: 'jud', label: 'Judiciary (Courts)', description: 'Interprets laws independently and protects citizens’ constitutional rights.', targetX: 582, targetY: 329, labelX: 638, labelY: 294, side: 'right' },
+      { id: 'checks', partId: 'checks', label: 'Checks & Balances', description: 'Mutual oversight ensures no single branch becomes unchecked or authoritarian.', targetX: 364, targetY: 268, labelX: 162, labelY: 164, side: 'left' },
+      { id: 'const', partId: 'const', label: 'Constitution', description: 'Supreme foundational law from which all three branches derive their powers.', targetX: 565, targetY: 422, labelX: 638, labelY: 416, side: 'right' },
     ],
     keyPoints: [
       'Legislature makes laws, Executive enforces them, and Judiciary interprets & reviews them.',
@@ -301,12 +317,12 @@ const BUILTIN_DIAGRAMS: BuiltinDiagramMeta[] = [
     title: 'Von Neumann Computer Architecture',
     subtitle: 'Block diagram linking Input, CPU (CU + ALU + Registers), Primary Memory, Storage, and Output.',
     labels: [
-      { id: 'input', partId: 'input', label: 'Input Unit', description: 'Converts external data (keyboard, mouse, sensor) into binary form for processing.', targetX: 248, targetY: 242, labelX: 162, labelY: 170, side: 'left' },
-      { id: 'cu', partId: 'cu', label: 'Control Unit (CU)', description: 'Directs fetch–decode–execute cycles and coordinates all buses and components.', targetX: 400, targetY: 176, labelX: 162, labelY: 96, side: 'left' },
-      { id: 'alu', partId: 'alu', label: 'ALU (Arithmetic & Logic)', description: 'Performs addition, subtraction, comparisons, and Boolean logic operations.', targetX: 400, targetY: 256, labelX: 638, labelY: 108, side: 'right' },
-      { id: 'memory', partId: 'memory', label: 'Primary Memory (RAM)', description: 'Temporarily stores active instructions and data for fast CPU access (volatile).', targetX: 400, targetY: 368, labelX: 162, labelY: 372, side: 'left' },
-      { id: 'storage', partId: 'storage', label: 'Secondary Storage', description: 'Non-volatile permanent storage (SSD, HDD) for OS, files, and programs.', targetX: 498, targetY: 368, labelX: 638, labelY: 372, side: 'right' },
-      { id: 'output', partId: 'output', label: 'Output Unit', description: 'Translates processed binary results back to human-readable text, audio, or visuals.', targetX: 552, targetY: 242, labelX: 638, labelY: 242, side: 'right' },
+      { id: 'input', partId: 'input', label: 'Input Unit', description: 'Converts external data (keyboard, mouse, sensor) into binary form for processing.', targetX: 206, targetY: 242, labelX: 162, labelY: 242, side: 'left' },
+      { id: 'cu', partId: 'cu', label: 'Control Unit (CU)', description: 'Directs fetch–decode–execute cycles and coordinates all buses and components.', targetX: 334, targetY: 180, labelX: 162, labelY: 120, side: 'left' },
+      { id: 'alu', partId: 'alu', label: 'ALU (Arithmetic & Logic)', description: 'Performs addition, subtraction, comparisons, and Boolean logic operations.', targetX: 466, targetY: 253, labelX: 638, labelY: 120, side: 'right' },
+      { id: 'memory', partId: 'memory', label: 'Primary Memory (RAM)', description: 'Temporarily stores active instructions and data for fast CPU access (volatile).', targetX: 318, targetY: 370, labelX: 162, labelY: 372, side: 'left' },
+      { id: 'storage', partId: 'storage', label: 'Secondary Storage', description: 'Non-volatile permanent storage (SSD, HDD) for OS, files, and programs.', targetX: 592, targetY: 370, labelX: 638, labelY: 372, side: 'right' },
+      { id: 'output', partId: 'output', label: 'Output Unit', description: 'Translates processed binary results back to human-readable text, audio, or visuals.', targetX: 594, targetY: 242, labelX: 638, labelY: 242, side: 'right' },
     ],
     keyPoints: [
       'Both instructions and data live together in main memory (stored-program concept).',
@@ -333,6 +349,204 @@ const BUILTIN_DIAGRAMS: BuiltinDiagramMeta[] = [
       'Dénouement literally means "untying the knot" of the plot’s central tensions.',
     ],
   },
+  {
+    id: 'plant_cell',
+    category: 'biology',
+    title: 'Plant Cell (Ultrastructure)',
+    subtitle: 'Eukaryotic plant cell featuring rigid cellulose wall, large central vacuole, chloroplasts, and organelles.',
+    labels: [
+      { id: 'wall', partId: 'wall', label: 'Cell Wall', description: 'Rigid cellulose outer layer giving structural support and preventing osmotic bursting.', targetX: 252, targetY: 160, labelX: 162, labelY: 108, side: 'left' },
+      { id: 'membrane', partId: 'membrane', label: 'Cell Membrane', description: 'Selectively permeable phospholipid bilayer regulating entry and exit of substances.', targetX: 266, targetY: 222, labelX: 162, labelY: 186, side: 'left' },
+      { id: 'vacuole', partId: 'vacuole', label: 'Central Vacuole', description: 'Large fluid-filled sac maintaining turgor pressure and storing water, ions, and sugars.', targetX: 356, targetY: 298, labelX: 162, labelY: 274, side: 'left' },
+      { id: 'cytoplasm', partId: 'cytoplasm', label: 'Cytoplasm', description: 'Gel-like cytosol where metabolic reactions take place and organelles stay suspended.', targetX: 300, targetY: 368, labelX: 162, labelY: 368, side: 'left' },
+      { id: 'chloroplast', partId: 'chloroplast', label: 'Chloroplast', description: 'Green plastid containing chlorophyll where light energy drives photosynthesis.', targetX: 472, targetY: 146, labelX: 638, labelY: 108, side: 'right' },
+      { id: 'nucleus', partId: 'nucleus', label: 'Nucleus & Nucleolus', description: 'Control centre containing chromatin (DNA) and producing ribosomes.', targetX: 468, targetY: 258, labelX: 638, labelY: 204, side: 'right' },
+      { id: 'golgi', partId: 'golgi', label: 'Golgi Apparatus', description: 'Stacked membrane sacs that modify, sort, and package proteins for secretion.', targetX: 500, targetY: 332, labelX: 638, labelY: 298, side: 'right' },
+      { id: 'mito', partId: 'mito', label: 'Mitochondrion', description: 'Powerhouse organelle producing ATP energy through aerobic respiration.', targetX: 432, targetY: 382, labelX: 638, labelY: 386, side: 'right' },
+    ],
+    keyPoints: [
+      'Cell wall, chloroplasts, and a large central vacuole are key features absent in animal cells.',
+      'Turgor pressure inside the central vacuole keeps non-woody plant stems upright.',
+      'Chloroplasts convert CO₂ + H₂O into glucose using sunlight; mitochondria break glucose into ATP.',
+    ],
+  },
+  {
+    id: 'animal_cell',
+    category: 'biology',
+    title: 'Animal Cell (Ultrastructure)',
+    subtitle: 'Cross-section of an animal cell showing flexible plasma membrane, nucleus, ER, Golgi, lysosomes & mitochondria.',
+    labels: [
+      { id: 'mem', partId: 'mem', label: 'Plasma Membrane', description: 'Flexible outer boundary controlling movement of nutrients and wastes.', targetX: 256, targetY: 210, labelX: 162, labelY: 112, side: 'left' },
+      { id: 'er', partId: 'er', label: 'Rough ER & Ribosomes', description: 'Membrane network studded with ribosomes for protein synthesis and folding.', targetX: 336, targetY: 252, labelX: 162, labelY: 206, side: 'left' },
+      { id: 'lyso', partId: 'lyso', label: 'Lysosome', description: 'Acidic vesicle packed with digestive enzymes to break down wastes and old organelles.', targetX: 314, targetY: 334, labelX: 162, labelY: 300, side: 'left' },
+      { id: 'cyto', partId: 'cyto', label: 'Cytoplasm', description: 'Fluid interior supporting organelles and housing glycolysis.', targetX: 326, targetY: 388, labelX: 162, labelY: 390, side: 'left' },
+      { id: 'nuc', partId: 'nuc', label: 'Nucleus', description: 'Double-membrane organelle safeguarding DNA and coordinating cell division.', targetX: 416, targetY: 222, labelX: 638, labelY: 112, side: 'right' },
+      { id: 'cent', partId: 'cent', label: 'Centrioles', description: 'Paired microtubule cylinders that organize spindle fibres during mitosis.', targetX: 472, targetY: 184, labelX: 638, labelY: 204, side: 'right' },
+      { id: 'golgi', partId: 'golgi', label: 'Golgi Apparatus', description: 'Processes and packs proteins and lipids into secretory vesicles.', targetX: 486, targetY: 288, labelX: 638, labelY: 298, side: 'right' },
+      { id: 'mito', partId: 'mito', label: 'Mitochondrion', description: 'Site of cellular respiration generating ATP energy for cell activity.', targetX: 468, targetY: 358, labelX: 638, labelY: 390, side: 'right' },
+    ],
+    keyPoints: [
+      'Animal cells lack a rigid cell wall and chloroplasts, allowing varied shapes and movement.',
+      'Ribosomes synthesize proteins; Golgi bodies package and distribute them.',
+      'Centrioles help form the mitotic spindle during cell division.',
+    ],
+  },
+  {
+    id: 'digestive_system',
+    category: 'biology',
+    title: 'Human Digestive System',
+    subtitle: 'Alimentary canal and accessory digestive glands from oral cavity through intestines.',
+    labels: [
+      { id: 'mouth', partId: 'mouth', label: 'Mouth & Salivary Glands', description: 'Mechanical chewing and salivary amylase start breaking starch into maltose.', targetX: 392, targetY: 94, labelX: 162, labelY: 98, side: 'left' },
+      { id: 'esoph', partId: 'esoph', label: 'Oesophagus (Food Pipe)', description: 'Muscular tube pushing swallowed bolus to the stomach via peristalsis.', targetX: 398, targetY: 158, labelX: 162, labelY: 172, side: 'left' },
+      { id: 'liver', partId: 'liver', label: 'Liver & Gall Bladder', description: 'Produces bile salts stored in the gall bladder to emulsify dietary fats.', targetX: 354, targetY: 230, labelX: 162, labelY: 256, side: 'left' },
+      { id: 'large', partId: 'large', label: 'Large Intestine (Colon)', description: 'Absorbs water and mineral salts, compacting undigested waste into faeces.', targetX: 332, targetY: 342, labelX: 162, labelY: 346, side: 'left' },
+      { id: 'stomach', partId: 'stomach', label: 'Stomach', description: 'Churns food with HCl and pepsin enzyme to begin protein digestion.', targetX: 432, targetY: 238, labelX: 638, labelY: 152, side: 'right' },
+      { id: 'pancreas', partId: 'pancreas', label: 'Pancreas', description: 'Secretes trypsin, lipase, and amylase into the duodenum to digest food.', targetX: 436, targetY: 278, labelX: 638, labelY: 238, side: 'right' },
+      { id: 'small', partId: 'small', label: 'Small Intestine (Villi)', description: 'Primary site of complete digestion and nutrient absorption through finger-like villi.', targetX: 422, targetY: 344, labelX: 638, labelY: 326, side: 'right' },
+      { id: 'rectum', partId: 'rectum', label: 'Rectum', description: 'Stores solidified waste briefly prior to egestion through the anus.', targetX: 400, targetY: 428, labelX: 638, labelY: 414, side: 'right' },
+    ],
+    keyPoints: [
+      'Peristalsis is the wave-like muscular contraction propelling food down the entire canal.',
+      'Bile emulsifies fats physically (no enzymes); pancreatic lipase digests them chemically.',
+      'Villi massively increase surface area inside the small intestine for fast absorption.',
+    ],
+  },
+  {
+    id: 'nephron',
+    category: 'biology',
+    title: 'Human Nephron (Kidney Unit)',
+    subtitle: 'Structural and functional filtration unit of the kidney showing ultrafiltration, reabsorption & secretion.',
+    labels: [
+      { id: 'art', partId: 'art', label: 'Renal Arteriole', description: 'Brings oxygenated blood rich in urea and wastes directly into the glomerulus.', targetX: 254, targetY: 114, labelX: 162, labelY: 96, side: 'left' },
+      { id: 'bowman', partId: 'bowman', label: 'Bowman’s Capsule', description: 'Cup-shaped sac receiving filtered fluid (glomerular filtrate) from the blood.', targetX: 263, targetY: 158, labelX: 162, labelY: 160, side: 'left' },
+      { id: 'glom', partId: 'glom', label: 'Glomerulus', description: 'High-pressure capillary tuft performing ultrafiltration of plasma.', targetX: 298, targetY: 166, labelX: 162, labelY: 228, side: 'left' },
+      { id: 'pct', partId: 'pct', label: 'PCT (Proximal Tubule)', description: 'Reabsorbs 100% of glucose, amino acids, and most water & salts.', targetX: 368, targetY: 196, labelX: 162, labelY: 306, side: 'left' },
+      { id: 'loop', partId: 'loop', label: 'Loop of Henle', description: 'Hairpin loop dipping into the medulla to concentrate urine and conserve water.', targetX: 392, targetY: 394, labelX: 162, labelY: 392, side: 'left' },
+      { id: 'dct', partId: 'dct', label: 'DCT (Distal Tubule)', description: 'Fine-tunes Na⁺, K⁺, H⁺ ions and pH balance via selective secretion.', targetX: 468, targetY: 196, labelX: 638, labelY: 196, side: 'right' },
+      { id: 'duct', partId: 'duct', label: 'Collecting Duct', description: 'Merges urine from multiple nephrons under ADH control to drain to renal pelvis.', targetX: 528, targetY: 318, labelX: 638, labelY: 332, side: 'right' },
+    ],
+    keyPoints: [
+      'Each human kidney holds roughly 1 million nephrons working in parallel.',
+      'Three urine steps: Ultrafiltration → Selective Reabsorption → Tubular Secretion.',
+      'ADH hormone increases water reabsorption in the collecting duct when dehydrated.',
+    ],
+  },
+  {
+    id: 'water_cycle',
+    category: 'geography',
+    title: 'Hydrological Water Cycle',
+    subtitle: 'Continuous solar-powered movement of water between oceans, atmosphere, land surface, and groundwater.',
+    labels: [
+      { id: 'sun', partId: 'sun', label: 'Solar Energy', description: 'Drives evaporation and transpiration by warming surface water and leaves.', targetX: 256, targetY: 112, labelX: 162, labelY: 108, side: 'left' },
+      { id: 'cond', partId: 'cond', label: 'Condensation', description: 'Rising water vapour cools at altitude and turns into liquid cloud droplets.', targetX: 398, targetY: 138, labelX: 162, labelY: 204, side: 'left' },
+      { id: 'evap', partId: 'evap', label: 'Evaporation', description: 'Liquid water from seas, lakes, and rivers changes into invisible vapour.', targetX: 298, targetY: 320, labelX: 162, labelY: 304, side: 'left' },
+      { id: 'precip', partId: 'precip', label: 'Precipitation', description: 'Heavy cloud droplets fall as rain, snow, sleet, or hail over land and sea.', targetX: 520, targetY: 196, labelX: 638, labelY: 126, side: 'right' },
+      { id: 'transp', partId: 'transp', label: 'Transpiration', description: 'Plants release water vapour through leaf stomata into the atmosphere.', targetX: 466, targetY: 280, labelX: 638, labelY: 224, side: 'right' },
+      { id: 'runoff', partId: 'runoff', label: 'Surface Runoff', description: 'Rainwater flows downhill via streams and rivers back into the ocean.', targetX: 444, targetY: 326, labelX: 638, labelY: 318, side: 'right' },
+      { id: 'ground', partId: 'ground', label: 'Infiltration & Groundwater', description: 'Water seeps through soil pores to recharge underground aquifers.', targetX: 486, targetY: 422, labelX: 638, labelY: 404, side: 'right' },
+    ],
+    keyPoints: [
+      'Total water on Earth remains constant; it only changes physical state and location.',
+      'Gravity drives precipitation, runoff, and underground infiltration back to sea level.',
+      'Evapotranspiration combines evaporation from surfaces and transpiration from plants.',
+    ],
+  },
+  {
+    id: 'ray_convex_lens',
+    category: 'physics',
+    title: 'Convex Lens Ray Diagram (Object beyond 2F)',
+    subtitle: 'Image formation using the two principal rays: parallel-through-focus and undeviated optical centre ray.',
+    labels: [
+      { id: 'obj', partId: 'obj', label: 'Object (AB, beyond 2F₁)', description: 'Upright object positioned beyond twice the focal length on the left.', targetX: 256, targetY: 216, labelX: 162, labelY: 132, side: 'left' },
+      { id: 'axis', partId: 'axis', label: 'Principal Axis', description: 'Horizontal reference line passing cleanly through the optical centre O.', targetX: 222, targetY: 266, labelX: 162, labelY: 266, side: 'left' },
+      { id: 'f1', partId: 'f1', label: 'Focus F₁ & 2F₁', description: 'Focal point on the object side; distance OF₁ equals focal length f.', targetX: 320, targetY: 266, labelX: 162, labelY: 382, side: 'left' },
+      { id: 'lens', partId: 'lens', label: 'Convex (Converging) Lens', description: 'Thicker in the middle; bends parallel rays inward to meet at focus F₂.', targetX: 400, targetY: 164, labelX: 638, labelY: 112, side: 'right' },
+      { id: 'ray1', partId: 'ray1', label: 'Refracted Ray (via F₂)', description: 'Incident ray parallel to principal axis refracts through focus F₂.', targetX: 460, targetY: 266, labelX: 638, labelY: 204, side: 'right' },
+      { id: 'f2', partId: 'f2', label: 'Optical Centre (O)', description: 'Central point of lens through which light passes straight without bending.', targetX: 400, targetY: 266, labelX: 638, labelY: 300, side: 'right' },
+      { id: 'img', partId: 'img', label: 'Image (A′B′, between F₂ & 2F₂)', description: 'Real, inverted, and diminished image formed where refracted rays meet.', targetX: 503, targetY: 298, labelX: 638, labelY: 392, side: 'right' },
+    ],
+    keyPoints: [
+      'Lens formula: 1/f = 1/v − 1/u (with New Cartesian sign convention: u < 0, f > 0 for convex).',
+      'Object beyond 2F₁ always yields a Real, Inverted, Diminished image between F₂ and 2F₂.',
+      'Ray through optical centre O emerges completely undeviated.',
+    ],
+  },
+  {
+    id: 'ac_generator',
+    category: 'physics',
+    title: 'AC Generator (Dynamo)',
+    subtitle: 'Converts mechanical rotation into alternating electric current using electromagnetic induction.',
+    labels: [
+      { id: 'npole', partId: 'npole', label: 'North Pole (N)', description: 'Strong permanent magnet pole producing uniform magnetic field lines left to right.', targetX: 264, targetY: 214, labelX: 162, labelY: 120, side: 'left' },
+      { id: 'coil', partId: 'coil', label: 'Armature Coil (ABCD)', description: 'Rotating rectangular copper coil cutting magnetic flux to induce alternating EMF.', targetX: 398, targetY: 216, labelX: 162, labelY: 236, side: 'left' },
+      { id: 'rings', partId: 'rings', label: 'Slip Rings (S₁ & S₂)', description: 'Full brass rings attached to coil ends that rotate continuously with the armature.', targetX: 374, targetY: 350, labelX: 162, labelY: 368, side: 'left' },
+      { id: 'spole', partId: 'spole', label: 'South Pole (S)', description: 'Opposite magnet pole receiving the magnetic flux lines across the air gap.', targetX: 534, targetY: 214, labelX: 638, labelY: 120, side: 'right' },
+      { id: 'brushes', partId: 'brushes', label: 'Carbon Brushes (B₁ & B₂)', description: 'Stationary graphite contacts pressing gently on slip rings to collect current.', targetX: 432, targetY: 360, labelX: 638, labelY: 248, side: 'right' },
+      { id: 'load', partId: 'load', label: 'External Load / Galvanometer', description: 'Receives alternating current that reverses direction every half-rotation.', targetX: 486, targetY: 434, labelX: 638, labelY: 382, side: 'right' },
+    ],
+    keyPoints: [
+      'Works on Faraday’s Law of Electromagnetic Induction and Fleming’s Right-Hand Rule.',
+      'Slip rings (unlike split-ring commutators in DC) preserve alternating polarity every 180°.',
+      'Induced EMF is maximum when the coil plane lies parallel to the magnetic field.',
+    ],
+  },
+  {
+    id: 'ray_concave_mirror',
+    category: 'physics',
+    title: 'Concave Mirror Ray Diagram (Interactive)',
+    subtitle: 'Drag the object distance slider to see real inverted vs virtual magnified reflections using the mirror formula.',
+    labels: [
+      { id: 'obj_m', partId: 'obj_m', label: 'Object (AB)', description: 'Upright object placed in front of the reflecting concave surface.', targetX: 296, targetY: 222, labelX: 162, labelY: 128, side: 'left' },
+      { id: 'axis_m', partId: 'axis_m', label: 'Principal Axis', description: 'Straight line passing through centre of curvature C, focus F, and pole P.', targetX: 230, targetY: 266, labelX: 162, labelY: 266, side: 'left' },
+      { id: 'cf_m', partId: 'cf_m', label: 'Focus (F) & Centre (C)', description: 'Parallel rays reflect through F; radius of curvature R = 2f.', targetX: 380, targetY: 266, labelX: 162, labelY: 388, side: 'left' },
+      { id: 'mirror', partId: 'mirror', label: 'Concave Mirror (M)', description: 'Spherical mirror curving inward; converges parallel light rays to focus F.', targetX: 460, targetY: 174, labelX: 638, labelY: 128, side: 'right' },
+      { id: 'pole', partId: 'pole', label: 'Pole (P)', description: 'Geometric centre of the mirror surface; ray at P reflects with equal angle.', targetX: 460, targetY: 266, labelX: 638, labelY: 266, side: 'right' },
+      { id: 'img_m', partId: 'img_m', label: 'Image (A′B′)', description: 'Real and inverted outside F; virtual, erect, and magnified inside F.', targetX: 356, targetY: 300, labelX: 638, labelY: 392, side: 'right' },
+    ],
+    keyPoints: [
+      'Mirror formula: 1/f = 1/v + 1/u (New Cartesian: u < 0, f < 0 for concave mirror).',
+      'Magnification m = −v/u; negative m means real & inverted, positive m means virtual & erect.',
+      'Object inside focus F forms a magnified virtual image behind the mirror (shaving/dentist mirror).',
+    ],
+  },
+  {
+    id: 'ray_snells_law',
+    category: 'physics',
+    title: 'Snell’s Law & Total Internal Reflection',
+    subtitle: 'Adjust the angle of incidence and switch optical media to watch bending toward/away from the normal and TIR.',
+    labels: [
+      { id: 'normal_s', partId: 'normal_s', label: 'Normal Line (N)', description: 'Perpendicular reference line drawn to the boundary at the point of incidence.', targetX: 400, targetY: 132, labelX: 162, labelY: 120, side: 'left' },
+      { id: 'inc_s', partId: 'inc_s', label: 'Incident Ray (θ₁)', description: 'Incoming light ray travelling through medium 1 with refractive index n₁.', targetX: 325, targetY: 186, labelX: 162, labelY: 230, side: 'left' },
+      { id: 'med1_s', partId: 'med1_s', label: 'Medium 1 (n₁)', description: 'Upper optical medium where the light ray originates.', targetX: 280, targetY: 150, labelX: 162, labelY: 350, side: 'left' },
+      { id: 'bnd_s', partId: 'bnd_s', label: 'Boundary Interface', description: 'Surface separating the two transparent media of indices n₁ and n₂.', targetX: 520, targetY: 256, labelX: 638, labelY: 160, side: 'right' },
+      { id: 'ref_s', partId: 'ref_s', label: 'Refracted / TIR Ray (θ₂)', description: 'Bends toward normal if n₂ > n₁; reflects completely inside if θ₁ > θc.', targetX: 455, targetY: 342, labelX: 638, labelY: 286, side: 'right' },
+      { id: 'med2_s', partId: 'med2_s', label: 'Medium 2 (n₂)', description: 'Lower optical medium into which light attempts to refract.', targetX: 515, targetY: 382, labelX: 638, labelY: 400, side: 'right' },
+    ],
+    keyPoints: [
+      'Snell’s Law: n₁ sin θ₁ = n₂ sin θ₂.',
+      'Critical angle occurs when n₁ > n₂ and sin θc = n₂ / n₁ (θ₂ = 90°).',
+      'For θ₁ > θc, all light reflects inside the denser medium (Total Internal Reflection).',
+    ],
+  },
+  {
+    id: 'ohms_law_circuit',
+    category: 'physics',
+    title: 'Ohm’s Law Simple Circuit (Interactive)',
+    subtitle: 'Vary battery voltage V and load resistance R to observe live current I = V/R, power P = VI, and bulb brightness.',
+    labels: [
+      { id: 'battery', partId: 'battery', label: 'DC Battery (V)', description: 'Provides the potential difference driving electric current around the closed loop.', targetX: 274, targetY: 264, labelX: 162, labelY: 184, side: 'left' },
+      { id: 'switch', partId: 'switch', label: 'Closed Key / Switch', description: 'Completes the conducting loop so charge flows continuously.', targetX: 346, targetY: 358, labelX: 162, labelY: 348, side: 'left' },
+      { id: 'ammeter', partId: 'ammeter', label: 'Ammeter (A · Series)', description: 'Connected in series to measure total circuit current I in amperes.', targetX: 400, targetY: 168, labelX: 638, labelY: 132, side: 'right' },
+      { id: 'resistor', partId: 'resistor', label: 'Load / Resistor (R)', description: 'Opposes current flow; dissipates electrical power as P = I²R.', targetX: 536, targetY: 254, labelX: 638, labelY: 256, side: 'right' },
+      { id: 'voltmeter', partId: 'voltmeter', label: 'Voltmeter (V · Parallel)', description: 'Connected in parallel across the load to read potential drop V.', targetX: 460, targetY: 324, labelX: 638, labelY: 382, side: 'right' },
+    ],
+    keyPoints: [
+      'Ohm’s Law: V = I × R (at constant temperature, current is proportional to voltage).',
+      'Ammeters have very low resistance and sit in series; voltmeters have very high resistance and sit in parallel.',
+      'Electrical power dissipated: P = V × I = I²R = V²/R.',
+    ],
+  },
 ];
 
 const CATEGORY_TABS: { id: 'all' | Exclude<TextbookDiagramCategory, 'other'>; label: string; icon: typeof Dna }[] = [
@@ -357,6 +571,30 @@ const CUSTOM_EXAMPLES = [
   'Electrolysis of Water',
 ];
 
+function wrapLabelLines(text: string, maxChars: number): string[] {
+  if (text.length <= maxChars) return [text];
+  const words = text.split(/\s+/);
+  const lines: string[] = [];
+  let current = '';
+  for (let i = 0; i < words.length; i += 1) {
+    const word = words[i];
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length > maxChars && current) {
+      lines.push(current);
+      const rest = words.slice(i).join(' ');
+      if (rest.length > maxChars + 4) {
+        lines.push(`${rest.slice(0, maxChars + 1).trimEnd()}…`);
+      } else {
+        lines.push(rest);
+      }
+      return lines;
+    }
+    current = candidate;
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
 function CalloutLayer({
   labels,
   showLabels,
@@ -373,12 +611,16 @@ function CalloutLayer({
       {labels.map((lbl, idx) => {
         const isActive = activeLabelId === lbl.id;
         const isLeft = lbl.side === 'left';
-        const anchorX = isLeft ? lbl.labelX - 8 : lbl.labelX + 8;
-        const dotX = isLeft ? lbl.labelX : lbl.labelX;
-        const maxLeftW = Math.max(88, lbl.labelX - 10);
-        const maxRightW = Math.max(88, 790 - lbl.labelX);
-        const desiredW = Math.max(92, lbl.label.length * 6.1 + 18);
-        const boxW = Math.min(isLeft ? maxLeftW : maxRightW, desiredW);
+        const dotX = lbl.labelX;
+        const maxW = isLeft ? Math.max(92, lbl.labelX - 10) : Math.max(92, 790 - lbl.labelX);
+        const displayText = showLabels || isActive ? lbl.label : `#${idx + 1} (Tap)`;
+        const maxCharsPerLine = Math.max(18, Math.floor((maxW - 18) / 5.75));
+        const lines = wrapLabelLines(displayText, maxCharsPerLine);
+        const isTwoLine = lines.length > 1;
+        const longestLen = Math.max(...lines.map((l) => l.length));
+        const desiredW = Math.max(82, longestLen * 5.95 + 20);
+        const boxW = Math.min(maxW, desiredW);
+        const boxH = isTwoLine ? 34 : 25;
         const boxX = isLeft ? lbl.labelX - boxW - 2 : lbl.labelX + 2;
         const elbowX = isLeft
           ? Math.max(lbl.labelX + 10, Math.min(lbl.targetX - 10, lbl.targetX - 18))
@@ -417,9 +659,9 @@ function CalloutLayer({
             />
             <rect
               x={boxX}
-              y={lbl.labelY - 12.5}
+              y={lbl.labelY - boxH / 2}
               width={boxW}
-              height={25}
+              height={boxH}
               rx={7}
               fill={isActive ? '#641c32' : '#fffdf9'}
               stroke={isActive ? '#641c32' : '#c8bda9'}
@@ -428,16 +670,27 @@ function CalloutLayer({
             />
             <text
               x={isLeft ? boxX + boxW - 9 : boxX + 9}
-              y={lbl.labelY + 3.5}
+              y={isTwoLine ? lbl.labelY - 3 : lbl.labelY + 3.5}
               textAnchor={isLeft ? 'end' : 'start'}
-              fontSize={desiredW > boxW + 4 ? '9.2' : '10.2'}
+              fontSize={isTwoLine ? '9.3' : '10.1'}
               fontWeight={isActive ? '700' : '600'}
               fill={isActive ? '#f5ebd7' : '#202b43'}
               fontFamily="Plus Jakarta Sans, system-ui, sans-serif"
             >
-              {showLabels || isActive ? lbl.label : `#${idx + 1} (Tap to reveal)`}
+              {isTwoLine ? (
+                <>
+                  <tspan x={isLeft ? boxX + boxW - 9 : boxX + 9} dy="0">
+                    {lines[0]}
+                  </tspan>
+                  <tspan x={isLeft ? boxX + boxW - 9 : boxX + 9} dy="11.5">
+                    {lines[1]}
+                  </tspan>
+                </>
+              ) : (
+                lines[0]
+              )}
             </text>
-            <title>{anchorX ? lbl.label : ''}</title>
+            {(showLabels || isActive) && <title>{lbl.label}</title>}
           </g>
         );
       })}
@@ -448,10 +701,24 @@ function CalloutLayer({
 function BuiltinDiagramArt({
   id,
   vernierReadingMm,
+  lensObjectU = 144,
+  mirrorObjectU = 160,
+  snellTheta1 = 42,
+  snellN1 = 1.0,
+  snellN2 = 1.5,
+  ohmVoltage = 12,
+  ohmResistance = 6,
   highlightPart,
 }: {
   id: BuiltinDiagramId;
   vernierReadingMm: number;
+  lensObjectU?: number;
+  mirrorObjectU?: number;
+  snellTheta1?: number;
+  snellN1?: number;
+  snellN2?: number;
+  ohmVoltage?: number;
+  ohmResistance?: number;
   highlightPart?: string;
 }) {
   const hi = (part: string) => (highlightPart === part ? 2.8 : undefined);
@@ -803,9 +1070,17 @@ function BuiltinDiagramArt({
             Indian Ocean
           </text>
 
-          {/* Compass Rose tucked neatly in clear bottom-left ocean */}
-          <g transform="translate(245 430)">
-            <circle cx="0" cy="0" r="15" fill="#fffdf9" fillOpacity="0.92" stroke="#5a6575" strokeWidth="1" />
+          {/* Subtle degree border ticks for textbook atlas look */}
+          <g fontSize="7.4" fontWeight="600" fill="#4f6f85" fontFamily="monospace">
+            <text x="223" y="72">37°N</text>
+            <text x="223" y="458">8°N</text>
+            <text x="256" y="464" textAnchor="middle">68°E</text>
+            <text x="528" y="464" textAnchor="middle">97°E</text>
+          </g>
+
+          {/* Compass Rose tucked neatly in clear top-left corner (zero overlap with island leader lines) */}
+          <g transform="translate(248 104)">
+            <circle cx="0" cy="0" r="15" fill="#fffdf9" fillOpacity="0.94" stroke="#5a6575" strokeWidth="1" />
             <polygon points="0,-12 3.5,0 0,-2 -3.5,0" fill="#641c32" />
             <polygon points="0,12 3.5,0 0,2 -3.5,0" fill="#94a3b8" />
             <polygon points="12,0 0,-2.5 2,0 0,2.5" fill="#94a3b8" />
@@ -853,8 +1128,8 @@ function BuiltinDiagramArt({
         <g>
           {/* Main beam scale */}
           <rect id="main_scale" x="234" y="206" width="330" height="50" rx="3" fill="#dfe4eb" stroke={hiStroke('main_scale', '#334155')} strokeWidth={hi('main_scale') || 2} />
-          {/* Depth rod extending to the right */}
-          <rect id="depth_rod" x={jawZeroX + shift + 82} y="226" width={Math.max(40, 270 - shift * 0.45)} height="10" fill="#9aa6b5" stroke={hiStroke('depth_rod', '#334155')} strokeWidth={hi('depth_rod') || 1.5} />
+          {/* Depth rod extending to the right (clamped before callout box edge at x=638) */}
+          <rect id="depth_rod" x={Math.min(560, jawZeroX + shift + 82)} y="226" width={Math.max(24, Math.min(622, 564 + shift * 0.22) - Math.min(560, jawZeroX + shift + 82))} height="10" fill="#9aa6b5" stroke={hiStroke('depth_rod', '#334155')} strokeWidth={hi('depth_rod') || 1.5} />
           {/* Fixed jaw (left) */}
           <path id="ext_jaws" d="M234 206 L234 366 L248 332 L248 256 Z" fill="#cfd6df" stroke={hiStroke('ext_jaws', '#334155')} strokeWidth={hi('ext_jaws') || 2} />
           <path id="int_jaws" d="M234 206 L234 146 L248 164 L248 206 Z" fill="#cfd6df" stroke={hiStroke('int_jaws', '#334155')} strokeWidth={hi('int_jaws') || 2} />
@@ -1172,6 +1447,564 @@ function BuiltinDiagramArt({
           <circle cx="506" cy="344" r="5" fill="#0f766e" stroke="#ffffff" strokeWidth="1.8" />
         </g>
       );
+
+    case 'plant_cell':
+      return (
+        <g filter="url(#td-soft-shadow)">
+          {/* Outer Cellulose Cell Wall */}
+          <path id="wall" d="M 272 110 L 528 110 Q 560 110 562 146 L 566 362 Q 566 402 528 408 L 274 408 Q 238 406 238 368 L 240 148 Q 240 110 272 110 Z" fill="#6b8f47" stroke={hiStroke('wall', '#3a5722')} strokeWidth={hi('wall') || 4} />
+          {/* Plasma Membrane */}
+          <path id="membrane" d="M 280 124 L 520 124 Q 546 124 548 152 L 552 356 Q 552 390 520 394 L 282 394 Q 252 392 252 360 L 254 154 Q 254 124 280 124 Z" fill="#eef7d8" stroke={hiStroke('membrane', '#a3b868')} strokeWidth={hi('membrane') || 2.5} />
+          <rect id="cytoplasm" x="262" y="132" width="278" height="252" rx="22" fill="none" stroke={hiStroke('cytoplasm', 'none')} strokeWidth={hi('cytoplasm') || 0} />
+          {/* Large Central Vacuole */}
+          <path id="vacuole" d="M 278 214 Q 320 198 378 210 Q 416 236 410 318 Q 396 368 332 364 Q 272 358 272 288 Z" fill="#bce3f7" stroke={hiStroke('vacuole', '#4d90bd')} strokeWidth={hi('vacuole') || 2.2} />
+          <text x="342" y="294" textAnchor="middle" fontSize="10" fontWeight="700" fill="#1e4e6e">Cell Sap</text>
+          {/* Chloroplasts */}
+          <g id="chloroplast">
+            <ellipse cx="474" cy="152" rx="30" ry="13" fill="#3a9147" stroke={hiStroke('chloroplast', '#1e5c27')} strokeWidth={hi('chloroplast') || 1.8} />
+            <ellipse cx="332" cy="156" rx="26" ry="11" fill="#3a9147" stroke="#1e5c27" strokeWidth="1.5" />
+            <line x1="454" y1="152" x2="494" y2="152" stroke="#9be09f" strokeWidth="2.5" strokeDasharray="5 3" />
+          </g>
+          {/* Nucleus */}
+          <circle id="nucleus" cx="468" cy="258" r="42" fill="#b48fd9" stroke={hiStroke('nucleus', '#694091')} strokeWidth={hi('nucleus') || 2.5} />
+          <circle cx="474" cy="252" r="14" fill="#694091" />
+          {/* Golgi Apparatus */}
+          <g id="golgi" stroke={hiStroke('golgi', '#c46c1f')} strokeWidth={hi('golgi') || 3} fill="none" strokeLinecap="round">
+            <path d="M 468 320 Q 500 312 526 322" />
+            <path d="M 464 330 Q 500 322 530 332" />
+            <path d="M 472 340 Q 500 332 522 342" />
+          </g>
+          {/* Mitochondria */}
+          <g id="mito">
+            <ellipse cx="426" cy="368" rx="26" ry="12" fill="#e67a5a" stroke={hiStroke('mito', '#9e3e22')} strokeWidth={hi('mito') || 1.8} />
+            <path d="M 408 368 Q 416 360 422 368 T 436 368 T 444 368" fill="none" stroke="#fff3e0" strokeWidth="1.6" />
+          </g>
+        </g>
+      );
+
+    case 'animal_cell':
+      return (
+        <g filter="url(#td-soft-shadow)">
+          {/* Flexible Plasma Membrane */}
+          <path id="mem" d="M 278 176 Q 318 112 406 116 Q 508 118 542 198 Q 566 286 520 364 Q 456 420 362 408 Q 262 396 248 308 Q 242 232 278 176 Z" fill="#fcecd5" stroke={hiStroke('mem', '#b37544')} strokeWidth={hi('mem') || 3.5} />
+          <ellipse id="cyto" cx="400" cy="264" rx="124" ry="118" fill="none" stroke={hiStroke('cyto', 'none')} strokeWidth={hi('cyto') || 0} />
+          {/* Rough ER */}
+          <g id="er" fill="none" stroke={hiStroke('er', '#4e79a7')} strokeWidth={hi('er') || 3.2} strokeLinecap="round">
+            <path d="M 358 214 Q 320 226 324 256 Q 326 286 364 294" />
+            <path d="M 342 204 Q 302 222 308 260 Q 314 298 354 308" />
+          </g>
+          {/* Nucleus */}
+          <circle id="nuc" cx="412" cy="236" r="46" fill="#a78bfa" stroke={hiStroke('nuc', '#5b21b6')} strokeWidth={hi('nuc') || 2.6} />
+          <circle cx="420" cy="228" r="15" fill="#5b21b6" />
+          {/* Centrioles */}
+          <g id="cent" fill="#d97706" stroke={hiStroke('cent', '#78350f')} strokeWidth={hi('cent') || 1.2}>
+            <rect x="466" y="168" width="18" height="7" rx="2" transform="rotate(-18 475 171)" />
+            <rect x="470" y="182" width="18" height="7" rx="2" transform="rotate(62 479 185)" />
+          </g>
+          {/* Golgi Apparatus */}
+          <g id="golgi" stroke={hiStroke('golgi', '#c2410c')} strokeWidth={hi('golgi') || 3.2} fill="none" strokeLinecap="round">
+            <path d="M 464 274 Q 492 266 516 278" />
+            <path d="M 458 286 Q 492 278 522 290" />
+            <path d="M 466 298 Q 492 290 512 300" />
+          </g>
+          {/* Lysosome */}
+          <circle id="lyso" cx="316" cy="332" r="16" fill="#f472b6" stroke={hiStroke('lyso', '#9d174d')} strokeWidth={hi('lyso') || 2} />
+          <circle cx="312" cy="328" r="3" fill="#fff" opacity="0.7" />
+          {/* Mitochondria */}
+          <g id="mito">
+            <ellipse cx="464" cy="356" rx="30" ry="14" fill="#ea580c" stroke={hiStroke('mito', '#7c2d12')} strokeWidth={hi('mito') || 1.8} transform="rotate(-12 464 356)" />
+            <path d="M 444 360 Q 454 350 462 358 T 482 352" fill="none" stroke="#fff7ed" strokeWidth="1.6" />
+          </g>
+          <ellipse cx="378" cy="364" rx="22" ry="10" fill="#ea580c" stroke="#7c2d12" strokeWidth="1.4" transform="rotate(14 378 364)" />
+        </g>
+      );
+
+    case 'digestive_system':
+      return (
+        <g>
+          {/* Subtle torso silhouette */}
+          <path d="M 358 66 Q 400 50 442 66 Q 452 108 438 134 L 486 168 L 492 436 Q 400 458 308 436 L 314 168 L 362 134 Q 348 108 358 66 Z" fill="#f5e6d8" stroke="#cbd5e1" strokeWidth="1.6" />
+          {/* Mouth / Oral Cavity */}
+          <path id="mouth" d="M 378 96 Q 400 84 420 96 Q 406 110 384 106 Z" fill="#f29a9a" stroke={hiStroke('mouth', '#991b1b')} strokeWidth={hi('mouth') || 1.8} />
+          {/* Oesophagus */}
+          <path id="esoph" d="M 396 106 L 396 208" stroke={hiStroke('esoph', '#d97777')} strokeWidth={hi('esoph') || 12} strokeLinecap="round" fill="none" />
+          {/* Liver */}
+          <path id="liver" d="M 332 212 Q 374 196 410 218 Q 382 248 336 248 Q 326 232 332 212 Z" fill="#8f3434" stroke={hiStroke('liver', '#541b1b')} strokeWidth={hi('liver') || 2} />
+          <ellipse cx="362" cy="252" rx="9" ry="6" fill="#4f9d5a" stroke="#1e5c27" strokeWidth="1.2" />
+          {/* Stomach */}
+          <path id="stomach" d="M 396 208 Q 446 196 458 232 Q 464 268 424 274 Q 392 276 388 248 Q 418 246 420 226 Z" fill="#e58c73" stroke={hiStroke('stomach', '#9a3412')} strokeWidth={hi('stomach') || 2.2} />
+          {/* Pancreas */}
+          <path id="pancreas" d="M 398 278 Q 436 266 462 280 Q 438 294 398 286 Z" fill="#e8c868" stroke={hiStroke('pancreas', '#a16207')} strokeWidth={hi('pancreas') || 1.8} />
+          {/* Large Intestine */}
+          <path id="large" d="M 338 394 L 336 314 Q 336 296 356 296 L 446 296 Q 466 296 466 318 L 466 386 Q 466 402 444 402 L 402 402" fill="none" stroke={hiStroke('large', '#c07f59')} strokeWidth={hi('large') || 20} strokeLinecap="round" strokeLinejoin="round" />
+          {/* Small Intestine */}
+          <path id="small" d="M 366 318 Q 402 308 436 322 Q 440 338 370 342 Q 360 356 432 358 Q 438 374 374 376 Q 368 386 426 386" fill="none" stroke={hiStroke('small', '#e8a98a')} strokeWidth={hi('small') || 11} strokeLinecap="round" />
+          {/* Rectum */}
+          <line id="rectum" x1="400" y1="402" x2="400" y2="444" stroke={hiStroke('rectum', '#b56c45')} strokeWidth={hi('rectum') || 15} strokeLinecap="round" />
+        </g>
+      );
+
+    case 'nephron':
+      return (
+        <g>
+          {/* Cortex / Medulla subtle divider */}
+          <rect x="218" y="84" width="364" height="168" rx="12" fill="#fceee5" opacity="0.7" />
+          <rect x="218" y="252" width="364" height="202" rx="12" fill="#f3d8cf" opacity="0.65" />
+          <text x="568" y="104" textAnchor="end" fontSize="9.5" fontWeight="700" fill="#9a3412">CORTEX</text>
+          <text x="568" y="440" textAnchor="end" fontSize="9.5" fontWeight="700" fill="#641c32">MEDULLA</text>
+          {/* Renal Arteriole */}
+          <path id="art" d="M 244 114 L 278 114 L 284 156" fill="none" stroke={hiStroke('art', '#dc2626')} strokeWidth={hi('art') || 6} strokeLinecap="round" />
+          {/* Glomerulus */}
+          <circle id="glom" cx="298" cy="162" r="20" fill="#ef4444" stroke={hiStroke('glom', '#991b1b')} strokeWidth={hi('glom') || 2.5} opacity="0.88" />
+          {/* Bowman's Capsule */}
+          <path id="bowman" d="M 328 190 A 36 36 0 1 1 328 134" fill="none" stroke={hiStroke('bowman', '#d97706')} strokeWidth={hi('bowman') || 6} strokeLinecap="round" />
+          {/* PCT → Loop of Henle → DCT */}
+          <path id="pct" d="M 328 188 Q 352 162 366 196 Q 382 228 386 254" fill="none" stroke={hiStroke('pct', '#e09132')} strokeWidth={hi('pct') || 9} strokeLinecap="round" />
+          <path id="loop" d="M 386 254 L 386 386 Q 386 416 408 416 Q 430 416 430 386 L 430 254" fill="none" stroke={hiStroke('loop', '#ca8a04')} strokeWidth={hi('loop') || 8} strokeLinecap="round" />
+          <path id="dct" d="M 430 254 Q 442 216 462 192 Q 486 168 504 202 L 528 202" fill="none" stroke={hiStroke('dct', '#d97706')} strokeWidth={hi('dct') || 9} strokeLinecap="round" />
+          {/* Collecting Duct */}
+          <line id="duct" x1="528" y1="142" x2="528" y2="432" stroke={hiStroke('duct', '#b45309')} strokeWidth={hi('duct') || 14} strokeLinecap="round" />
+          <line x1="510" y1="296" x2="528" y2="296" stroke="#b45309" strokeWidth="7" strokeLinecap="round" />
+          <line x1="510" y1="364" x2="528" y2="364" stroke="#b45309" strokeWidth="7" strokeLinecap="round" />
+        </g>
+      );
+
+    case 'water_cycle':
+      return (
+        <g>
+          {/* Sky */}
+          <rect x="218" y="72" width="364" height="270" rx="14" fill="url(#td-sky-grad)" />
+          {/* Sun */}
+          <circle id="sun" cx="264" cy="118" r="24" fill="#facc15" stroke={hiStroke('sun', '#ca8a04')} strokeWidth={hi('sun') || 2} />
+          {/* Cloud */}
+          <g id="cond">
+            <path d="M 358 156 Q 350 128 380 122 Q 402 98 438 118 Q 470 112 480 138 Q 498 156 466 166 L 368 166 Q 352 164 358 156 Z" fill="#cbd5e1" stroke={hiStroke('cond', '#64748b')} strokeWidth={hi('cond') || 2} />
+          </g>
+          {/* Rain streaks */}
+          <g id="precip" stroke={hiStroke('precip', '#2563eb')} strokeWidth={hi('precip') || 2.5} strokeLinecap="round">
+            <line x1="490" y1="176" x2="482" y2="206" />
+            <line x1="514" y1="176" x2="506" y2="206" />
+            <line x1="538" y1="176" x2="530" y2="206" />
+            <line x1="502" y1="214" x2="494" y2="244" />
+            <line x1="526" y1="214" x2="518" y2="244" />
+          </g>
+          {/* Ocean & Land */}
+          <rect x="218" y="340" width="176" height="106" fill="#2b7cb3" />
+          <path d="M 378 342 L 456 266 L 516 218 L 582 260 L 582 446 L 378 446 Z" fill="#8b6b49" />
+          <path d="M 378 342 L 456 266 L 516 218 L 582 260 L 582 292 L 460 326 L 392 342 Z" fill="#4f9142" />
+          {/* Tree for transpiration */}
+          <g id="transp">
+            <rect x="462" y="294" width="6" height="16" fill="#5c3a21" />
+            <circle cx="465" cy="284" r="14" fill="#2e7d32" stroke={hiStroke('transp', '#1b5e20')} strokeWidth={hi('transp') || 1.5} />
+            <path d="M 465 266 L 465 212" stroke="#0ea5e9" strokeWidth="2.4" strokeDasharray="4 3" markerEnd="url(#td-arrow-blue)" />
+          </g>
+          {/* Evaporation arrows */}
+          <g id="evap" stroke={hiStroke('evap', '#0284c7')} strokeWidth={hi('evap') || 2.6} fill="none">
+            <path d="M 278 332 Q 266 292 284 252 Q 294 222 332 184" markerEnd="url(#td-arrow-blue)" />
+            <path d="M 318 332 Q 306 292 324 252 Q 332 232 356 198" markerEnd="url(#td-arrow-blue)" />
+          </g>
+          {/* Runoff */}
+          <path id="runoff" d="M 498 258 Q 466 296 440 318 Q 412 338 386 348" fill="none" stroke={hiStroke('runoff', '#38bdf8')} strokeWidth={hi('runoff') || 5} strokeLinecap="round" />
+          {/* Groundwater */}
+          <path id="ground" d="M 426 396 Q 486 410 572 400 L 572 440 L 394 440 Z" fill="#1d4ed8" opacity="0.65" stroke={hiStroke('ground', '#93c5fd')} strokeWidth={hi('ground') || 1.5} />
+          <path d="M 526 364 L 516 392" stroke="#60a5fa" strokeWidth="2.4" markerEnd="url(#td-arrow-blue)" />
+        </g>
+      );
+
+    case 'ray_convex_lens': {
+      // Exact thin-lens equation: 1/v - 1/(-u) = 1/f with f = 60, O = (400, 266)
+      const f = 60;
+      const O_X = 400;
+      const AXIS_Y = 266;
+      const u = Math.max(24, Math.min(180, lensObjectU));
+      const objX = O_X - u;
+      const objH = u < 55 ? 46 : u < 90 ? 58 : 74;
+      const objTopY = AXIS_Y - objH;
+      const atFocus = Math.abs(u - f) <= 2.5;
+      const vRaw = atFocus ? 9999 : (f * u) / (u - f);
+      const isVirtual = !atFocus && vRaw < 0;
+      const rawImgX = O_X + vRaw;
+      const rawImgH = atFocus ? objH : (objH * vRaw) / u; // positive = inverted below axis, negative = upright above axis
+      const imgVisible = !atFocus && rawImgX >= 202 && rawImgX <= 596 && Math.abs(rawImgH) <= 185;
+      const imgX = Math.max(205, Math.min(592, rawImgX));
+      const imgTipY = Math.max(82, Math.min(450, AXIS_Y + rawImgH));
+
+      // Exact parametric ray clipping so refracted rays stay collinear through F2, O, and A'
+      const clipRay = (x1: number, y1: number, dx: number, dy: number, minX: number, maxX: number, minY: number, maxY: number) => {
+        let tMax = Infinity;
+        if (dx > 1e-6) tMax = Math.min(tMax, (maxX - x1) / dx);
+        else if (dx < -1e-6) tMax = Math.min(tMax, (minX - x1) / dx);
+        if (dy > 1e-6) tMax = Math.min(tMax, (maxY - y1) / dy);
+        else if (dy < -1e-6) tMax = Math.min(tMax, (minY - y1) / dy);
+        const t = Number.isFinite(tMax) && tMax > 0 ? tMax : 0;
+        return { x: x1 + dx * t, y: y1 + dy * t };
+      };
+
+      // Ray 1 right side: starts at (400, objTopY), passes through F2(460, AXIS_Y)
+      const slope1 = (AXIS_Y - objTopY) / f;
+      const ray1ClampedEnd = clipRay(O_X, objTopY, 1, slope1, 206, 576, 72, 452);
+
+      // Ray 2 through O(400, 266)
+      const slope2 = (AXIS_Y - objTopY) / u;
+      const ray2ClampedEnd = clipRay(O_X, AXIS_Y, 1, slope2, 206, 576, 72, 452);
+
+      // Virtual back-projection endpoint if u < f
+      const backX = Math.max(206, rawImgX);
+      const backY1 = objTopY + slope1 * (backX - O_X);
+      const backY2 = AXIS_Y + slope2 * (backX - O_X);
+
+      return (
+        <g>
+          {/* Principal axis */}
+          <line id="axis" x1="204" y1={AXIS_Y} x2="594" y2={AXIS_Y} stroke={hiStroke('axis', '#475569')} strokeWidth={hi('axis') || 1.8} />
+          {/* Convex Lens */}
+          <path id="lens" d="M 400 132 Q 434 266 400 400 Q 366 266 400 132 Z" fill="url(#td-cornea-grad)" stroke={hiStroke('lens', '#1e40af')} strokeWidth={hi('lens') || 2.5} />
+          <line x1="400" y1="126" x2="400" y2="406" stroke="#94a3b8" strokeDasharray="4 4" strokeWidth="1" />
+          {/* Focal markers */}
+          <g fontSize="10" fontWeight="700" fill="#202b43" textAnchor="middle">
+            <circle cx="280" cy={AXIS_Y} r="3" fill="#202b43" />
+            <text x="280" y="284">2F₁</text>
+            <circle id="f1" cx="340" cy={AXIS_Y} r="3.5" fill="#641c32" stroke={hiStroke('f1', 'none')} strokeWidth={hi('f1') || 0} />
+            <text x="340" y="284">F₁</text>
+            <circle id="f2" cx="400" cy={AXIS_Y} r="4" fill="#1e40af" stroke={hiStroke('f2', '#fff')} strokeWidth={hi('f2') || 1.2} />
+            <text x="410" y="284">O</text>
+            <circle cx="460" cy={AXIS_Y} r="3.5" fill="#641c32" />
+            <text x="460" y="284">F₂</text>
+            <circle cx="520" cy={AXIS_Y} r="3" fill="#202b43" />
+            <text x="520" y="284">2F₂</text>
+          </g>
+          {/* Virtual back-projection dashed rays (when u < f) */}
+          {isVirtual && (
+            <g strokeDasharray="4 3" strokeWidth="1.6" opacity="0.85">
+              <line x1={O_X} y1={objTopY} x2={backX} y2={Math.max(82, backY1)} stroke="#dc2626" />
+              <line x1={O_X} y1={AXIS_Y} x2={backX} y2={Math.max(82, backY2)} stroke="#d97706" />
+            </g>
+          )}
+          {/* Object AB */}
+          <line id="obj" x1={objX} y1={AXIS_Y} x2={objX} y2={objTopY} stroke={hiStroke('obj', '#0f766e')} strokeWidth={hi('obj') || 4} markerEnd="url(#td-arrow-dark)" />
+          <text x={objX} y={objTopY - 10} textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f766e">A</text>
+          <text x={objX - 10} y={AXIS_Y + 14} textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f766e">B</text>
+          {/* Ray 1: Parallel to axis then strictly through F₂(460,266) */}
+          <polyline
+            id="ray1"
+            points={`${objX},${objTopY} ${O_X},${objTopY} ${ray1ClampedEnd.x.toFixed(1)},${ray1ClampedEnd.y.toFixed(1)}`}
+            fill="none"
+            stroke={hiStroke('ray1', '#dc2626')}
+            strokeWidth={hi('ray1') || 2.3}
+          />
+          {/* Ray 2: Straight through optical centre O(400,266) */}
+          <line x1={objX} y1={objTopY} x2={ray2ClampedEnd.x.toFixed(1)} y2={ray2ClampedEnd.y.toFixed(1)} stroke="#d97706" strokeWidth="2.3" />
+          {/* Image A′B′ */}
+          {atFocus ? (
+            <text x="536" y="346" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#641c32">
+              Parallel rays → ∞
+            </text>
+          ) : imgVisible ? (
+            <g>
+              <line
+                id="img"
+                x1={imgX}
+                y1={AXIS_Y}
+                x2={imgX}
+                y2={imgTipY}
+                stroke={hiStroke('img', isVirtual ? '#7c3aed' : '#641c32')}
+                strokeWidth={hi('img') || 4}
+                strokeDasharray={isVirtual ? '6 3' : undefined}
+                markerEnd="url(#td-arrow-dark)"
+              />
+              <text
+                x={imgX}
+                y={isVirtual ? imgTipY - 10 : imgTipY + 15}
+                textAnchor="middle"
+                fontSize="10"
+                fontWeight="700"
+                fill={isVirtual ? '#7c3aed' : '#641c32'}
+              >
+                A′
+              </text>
+              <text
+                x={imgX}
+                y={isVirtual ? AXIS_Y + 15 : AXIS_Y - 8}
+                textAnchor="middle"
+                fontSize="10"
+                fontWeight="700"
+                fill={isVirtual ? '#7c3aed' : '#641c32'}
+              >
+                B′
+              </text>
+            </g>
+          ) : (
+            <text x={isVirtual ? 236 : 548} y="150" textAnchor="middle" fontSize="10" fontWeight="700" fill="#641c32">
+              Image off-frame (|v|={Math.abs(Math.round(vRaw))})
+            </text>
+          )}
+        </g>
+      );
+    }
+
+    case 'ray_concave_mirror': {
+      const POLE_X = 460;
+      const AXIS_Y = 266;
+      const f = 60;
+      const u = Math.max(24, Math.min(180, mirrorObjectU));
+      const hObj = 46;
+      const objX = POLE_X - u;
+      const objTopY = AXIS_Y - hObj;
+      const atF = Math.abs(u - f) <= 2.5;
+      const vRaw = atF ? null : (f * u) / (u - f);
+      // vRaw > 0 => real image in front of mirror (left of pole)
+      const isVirtual = vRaw !== null && vRaw < 0;
+      const imgX = vRaw !== null ? POLE_X - vRaw : POLE_X - 240;
+      const hImg = vRaw !== null ? (-vRaw / u) * hObj : 0;
+      const imgTipY = AXIS_Y - hImg;
+      const imgInFrame = vRaw !== null && imgX >= 216 && imgX <= 574 && Math.abs(hImg) <= 132;
+      const clipMirrorRay = (x1: number, y1: number, dx: number, dy: number) => {
+        let tMax = Infinity;
+        if (dx > 1e-6) tMax = Math.min(tMax, (574 - x1) / dx);
+        else if (dx < -1e-6) tMax = Math.min(tMax, (224 - x1) / dx);
+        if (dy > 1e-6) tMax = Math.min(tMax, (450 - y1) / dy);
+        else if (dy < -1e-6) tMax = Math.min(tMax, (72 - y1) / dy);
+        const t = Number.isFinite(tMax) && tMax > 0 ? tMax : 0;
+        return { x: x1 + dx * t, y: y1 + dy * t };
+      };
+      const slopeF = hObj / f;
+      const ref1End = clipMirrorRay(POLE_X, objTopY, -1, slopeF);
+      const slopeP = hObj / u;
+      const ref2End = clipMirrorRay(POLE_X, AXIS_Y, -1, slopeP);
+
+      return (
+        <g>
+          {/* Principal Axis */}
+          <line id="axis_m" x1="216" y1={AXIS_Y} x2="578" y2={AXIS_Y} stroke={hiStroke('axis_m', '#475569')} strokeWidth={hi('axis_m') || 1.6} strokeDasharray="6 4" />
+          {/* Concave Mirror Curve + Silvered Back Hatch */}
+          <path id="mirror" d={`M444 ${AXIS_Y - 102} Q476 ${AXIS_Y} 444 ${AXIS_Y + 102}`} fill="none" stroke={hiStroke('mirror', '#2563eb')} strokeWidth={hi('mirror') || 4} strokeLinecap="round" />
+          <g stroke="#64748b" strokeWidth="1.2">
+            {[-84, -64, -44, -24, -4, 16, 36, 56, 76].map((dy) => {
+              const t = (dy + 102) / 204;
+              const mx = (1 - t) * (1 - t) * 444 + 2 * (1 - t) * t * 476 + t * t * 444;
+              const my = AXIS_Y + dy;
+              return <line key={dy} x1={mx + 2} y1={my} x2={mx + 10} y2={my - 7} />;
+            })}
+          </g>
+          {/* Key Points C, F, P */}
+          <g id="cf_m" fill="#641c32" fontSize="10" fontWeight="700" textAnchor="middle">
+            <circle cx={POLE_X - 2 * f} cy={AXIS_Y} r="3.4" />
+            <text x={POLE_X - 2 * f} y={AXIS_Y + 16}>C</text>
+            <circle cx={POLE_X - f} cy={AXIS_Y} r="3.4" />
+            <text x={POLE_X - f} y={AXIS_Y + 16}>F</text>
+          </g>
+          <g id="pole" fill="#202b43" fontSize="10" fontWeight="700" textAnchor="middle">
+            <circle cx={POLE_X} cy={AXIS_Y} r="3.6" />
+            <text x={POLE_X + 12} y={AXIS_Y + 15}>P</text>
+          </g>
+          {/* Object Arrow AB */}
+          <g id="obj_m">
+            <line x1={objX} y1={AXIS_Y} x2={objX} y2={objTopY} stroke={hiStroke('obj_m', '#202b43')} strokeWidth={hi('obj_m') || 3.4} markerEnd="url(#td-arrow-dark)" />
+            <text x={objX} y={objTopY - 8} textAnchor="middle" fontSize="10" fontWeight="700" fill="#202b43">A</text>
+            <text x={objX} y={AXIS_Y + 15} textAnchor="middle" fontSize="10" fontWeight="700" fill="#202b43">B</text>
+          </g>
+          {/* Incident & Reflected Ray 1: Parallel -> through F */}
+          <line x1={objX} y1={objTopY} x2={POLE_X} y2={objTopY} stroke="#c84242" strokeWidth="2.1" />
+          <line x1={POLE_X} y1={objTopY} x2={ref1End.x} y2={ref1End.y} stroke="#c84242" strokeWidth="2.1" />
+          {/* Incident & Reflected Ray 2: To Pole P -> equal angle */}
+          <line x1={objX} y1={objTopY} x2={POLE_X} y2={AXIS_Y} stroke="#0f766e" strokeWidth="2" />
+          <line x1={POLE_X} y1={AXIS_Y} x2={ref2End.x} y2={ref2End.y} stroke="#0f766e" strokeWidth="2" />
+          {/* Virtual back-projections behind mirror when u < f */}
+          {isVirtual && vRaw !== null && imgInFrame && (
+            <g strokeDasharray="4 4" strokeWidth="1.5" opacity="0.82">
+              <line x1={POLE_X} y1={objTopY} x2={imgX} y2={imgTipY} stroke="#c84242" />
+              <line x1={POLE_X} y1={AXIS_Y} x2={imgX} y2={imgTipY} stroke="#0f766e" />
+            </g>
+          )}
+          {/* Image Arrow A'B' */}
+          {atF ? (
+            <text x="275" y="136" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#641c32">
+              Parallel reflected rays → Image at ∞
+            </text>
+          ) : imgInFrame && vRaw !== null ? (
+            <g id="img_m">
+              <line
+                x1={imgX}
+                y1={AXIS_Y}
+                x2={imgX}
+                y2={imgTipY}
+                stroke={hiStroke('img_m', isVirtual ? '#7c3aed' : '#641c32')}
+                strokeWidth={hi('img_m') || 3}
+                strokeDasharray={isVirtual ? '4 3' : undefined}
+                markerEnd="url(#td-arrow-dark)"
+              />
+              <text x={imgX} y={isVirtual ? imgTipY - 8 : imgTipY + 13} textAnchor="middle" fontSize="10" fontWeight="700" fill={isVirtual ? '#7c3aed' : '#641c32'}>A′</text>
+              <text x={imgX} y={isVirtual ? AXIS_Y + 15 : AXIS_Y - 8} textAnchor="middle" fontSize="10" fontWeight="700" fill={isVirtual ? '#7c3aed' : '#641c32'}>B′</text>
+            </g>
+          ) : (
+            <text x={isVirtual ? 525 : 275} y="144" textAnchor="middle" fontSize="10" fontWeight="700" fill="#641c32">
+              Image off-frame (|v|={Math.abs(Math.round(vRaw || 0))})
+            </text>
+          )}
+        </g>
+      );
+    }
+
+    case 'ray_snells_law': {
+      const CX = 400;
+      const CY = 256;
+      const LEN = 152;
+      const rad1 = (snellTheta1 * Math.PI) / 180;
+      const sin2 = (snellN1 / snellN2) * Math.sin(rad1);
+      const isTir = sin2 > 1;
+      const rad2 = isTir ? rad1 : Math.asin(Math.max(-1, Math.min(1, sin2)));
+      const deg2 = (rad2 * 180) / Math.PI;
+      const ix = CX - LEN * Math.sin(rad1);
+      const iy = CY - LEN * Math.cos(rad1);
+      const ox = CX + LEN * Math.sin(rad2);
+      const oy = isTir ? CY - LEN * Math.cos(rad2) : CY + LEN * Math.cos(rad2);
+
+      return (
+        <g>
+          {/* Upper Medium 1 */}
+          <rect id="med1_s" x="220" y="92" width="360" height={CY - 92} rx="8" fill={snellN1 > 1.05 ? '#dbeafe' : '#f8fafc'} stroke={hiStroke('med1_s', 'none')} strokeWidth={hi('med1_s') || 0} />
+          {/* Lower Medium 2 */}
+          <rect id="med2_s" x="220" y={CY} width="360" height="176" rx="8" fill={snellN2 > 1.05 ? '#bfdbfe' : '#f8fafc'} stroke={hiStroke('med2_s', 'none')} strokeWidth={hi('med2_s') || 0} />
+          {/* Interface Boundary */}
+          <line id="bnd_s" x1="216" y1={CY} x2="584" y2={CY} stroke={hiStroke('bnd_s', '#202b43')} strokeWidth={hi('bnd_s') || 2.4} />
+          {/* Normal Line */}
+          <line id="normal_s" x1={CX} y1="86" x2={CX} y2="438" stroke={hiStroke('normal_s', '#64748b')} strokeWidth={hi('normal_s') || 1.6} strokeDasharray="5 4" />
+          <text x={CX + 6} y="106" fontSize="9.5" fontWeight="700" fill="#475569">Normal (N)</text>
+          {/* Medium Index Badges */}
+          <text x="234" y="114" fontSize="10.5" fontWeight="700" fill="#1e3a5f">n₁ = {snellN1.toFixed(2)}</text>
+          <text x="234" y="420" fontSize="10.5" fontWeight="700" fill="#1e3a5f">n₂ = {snellN2.toFixed(2)}</text>
+          {/* Incident Ray */}
+          <line id="inc_s" x1={ix} y1={iy} x2={CX} y2={CY} stroke={hiStroke('inc_s', '#c84242')} strokeWidth={hi('inc_s') || 3} markerEnd="url(#td-arrow-dark)" />
+          {/* Angle Arcs */}
+          <path d={`M ${CX} ${CY - 42} A 42 42 0 0 0 ${CX - 42 * Math.sin(rad1)} ${CY - 42 * Math.cos(rad1)}`} fill="none" stroke="#c84242" strokeWidth="1.6" />
+          <text x={CX - 28} y={CY - 48} fontSize="10" fontWeight="700" fill="#c84242" textAnchor="end">θ₁={Math.round(snellTheta1)}°</text>
+          {/* Refracted or Total Internal Reflection Ray */}
+          <line id="ref_s" x1={CX} y1={CY} x2={ox} y2={oy} stroke={hiStroke('ref_s', isTir ? '#7c3aed' : '#0f766e')} strokeWidth={hi('ref_s') || 3} markerEnd="url(#td-arrow-dark)" />
+          {isTir ? (
+            <>
+              <path d={`M ${CX} ${CY - 42} A 42 42 0 0 1 ${CX + 42 * Math.sin(rad2)} ${CY - 42 * Math.cos(rad2)}`} fill="none" stroke="#7c3aed" strokeWidth="1.6" />
+              <text x={CX + 26} y={CY - 48} fontSize="10" fontWeight="700" fill="#7c3aed">TIR θ={Math.round(snellTheta1)}°</text>
+              <text x={CX} y={CY + 44} textAnchor="middle" fontSize="11" fontWeight="700" fill="#641c32">
+                Total Internal Reflection (θ₁ &gt; θc)
+              </text>
+            </>
+          ) : (
+            <>
+              <path d={`M ${CX} ${CY + 42} A 42 42 0 0 0 ${CX + 42 * Math.sin(rad2)} ${CY + 42 * Math.cos(rad2)}`} fill="none" stroke="#0f766e" strokeWidth="1.6" />
+              <text x={CX + 26} y={CY + 58} fontSize="10" fontWeight="700" fill="#0f766e">θ₂={deg2.toFixed(1)}°</text>
+            </>
+          )}
+          <circle cx={CX} cy={CY} r="4.2" fill="#202b43" />
+        </g>
+      );
+    }
+
+    case 'ohms_law_circuit': {
+      const currentA = ohmVoltage / Math.max(0.5, ohmResistance);
+      const glow = Math.max(0.08, Math.min(1, currentA / 4));
+      return (
+        <g>
+          {/* Main rectangular copper wire loop */}
+          <rect x="274" y="168" width="252" height="190" rx="8" fill="none" stroke="#334155" strokeWidth="3.2" />
+          {/* Current direction arrow markers */}
+          <polygon points="348,162 360,168 348,174" fill="#c84242" />
+          <polygon points="520,214 526,226 532,214" fill="#c84242" />
+          <polygon points="452,352 440,358 452,364" fill="#c84242" />
+          <text x="348" y="152" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#c84242">I = {currentA.toFixed(2)} A</text>
+
+          {/* DC Battery on left vertical arm */}
+          <g id="battery">
+            <rect x="256" y="238" width="36" height="52" fill="#fdfaf3" stroke={hiStroke('battery', 'none')} strokeWidth={hi('battery') || 0} />
+            <line x1="258" y1="248" x2="290" y2="248" stroke="#202b43" strokeWidth="4" />
+            <line x1="265" y1="260" x2="283" y2="260" stroke="#202b43" strokeWidth="2.5" />
+            <line x1="258" y1="272" x2="290" y2="272" stroke="#202b43" strokeWidth="4" />
+            <line x1="265" y1="284" x2="283" y2="284" stroke="#202b43" strokeWidth="2.5" />
+            <text x="248" y="250" textAnchor="end" fontSize="11" fontWeight="700" fill="#c84242">+</text>
+            <text x="248" y="286" textAnchor="end" fontSize="11" fontWeight="700" fill="#2563eb">−</text>
+            <text x="242" y="268" textAnchor="end" fontSize="10" fontWeight="700" fill="#202b43">{ohmVoltage} V</text>
+          </g>
+
+          {/* Ammeter in series on top arm */}
+          <g id="ammeter">
+            <circle cx="400" cy="168" r="24" fill="#fffdf9" stroke={hiStroke('ammeter', '#0f766e')} strokeWidth={hi('ammeter') || 2.8} />
+            <text x="400" y="166" textAnchor="middle" fontSize="11" fontWeight="800" fill="#0f766e">A</text>
+            <text x="400" y="180" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#202b43">{currentA.toFixed(1)}A</text>
+          </g>
+
+          {/* Resistor + glow bulb indicator on right arm */}
+          <g id="resistor">
+            <circle cx="526" cy="264" r={18 + glow * 26} fill="#facc15" opacity={glow * 0.42} />
+            <rect x="514" y="226" width="24" height="76" fill="#fdfaf3" stroke={hiStroke('resistor', 'none')} strokeWidth={hi('resistor') || 0} />
+            <polyline
+              points="526,226 516,236 536,248 516,260 536,272 516,284 536,294 526,302"
+              fill="none"
+              stroke={glow > 0.65 ? '#b45309' : '#641c32'}
+              strokeWidth="3"
+              strokeLinejoin="round"
+            />
+            <text x="548" y="228" fontSize="10" fontWeight="700" fill="#202b43">{ohmResistance} Ω</text>
+            <text x="548" y="242" fontSize="9" fontWeight="600" fill="#b45309">{(ohmVoltage * currentA).toFixed(1)} W</text>
+          </g>
+
+          {/* Closed Key / Switch on bottom arm */}
+          <g id="switch">
+            <rect x="330" y="346" width="38" height="24" fill="#fdfaf3" stroke={hiStroke('switch', 'none')} strokeWidth={hi('switch') || 0} />
+            <circle cx="334" cy="358" r="3.4" fill="#202b43" />
+            <circle cx="364" cy="358" r="3.4" fill="#202b43" />
+            <line x1="334" y1="358" x2="364" y2="358" stroke="#0f766e" strokeWidth="3" />
+            <text x="349" y="382" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="#0f766e">Switch Closed</text>
+          </g>
+
+          {/* Parallel Voltmeter cleanly across resistor inside loop (zero wire crossings) */}
+          <g id="voltmeter">
+            <polyline points="526,204 460,204 460,324 526,324" fill="none" stroke="#2563eb" strokeWidth="2" strokeDasharray="4 3" />
+            <circle cx="526" cy="204" r="3.2" fill="#2563eb" />
+            <circle cx="526" cy="324" r="3.2" fill="#2563eb" />
+            <circle cx="460" cy="264" r="21" fill="#fffdf9" stroke={hiStroke('voltmeter', '#2563eb')} strokeWidth={hi('voltmeter') || 2.5} />
+            <text x="460" y="262" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#2563eb">V</text>
+            <text x="460" y="275" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#202b43">{ohmVoltage}V</text>
+          </g>
+        </g>
+      );
+    }
+
+    case 'ac_generator':
+      return (
+        <g filter="url(#td-soft-shadow)">
+          {/* Magnetic Field Lines */}
+          <g stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="4 4">
+            <line x1="292" y1="176" x2="508" y2="176" />
+            <line x1="292" y1="214" x2="508" y2="214" />
+            <line x1="292" y1="252" x2="508" y2="252" />
+          </g>
+          {/* North Pole */}
+          <rect id="npole" x="228" y="152" width="64" height="124" rx="8" fill="#c84242" stroke={hiStroke('npole', '#7f1d1d')} strokeWidth={hi('npole') || 2.2} />
+          <text x="260" y="224" textAnchor="middle" fontSize="28" fontWeight="800" fill="#ffffff">N</text>
+          {/* South Pole */}
+          <rect id="spole" x="508" y="152" width="64" height="124" rx="8" fill="#396aa3" stroke={hiStroke('spole', '#1e3a8a')} strokeWidth={hi('spole') || 2.2} />
+          <text x="540" y="224" textAnchor="middle" fontSize="28" fontWeight="800" fill="#ffffff">S</text>
+          {/* Rotating Armature Coil */}
+          <polygon id="coil" points="338,166 462,190 444,274 322,250" fill="#fef3c7" fillOpacity="0.4" stroke={hiStroke('coil', '#b45309')} strokeWidth={hi('coil') || 4} strokeLinejoin="round" />
+          {/* Rotation arrow */}
+          <path d="M 378 134 A 24 10 0 1 1 424 134" fill="none" stroke="#641c32" strokeWidth="2.2" markerEnd="url(#td-arrow-dark)" />
+          <text x="400" y="122" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#641c32">Rotation</text>
+          {/* Coil lead shafts to slip rings */}
+          <line x1="376" y1="262" x2="376" y2="340" stroke="#b45309" strokeWidth="3.5" />
+          <line x1="418" y1="268" x2="418" y2="368" stroke="#b45309" strokeWidth="3.5" />
+          {/* Slip Rings */}
+          <g id="rings" fill="none" stroke={hiStroke('rings', '#d4af61')} strokeWidth={hi('rings') || 5.5}>
+            <ellipse cx="396" cy="342" rx="34" ry="9" />
+            <ellipse cx="396" cy="370" rx="34" ry="9" />
+          </g>
+          {/* Carbon Brushes */}
+          <rect id="brushes" x="348" y="335" width="14" height="16" rx="2" fill="#334155" stroke={hiStroke('brushes', '#0f172a')} strokeWidth={hi('brushes') || 1.5} />
+          <rect x="430" y="362" width="14" height="16" rx="2" fill="#334155" stroke="#0f172a" strokeWidth="1.5" />
+          {/* External Circuit & Load */}
+          <polyline id="load" points="348,343 306,343 306,434 494,434 494,370 444,370" fill="none" stroke={hiStroke('load', '#202b43')} strokeWidth={hi('load') || 2.6} />
+          <circle cx="400" cy="434" r="22" fill="#fffdf9" stroke="#641c32" strokeWidth="2.5" />
+          <text x="400" y="438" textAnchor="middle" fontSize="13" fontWeight="800" fill="#641c32">G</text>
+        </g>
+      );
   }
 }
 
@@ -1306,10 +2139,69 @@ function DeclarativeShape({
   }
 }
 
+const DIAGRAM_SCORES_KEY = 'lumen_diagram_best_scores_v1';
+const CUSTOM_DIAGRAMS_KEY = 'lumen_custom_diagrams_v1';
+const MAX_SAVED_CUSTOM_DIAGRAMS = 15;
+
+function loadDiagramBestScores(): Record<string, number> {
+  try {
+    const raw = window.localStorage.getItem(DIAGRAM_SCORES_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof v === 'number' && Number.isFinite(v) && v >= 0) out[k] = v;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function loadLocalCustomDiagrams(): TextbookDiagramData[] {
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_DIAGRAMS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (d): d is TextbookDiagramData =>
+          Boolean(d) &&
+          typeof d === 'object' &&
+          typeof (d as TextbookDiagramData).id === 'string' &&
+          typeof (d as TextbookDiagramData).title === 'string' &&
+          Array.isArray((d as TextbookDiagramData).shapes) &&
+          Array.isArray((d as TextbookDiagramData).labels)
+      )
+      .slice(0, MAX_SAVED_CUSTOM_DIAGRAMS);
+  } catch {
+    return [];
+  }
+}
+
+function persistLocalCustomDiagrams(items: TextbookDiagramData[]) {
+  try {
+    window.localStorage.setItem(
+      CUSTOM_DIAGRAMS_KEY,
+      JSON.stringify(items.slice(0, MAX_SAVED_CUSTOM_DIAGRAMS))
+    );
+  } catch {
+    // ignore storage quota
+  }
+}
+
 interface TextbookDiagramStudioProps {
   language: OutputLanguage;
   initialPassageTopic?: string;
   initialPassageDetails?: string;
+  cloudSynced?: boolean;
+  cloudScoresJson?: string | null;
+  onCloudScoresSave?: (json: string) => void;
+  cloudCustomDiagrams?: TextbookDiagramData[];
+  onCloudCustomDiagramSave?: (diagram: TextbookDiagramData) => Promise<boolean> | void;
+  onCloudCustomDiagramDelete?: (diagramId: string) => void;
   onNavigateView?: (view: AppView) => void;
   onNotify?: (kind: 'ok' | 'error', message: string) => void;
 }
@@ -1318,17 +2210,97 @@ export function TextbookDiagramStudio({
   language,
   initialPassageTopic = '',
   initialPassageDetails = '',
+  cloudSynced = false,
+  cloudScoresJson = null,
+  onCloudScoresSave,
+  cloudCustomDiagrams,
+  onCloudCustomDiagramSave,
+  onCloudCustomDiagramDelete,
   onNavigateView,
   onNotify,
 }: TextbookDiagramStudioProps) {
   const [category, setCategory] = useState<'all' | Exclude<TextbookDiagramCategory, 'other'>>('all');
   const [selectedBuiltin, setSelectedBuiltin] = useState<BuiltinDiagramId>('heart');
-  const [customDiagram, setCustomDiagram] = useState<TextbookDiagramData | null>(null);
+  const [customDiagrams, setCustomDiagrams] = useState<TextbookDiagramData[]>(() =>
+    loadLocalCustomDiagrams()
+  );
+  const [selectedCustomId, setSelectedCustomId] = useState<string | null>(null);
   const [viewingCustom, setViewingCustom] = useState(false);
+
+  const customDiagram = useMemo(() => {
+    if (customDiagrams.length === 0) return null;
+    if (selectedCustomId) {
+      return customDiagrams.find((d) => d.id === selectedCustomId) || customDiagrams[0];
+    }
+    return customDiagrams[0];
+  }, [customDiagrams, selectedCustomId]);
+
+  // Merge cloud custom diagrams into local library without dropping local-only diagrams
+  useEffect(() => {
+    if (!cloudSynced || !cloudCustomDiagrams || cloudCustomDiagrams.length === 0) return;
+    setCustomDiagrams((prev) => {
+      const map = new Map<string, TextbookDiagramData>();
+      prev.forEach((d) => map.set(d.id, d));
+      let changed = false;
+      cloudCustomDiagrams.forEach((cd) => {
+        const existing = map.get(cd.id);
+        if (!existing || (cd.createdAt || '') > (existing.createdAt || '')) {
+          map.set(cd.id, cd);
+          changed = true;
+        }
+      });
+      if (!changed) return prev;
+      const merged = Array.from(map.values())
+        .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+        .slice(0, MAX_SAVED_CUSTOM_DIAGRAMS);
+      persistLocalCustomDiagrams(merged);
+      return merged;
+    });
+  }, [cloudSynced, cloudCustomDiagrams]);
+
+  const handleDeleteCustomDiagram = (diagram: TextbookDiagramData) => {
+    const remaining = customDiagrams.filter((d) => d.id !== diagram.id);
+    setCustomDiagrams(remaining);
+    persistLocalCustomDiagrams(remaining);
+    if (cloudSynced && onCloudCustomDiagramDelete) {
+      onCloudCustomDiagramDelete(diagram.id);
+    }
+    if (viewingCustom && customDiagram?.id === diagram.id) {
+      if (remaining.length > 0) {
+        setSelectedCustomId(remaining[0].id);
+      } else {
+        setSelectedCustomId(null);
+        setViewingCustom(false);
+      }
+    } else if (selectedCustomId === diagram.id) {
+      setSelectedCustomId(remaining[0]?.id || null);
+    }
+    setActiveLabelId(null);
+    onNotify?.('ok', `Deleted saved diagram "${diagram.title}".`);
+  };
 
   const [showLabels, setShowLabels] = useState(true);
   const [activeLabelId, setActiveLabelId] = useState<string | null>(null);
   const [vernierReadingMm, setVernierReadingMm] = useState(23.4);
+  const [lensObjectU, setLensObjectU] = useState(144);
+  const [mirrorObjectU, setMirrorObjectU] = useState(160);
+  const [snellTheta1, setSnellTheta1] = useState(42);
+  const [snellN1, setSnellN1] = useState(1.0);
+  const [snellN2, setSnellN2] = useState(1.5);
+  const [ohmVoltage, setOhmVoltage] = useState(12);
+  const [ohmResistance, setOhmResistance] = useState(6);
+
+  // Timed Diagram Labeling Challenge state + cloud-synced personal bests
+  const [bestScores, setBestScores] = useState<Record<string, number>>(() => loadDiagramBestScores());
+  const [challengeActive, setChallengeActive] = useState(false);
+  const [challengeSeconds, setChallengeSeconds] = useState(60);
+  const [challengeScore, setChallengeScore] = useState(0);
+  const [challengeStreak, setChallengeStreak] = useState(0);
+  const [challengeHits, setChallengeHits] = useState(0);
+  const [challengeMisses, setChallengeMisses] = useState(0);
+  const [challengeQueue, setChallengeQueue] = useState<string[]>([]);
+  const [challengeFeedback, setChallengeFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const hydratedScoresRef = useRef<string | null>(null);
 
   const [topicInput, setTopicInput] = useState(initialPassageTopic);
   const [detailsInput, setDetailsInput] = useState(initialPassageDetails);
@@ -1593,6 +2565,172 @@ export function TextbookDiagramStudio({
   const displayMeta = viewingCustom && customDiagram ? customDiagram : activeBuiltin;
   const activeLabel = displayMeta.labels.find((l) => l.id === activeLabelId) || null;
 
+  const activeDiagramKey =
+    viewingCustom && customDiagram
+      ? `custom:${customDiagram.title.slice(0, 40)}`
+      : selectedBuiltin;
+
+  const challengeTargetLabel =
+    displayMeta.labels.find((l) => l.id === challengeQueue[0]) || null;
+
+  const shuffleIds = useCallback((ids: string[]) => {
+    const arr = ids.slice();
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }, []);
+
+  const persistBestScores = useCallback(
+    (next: Record<string, number>) => {
+      try {
+        window.localStorage.setItem(DIAGRAM_SCORES_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      if (cloudSynced && onCloudScoresSave) {
+        try {
+          const json = JSON.stringify(next);
+          if (json.length <= 9800) {
+            onCloudScoresSave(json);
+          }
+        } catch {
+          // Ignore serialize errors
+        }
+      }
+    },
+    [cloudSynced, onCloudScoresSave]
+  );
+
+  // Merge cloud-synced personal best scores once per snapshot
+  useEffect(() => {
+    if (!cloudSynced || !cloudScoresJson || hydratedScoresRef.current === cloudScoresJson) return;
+    hydratedScoresRef.current = cloudScoresJson;
+    try {
+      const parsed = JSON.parse(cloudScoresJson) as unknown;
+      if (!parsed || typeof parsed !== 'object') return;
+      setBestScores((prev) => {
+        const merged: Record<string, number> = { ...prev };
+        let changed = false;
+        for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+          if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v > (merged[k] || 0)) {
+            merged[k] = v;
+            changed = true;
+          }
+        }
+        if (changed) {
+          try {
+            window.localStorage.setItem(DIAGRAM_SCORES_KEY, JSON.stringify(merged));
+          } catch {
+            // Ignore storage errors
+          }
+        }
+        return changed ? merged : prev;
+      });
+    } catch {
+      // Ignore malformed cloud payload
+    }
+  }, [cloudSynced, cloudScoresJson]);
+
+  const stopChallenge = useCallback(
+    (finished = false) => {
+      setChallengeActive(false);
+      setShowLabels(true);
+      setChallengeQueue([]);
+      const currentBest = bestScores[activeDiagramKey] || 0;
+      if (challengeScore > currentBest) {
+        const updated = { ...bestScores, [activeDiagramKey]: challengeScore };
+        setBestScores(updated);
+        persistBestScores(updated);
+        if (finished) {
+          onNotify?.('ok', `New personal best: ${challengeScore} pts!`);
+        }
+        setChallengeFeedback({
+          ok: true,
+          text: `Drill complete! Final score: ${challengeScore} pts — new personal best!`,
+        });
+      } else if (finished || challengeHits + challengeMisses > 0) {
+        setChallengeFeedback({
+          ok: challengeScore > 0,
+          text: `Drill ${finished ? 'complete' : 'ended'}. Score: ${challengeScore} pts (${challengeHits}/${challengeHits + challengeMisses} hits). Best: ${currentBest} pts.`,
+        });
+      }
+    },
+    [activeDiagramKey, bestScores, challengeHits, challengeMisses, challengeScore, onNotify, persistBestScores]
+  );
+
+  const startChallenge = useCallback(() => {
+    const ids = displayMeta.labels.map((l) => l.id);
+    if (ids.length === 0) return;
+    setActiveLabelId(null);
+    setShowLabels(false);
+    setChallengeScore(0);
+    setChallengeStreak(0);
+    setChallengeHits(0);
+    setChallengeMisses(0);
+    setChallengeSeconds(60);
+    setChallengeFeedback(null);
+    setChallengeQueue(shuffleIds(ids));
+    setChallengeActive(true);
+  }, [displayMeta.labels, shuffleIds]);
+
+  const handleChallengePick = useCallback(
+    (id: string) => {
+      if (!challengeActive || !challengeTargetLabel) return;
+      if (id === challengeTargetLabel.id) {
+        const nextStreak = challengeStreak + 1;
+        const gain = 10 + challengeStreak * 2;
+        setChallengeStreak(nextStreak);
+        setChallengeScore((s) => s + gain);
+        setChallengeHits((h) => h + 1);
+        setChallengeFeedback({
+          ok: true,
+          text: `Correct! "${challengeTargetLabel.label}" (+${gain} pts${nextStreak > 1 ? `, ${nextStreak}× streak` : ''})`,
+        });
+        setChallengeQueue((prev) => {
+          const rest = prev.slice(1);
+          if (rest.length > 0) return rest;
+          const allIds = displayMeta.labels.map((l) => l.id);
+          const reshuffled = shuffleIds(allIds);
+          if (reshuffled.length > 1 && reshuffled[0] === id) {
+            [reshuffled[0], reshuffled[1]] = [reshuffled[1], reshuffled[0]];
+          }
+          return reshuffled;
+        });
+      } else {
+        const wrongItem = displayMeta.labels.find((l) => l.id === id);
+        setChallengeStreak(0);
+        setChallengeMisses((m) => m + 1);
+        setChallengeFeedback({
+          ok: false,
+          text: `Not quite${wrongItem ? ` — that dot is "${wrongItem.label}"` : ''}. Find "${challengeTargetLabel.label}".`,
+        });
+      }
+    },
+    [challengeActive, challengeStreak, challengeTargetLabel, displayMeta.labels, shuffleIds]
+  );
+
+  // 1-second countdown timer while timed diagram challenge is active
+  useEffect(() => {
+    if (!challengeActive) return;
+    if (challengeSeconds <= 0) {
+      stopChallenge(true);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setChallengeSeconds((sec) => sec - 1);
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [challengeActive, challengeSeconds, stopChallenge]);
+
+  // Reset active drill cleanly when switching diagrams
+  useEffect(() => {
+    setChallengeActive(false);
+    setChallengeQueue([]);
+    setChallengeFeedback(null);
+  }, [activeDiagramKey]);
+
   // Vernier callipers live reading breakdown (LC = 0.1 mm = 0.01 cm)
   const vernierMsd = Math.floor(vernierReadingMm);
   const vernierVsd = Math.round((vernierReadingMm - vernierMsd) * 10);
@@ -1651,11 +2789,27 @@ export function TextbookDiagramStudio({
         language: payload.language || language,
         createdAt: payload.createdAt || new Date().toISOString(),
       };
-      setCustomDiagram(normalized);
+      const nextLibrary = [
+        normalized,
+        ...customDiagrams.filter((d) => d.id !== normalized.id),
+      ].slice(0, MAX_SAVED_CUSTOM_DIAGRAMS);
+      setCustomDiagrams(nextLibrary);
+      persistLocalCustomDiagrams(nextLibrary);
+      setSelectedCustomId(normalized.id);
       setViewingCustom(true);
       setActiveLabelId(null);
       setShowLabels(true);
-      onNotify?.('ok', `Drew labeled diagram for "${normalized.title}".`);
+      if (cloudSynced && onCloudCustomDiagramSave) {
+        void Promise.resolve(onCloudCustomDiagramSave(normalized)).then((saved) => {
+          if (saved === false) {
+            onNotify?.('ok', `Saved "${normalized.title}" locally (too large for cloud sync).`);
+          } else {
+            onNotify?.('ok', `Drew and synced diagram "${normalized.title}".`);
+          }
+        });
+      } else {
+        onNotify?.('ok', `Drew and saved diagram "${normalized.title}".`);
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Diagram generation failed.';
       setError(msg);
@@ -1836,7 +2990,7 @@ export function TextbookDiagramStudio({
       onPointerCancel={handlePointerUpOrCancel}
       className={`mx-auto block w-full touch-none select-none ${
         fullscreen ? 'max-h-[calc(100vh-195px)] max-w-full' : 'max-w-[960px]'
-      } ${isPanning ? 'cursor-grabbing' : isViewModified ? 'cursor-grab' : 'cursor-grab'}`}
+      } ${isPanning ? 'cursor-grabbing' : 'cursor-grab'}`}
       role="img"
       aria-label={displayMeta.title}
     >
@@ -1951,6 +3105,13 @@ export function TextbookDiagramStudio({
         <BuiltinDiagramArt
           id={selectedBuiltin}
           vernierReadingMm={vernierReadingMm}
+          lensObjectU={lensObjectU}
+          mirrorObjectU={mirrorObjectU}
+          snellTheta1={snellTheta1}
+          snellN1={snellN1}
+          snellN2={snellN2}
+          ohmVoltage={ohmVoltage}
+          ohmResistance={ohmResistance}
           highlightPart={activeLabel?.partId}
         />
       )}
@@ -1960,7 +3121,13 @@ export function TextbookDiagramStudio({
         labels={displayMeta.labels}
         showLabels={showLabels}
         activeLabelId={activeLabelId}
-        onSelect={(id) => setActiveLabelId((prev) => (prev === id ? null : id))}
+        onSelect={(id) => {
+          if (challengeActive) {
+            handleChallengePick(id);
+            return;
+          }
+          setActiveLabelId((prev) => (prev === id ? null : id));
+        }}
       />
 
       {/* Legend */}
@@ -2117,22 +3284,50 @@ export function TextbookDiagramStudio({
             })}
           </div>
 
-          {customDiagram && (
-            <button
-              type="button"
-              onClick={() => {
-                setViewingCustom(true);
-                setActiveLabelId(null);
-              }}
-              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-semibold cursor-pointer ${
-                viewingCustom
-                  ? 'border-[#641c32] bg-[#f8efd6] text-[#641c32]'
-                  : 'border-rule bg-paper text-[#202b43] hover:border-[#d4af61]'
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#641c32]" />
-              <span>Custom: {customDiagram.title.slice(0, 26)}</span>
-            </button>
+          {customDiagrams.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#641c32]">
+                {cloudSynced ? (
+                  <Cloud className="h-3.5 w-3.5 text-emerald-ok" aria-hidden="true" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>My Saved ({customDiagrams.length}):</span>
+              </span>
+              {customDiagrams.map((cd) => {
+                const active = viewingCustom && customDiagram?.id === cd.id;
+                return (
+                  <div
+                    key={cd.id}
+                    className={`inline-flex min-h-[34px] items-center rounded-lg border text-xs font-semibold ${
+                      active
+                        ? 'border-[#641c32] bg-[#f8efd6] text-[#641c32]'
+                        : 'border-rule bg-paper text-[#202b43] hover:border-[#d4af61]'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCustomId(cd.id);
+                        setViewingCustom(true);
+                        setActiveLabelId(null);
+                      }}
+                      className="px-2.5 py-1 cursor-pointer"
+                    >
+                      {cd.title.slice(0, 24)}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCustomDiagram(cd)}
+                      aria-label={`Delete saved diagram ${cd.title}`}
+                      className="mr-1 inline-flex h-6 w-6 items-center justify-center rounded-md text-ink-muted hover:bg-coral-soft hover:text-coral-err cursor-pointer"
+                    >
+                      <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           )}
         </div>
 
@@ -2176,6 +3371,24 @@ export function TextbookDiagramStudio({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              onClick={() => {
+                if (challengeActive) {
+                  stopChallenge();
+                } else {
+                  startChallenge();
+                }
+              }}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                challengeActive
+                  ? 'border-coral-err bg-coral-soft text-coral-err'
+                  : 'border-[#d4af61]/70 bg-[#faf2e3] text-[#641c32] hover:bg-[#f5ebd7]'
+              }`}
+            >
+              {challengeActive ? <X className="h-3.5 w-3.5" /> : <Timer className="h-3.5 w-3.5" />}
+              <span>{challengeActive ? 'End Drill' : '60s Label Drill'}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setShowLabels((s) => !s)}
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/50 cursor-pointer"
             >
@@ -2200,6 +3413,318 @@ export function TextbookDiagramStudio({
             </button>
           </div>
         </div>
+
+        {/* Timed Diagram Labeling Challenge Banner */}
+        {challengeActive && challengeTargetLabel && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#641c32]/40 bg-gradient-to-r from-[#641c32] to-[#202b43] px-4 py-3 text-[#f5ebd7]">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#d4af61]/20 font-mono text-sm font-bold text-[#d4af61] tabular-nums">
+                {challengeSeconds}s
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold tracking-wide text-[#d4af61] uppercase">
+                  Tap the matching label dot on the diagram
+                </p>
+                <p className="font-display text-lg font-bold leading-tight">
+                  {challengeTargetLabel.label}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums">
+              <span>Score: <strong className="text-[#d4af61]">{challengeScore}</strong></span>
+              <span>Streak: <strong className="text-emerald-300">{challengeStreak}</strong></span>
+              <span>Hits: {challengeHits}/{challengeHits + challengeMisses}</span>
+            </div>
+          </div>
+        )}
+        {challengeFeedback && (
+          <div
+            className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+              challengeFeedback.ok
+                ? 'border-emerald-ok/40 bg-emerald-soft text-emerald-950'
+                : 'border-coral-err/40 bg-coral-soft text-red-950'
+            }`}
+          >
+            {challengeFeedback.ok ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-ok" />
+            ) : (
+              <AlertCircle className="h-4 w-4 shrink-0 text-coral-err" />
+            )}
+            <span>{challengeFeedback.text}</span>
+          </div>
+        )}
+        {!challengeActive && (bestScores[activeDiagramKey] || 0) > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d4af61]/45 bg-[#faf2e3]/80 px-3.5 py-2 text-xs text-[#202b43]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#641c32]">
+              <Award className="h-4 w-4 text-[#d4af61]" />
+              <span>Personal Best on this diagram: {bestScores[activeDiagramKey]} pts</span>
+              {cloudSynced && (
+                <span className="inline-flex items-center gap-1 font-normal text-emerald-ok">
+                  <Cloud className="h-3 w-3" />
+                  <span>Synced</span>
+                </span>
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={startChallenge}
+              className="inline-flex items-center gap-1 font-bold text-[#641c32] hover:underline cursor-pointer"
+            >
+              <Play className="h-3 w-3" />
+              <span>Beat record</span>
+            </button>
+          </div>
+        )}
+
+        {/* Interactive Convex Lens Ray Diagram Slider */}
+        {!viewingCustom && selectedBuiltin === 'ray_convex_lens' && (() => {
+          const f = 60;
+          const u = lensObjectU;
+          const atF = Math.abs(u - f) <= 2.5;
+          const v = atF ? null : (f * u) / (u - f);
+          const m = v !== null ? -v / u : null;
+          const nature = atF
+            ? 'Image at Infinity (parallel rays)'
+            : v! < 0
+              ? 'Virtual · Erect · Magnified'
+              : Math.abs(u - 2 * f) <= 4
+                ? 'Real · Inverted · Same Size'
+                : u > 2 * f
+                  ? 'Real · Inverted · Diminished'
+                  : 'Real · Inverted · Magnified';
+          const presets = [
+            { label: 'Beyond 2F₁', value: 144 },
+            { label: 'At 2F₁', value: 120 },
+            { label: 'F₁–2F₁', value: 88 },
+            { label: 'At F₁', value: 60 },
+            { label: 'Inside F₁', value: 36 },
+          ];
+          return (
+            <div className="space-y-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="flex-1 min-w-[200px] text-xs font-semibold text-[#202b43]">
+                  <span>Object Distance u = −{u} (f = +60, 2f = 120)</span>
+                  <input
+                    type="range"
+                    min={24}
+                    max={180}
+                    step={2}
+                    value={u}
+                    onChange={(e) => setLensObjectU(Number(e.target.value))}
+                    className="mt-1.5 w-full accent-[#641c32] cursor-pointer"
+                  />
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {presets.map((p) => (
+                    <button
+                      key={p.label}
+                      type="button"
+                      onClick={() => setLensObjectU(p.value)}
+                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
+                        Math.abs(u - p.value) <= 3
+                          ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
+                          : 'border-rule bg-sheet text-[#202b43] hover:border-[#d4af61]'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs tabular-nums">
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                  v = <strong>{v === null ? '∞' : `${v > 0 ? '+' : ''}${Math.round(v)}`}</strong>
+                </span>
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                  m = <strong>{m === null ? '∞' : m.toFixed(2)}</strong>
+                </span>
+                <span className="rounded-lg bg-[#641c32] px-3 py-1 font-sans text-xs font-bold text-[#f5ebd7]">
+                  {nature}
+                </span>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Interactive Concave Mirror Ray Diagram Slider */}
+        {!viewingCustom && selectedBuiltin === 'ray_concave_mirror' && (() => {
+          const f = 60;
+          const u = mirrorObjectU;
+          const atF = Math.abs(u - f) <= 2.5;
+          const v = atF ? null : (f * u) / (u - f);
+          const m = v !== null ? -v / u : null;
+          const nature = atF
+            ? 'Image at Infinity (parallel rays)'
+            : v! < 0
+              ? 'Virtual · Erect · Magnified'
+              : Math.abs(u - 2 * f) <= 4
+                ? 'Real · Inverted · Same Size'
+                : u > 2 * f
+                  ? 'Real · Inverted · Diminished'
+                  : 'Real · Inverted · Magnified';
+          const presets = [
+            { label: 'Beyond C', value: 160 },
+            { label: 'At C', value: 120 },
+            { label: 'F–C', value: 88 },
+            { label: 'At F', value: 60 },
+            { label: 'Inside F', value: 36 },
+          ];
+          return (
+            <div className="space-y-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="flex-1 min-w-[200px] text-xs font-semibold text-[#202b43]">
+                  <span>Object Distance u = −{u} (f = −60, R = −120)</span>
+                  <input
+                    type="range"
+                    min={24}
+                    max={180}
+                    step={2}
+                    value={u}
+                    onChange={(e) => setMirrorObjectU(Number(e.target.value))}
+                    className="mt-1.5 w-full accent-[#641c32] cursor-pointer"
+                  />
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {presets.map((p) => (
+                    <button
+                      key={p.label}
+                      type="button"
+                      onClick={() => setMirrorObjectU(p.value)}
+                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
+                        Math.abs(u - p.value) <= 3
+                          ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
+                          : 'border-rule bg-sheet text-[#202b43] hover:border-[#d4af61]'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs tabular-nums">
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                  v = <strong>{v === null ? '∞' : `${v > 0 ? '-' : '+'}${Math.abs(Math.round(v))}`}</strong>
+                </span>
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                  m = <strong>{m === null ? '∞' : m.toFixed(2)}</strong>
+                </span>
+                <span className="rounded-lg bg-[#641c32] px-3 py-1 font-sans text-xs font-bold text-[#f5ebd7]">
+                  {nature}
+                </span>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Interactive Snell's Law Refraction Slider */}
+        {!viewingCustom && selectedBuiltin === 'ray_snells_law' && (() => {
+          const rad1 = (snellTheta1 * Math.PI) / 180;
+          const sin2 = (snellN1 / snellN2) * Math.sin(rad1);
+          const isTir = sin2 > 1;
+          const deg2 = isTir ? null : (Math.asin(Math.max(-1, Math.min(1, sin2))) * 180) / Math.PI;
+          const criticalDeg = snellN1 > snellN2 ? (Math.asin(snellN2 / snellN1) * 180) / Math.PI : null;
+          const mediaPresets = [
+            { label: 'Air → Glass', n1: 1.0, n2: 1.5 },
+            { label: 'Air → Water', n1: 1.0, n2: 1.33 },
+            { label: 'Glass → Air', n1: 1.5, n2: 1.0 },
+            { label: 'Water → Air', n1: 1.33, n2: 1.0 },
+          ];
+          return (
+            <div className="space-y-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="flex-1 min-w-[200px] text-xs font-semibold text-[#202b43]">
+                  <span>Angle of Incidence θ₁ = {snellTheta1}°</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={80}
+                    step={1}
+                    value={snellTheta1}
+                    onChange={(e) => setSnellTheta1(Number(e.target.value))}
+                    className="mt-1.5 w-full accent-[#641c32] cursor-pointer"
+                  />
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {mediaPresets.map((p) => (
+                    <button
+                      key={p.label}
+                      type="button"
+                      onClick={() => {
+                        setSnellN1(p.n1);
+                        setSnellN2(p.n2);
+                      }}
+                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
+                        snellN1 === p.n1 && snellN2 === p.n2
+                          ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
+                          : 'border-rule bg-sheet text-[#202b43] hover:border-[#d4af61]'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs tabular-nums">
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                  θ₂ = <strong>{deg2 === null ? 'TIR' : `${deg2.toFixed(1)}°`}</strong>
+                </span>
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                  θc = <strong>{criticalDeg === null ? 'None' : `${criticalDeg.toFixed(1)}°`}</strong>
+                </span>
+                <span className={`rounded-lg px-3 py-1 font-sans text-xs font-bold ${isTir ? 'bg-[#7c3aed] text-white' : 'bg-[#641c32] text-[#f5ebd7]'}`}>
+                  {isTir ? 'Total Internal Reflection!' : snellN2 > snellN1 ? 'Bends Toward Normal' : 'Bends Away from Normal'}
+                </span>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Interactive Ohm's Law Circuit Sliders */}
+        {!viewingCustom && selectedBuiltin === 'ohms_law_circuit' && (() => {
+          const currentA = ohmVoltage / Math.max(0.5, ohmResistance);
+          const powerW = ohmVoltage * currentA;
+          return (
+            <div className="space-y-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] px-4 py-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="text-xs font-semibold text-[#202b43]">
+                  <span>Battery Voltage V = {ohmVoltage} V</span>
+                  <input
+                    type="range"
+                    min={1}
+                    max={24}
+                    step={1}
+                    value={ohmVoltage}
+                    onChange={(e) => setOhmVoltage(Number(e.target.value))}
+                    className="mt-1.5 w-full accent-[#641c32] cursor-pointer"
+                  />
+                </label>
+                <label className="text-xs font-semibold text-[#202b43]">
+                  <span>Load Resistance R = {ohmResistance} Ω</span>
+                  <input
+                    type="range"
+                    min={1}
+                    max={20}
+                    step={1}
+                    value={ohmResistance}
+                    onChange={(e) => setOhmResistance(Number(e.target.value))}
+                    className="mt-1.5 w-full accent-[#641c32] cursor-pointer"
+                  />
+                </label>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs tabular-nums">
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                  I = V/R = <strong>{currentA.toFixed(2)} A</strong>
+                </span>
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                  P = VI = <strong>{powerW.toFixed(1)} W</strong>
+                </span>
+                <span className="rounded-lg bg-[#641c32] px-3 py-1 font-sans text-xs font-bold text-[#f5ebd7]">
+                  {currentA >= 3 ? 'High Current · Bright Glow' : currentA >= 1.2 ? 'Moderate Current' : 'Low Current · Dim'}
+                </span>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Interactive Vernier Callipers Slider */}
         {!viewingCustom && selectedBuiltin === 'vernier_callipers' && (

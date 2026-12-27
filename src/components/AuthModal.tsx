@@ -1,14 +1,14 @@
 import { useState } from 'react';
+import { signInWithPopup } from 'firebase/auth';
 import {
-  Mail,
-  Lock,
-  User,
   ArrowRight,
+  Cloud,
+  Loader2,
   ShieldCheck,
-  Eye,
-  EyeOff,
   Sparkles,
+  X,
 } from 'lucide-react';
+import { auth, googleProvider } from '../lib/firebase';
 import { OutputLanguage } from '../types/study';
 
 export interface UserProfileData {
@@ -16,6 +16,10 @@ export interface UserProfileData {
   fullName: string;
   email: string;
   createdAt: string;
+  photoURL?: string;
+  isCloud?: boolean;
+  emailVerified?: boolean;
+  providerIds?: string[];
 }
 
 interface AuthModalProps {
@@ -61,69 +65,47 @@ export function AuthModal({
   onClose,
   onNotify,
 }: AuthModalProps) {
-  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>(initialMode);
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [forgotSent, setForgotSent] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanName = fullName.trim();
-
-    if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
-      onNotify('error', 'Please enter a valid email address.');
-      return;
-    }
-    if (!password || password.length < 6) {
-      onNotify('error', 'Password must be at least 6 characters long.');
-      return;
-    }
-
-    if (mode === 'signup') {
-      if (!cleanName) {
-        onNotify('error', 'Please enter your full name.');
-        return;
-      }
-      if (password !== confirmPassword) {
-        onNotify('error', 'Passwords do not match. Please check and try again.');
-        return;
-      }
-    }
-
+  const handleGoogleSignIn = async () => {
     setIsSubmitting(true);
-    window.setTimeout(() => {
-      setIsSubmitting(false);
-      const uniqueId = `lumen-uid-${Math.random().toString(36).slice(2, 8)}`;
+    setErrorMsg(null);
+    try {
+      const cred = await signInWithPopup(auth, googleProvider);
+      const user = cred.user;
       const profile: UserProfileData = {
-        userId: uniqueId,
-        fullName: cleanName || cleanEmail.split('@')[0],
-        email: cleanEmail,
-        createdAt: new Date().toISOString().split('T')[0],
+        userId: user.uid,
+        fullName: (user.displayName || user.email?.split('@')[0] || 'Student').trim(),
+        email: (user.email || '').trim().toLowerCase(),
+        photoURL: user.photoURL || undefined,
+        createdAt: user.metadata.creationTime
+          ? new Date(user.metadata.creationTime).toISOString().split('T')[0]
+          : new Date().toISOString().split('T')[0],
+        isCloud: true,
+        emailVerified: Boolean(user.emailVerified),
+        providerIds: user.providerData.map((p) => p.providerId),
       };
       persistStoredProfile(profile);
-      onNotify('ok', mode === 'signup' ? 'Account created successfully! Welcome to Lumen.' : 'Logged in successfully.');
+      onNotify('ok', `Signed in as ${profile.fullName}. Syncing your study library...`);
       onSuccess(profile);
-    }, 450);
-  };
-
-  const handleForgot = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || !cleanEmail.includes('@')) {
-      onNotify('error', 'Please enter your account email address for recovery.');
-      return;
-    }
-    setIsSubmitting(true);
-    window.setTimeout(() => {
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setErrorMsg('Sign-in popup was closed before completing.');
+      } else if (code === 'auth/popup-blocked') {
+        setErrorMsg('Browser blocked the sign-in popup. Please allow popups for this site and try again.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setErrorMsg('This preview domain is not authorized in Firebase Authentication settings yet.');
+      } else if (code === 'auth/network-request-failed') {
+        setErrorMsg('Network error while connecting to Google. Check your connection and retry.');
+      } else {
+        setErrorMsg('Could not sign in with Google right now. Please try again.');
+      }
+      onNotify('error', 'Google sign-in did not complete.');
+    } finally {
       setIsSubmitting(false);
-      setForgotSent(true);
-      onNotify('ok', 'Password recovery link sent to your email (Prototype simulation).');
-    }, 400);
+    }
   };
 
   return (
@@ -131,7 +113,7 @@ export function AuthModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="User Authentication"
+      aria-label="Sign in to Lumen"
     >
       <div
         className="backdrop-fade fixed inset-0 bg-[#202b43]/50 backdrop-blur-xs"
@@ -139,6 +121,17 @@ export function AuthModal({
         aria-hidden="true"
       />
       <div className="modal-pop relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-rule bg-sheet p-6 shadow-2xl sm:p-8">
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close sign in dialog"
+            className="absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-paper hover:text-ink cursor-pointer"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+
         {/* Brand header */}
         <div className="text-center">
           <img
@@ -147,207 +140,87 @@ export function AuthModal({
             className="mx-auto h-12 w-12 rounded-2xl object-cover shadow-md"
           />
           <h2 className="font-display mt-3 text-2xl font-bold tracking-tight text-[#202b43]">
-            {mode === 'signup'
-              ? 'Create your Lumen Account'
-              : mode === 'forgot'
-                ? 'Reset Password'
-                : 'Welcome back to Lumen'}
+            {initialMode === 'signup' ? 'Sync Your Lumen Account' : 'Welcome back to Lumen'}
           </h2>
-          <p className="mt-1 text-xs text-ink-muted">
-            {mode === 'signup'
-              ? 'Join the smart textbook study platform'
-              : mode === 'forgot'
-                ? 'Enter your email to receive recovery instructions'
-                : 'Sign in to access your saved notes, flashcards and progress'}
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+            Sign in with Google to back up and sync your saved study sets, scratch notes, streaks, and Ask Lumen chats across devices.
           </p>
         </div>
 
-        {mode === 'forgot' ? (
-          <form onSubmit={handleForgot} className="mt-6 space-y-4">
-            {forgotSent ? (
-              <div className="rounded-2xl border border-emerald-ok/30 bg-emerald-soft p-4 text-center">
-                <ShieldCheck className="mx-auto h-8 w-8 text-emerald-ok" />
-                <p className="mt-2 text-xs font-semibold text-[#202b43]">Recovery email sent!</p>
-                <p className="mt-1 text-xs text-ink-muted">
-                  Check your inbox for password reset instructions.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('login');
-                    setForgotSent(false);
-                  }}
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#641c32] hover:underline cursor-pointer"
-                >
-                  Return to Login
-                </button>
-              </div>
+        {/* Sync benefits */}
+        <div className="mt-5 space-y-2 rounded-2xl border border-rule/80 bg-paper/70 p-4 text-xs text-[#202b43]">
+          <div className="flex items-start gap-2.5">
+            <Cloud className="mt-0.5 h-4 w-4 shrink-0 text-[#641c32]" aria-hidden="true" />
+            <span>Automatic cloud sync for Study Notes, Flashcards, Quiz history &amp; Quick Scratch Notes</span>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#9c7426]" aria-hidden="true" />
+            <span>Any local study sets saved on this device are merged safely when you sign in</span>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-ok" aria-hidden="true" />
+            <span>Private account data protected by verified owner-only cloud rules</span>
+          </div>
+        </div>
+
+        {errorMsg && (
+          <div className="mt-4 rounded-xl border border-coral-err/30 bg-coral-soft px-3.5 py-2.5 text-xs font-medium text-coral-err">
+            {errorMsg}
+          </div>
+        )}
+
+        <div className="mt-6 space-y-3">
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={() => void handleGoogleSignIn()}
+            className="btn-glow inline-flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#641c32] px-4 py-3 text-sm font-bold text-[#f5ebd7] transition-colors hover:bg-[#481224] disabled:opacity-65 cursor-pointer"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin text-[#d4af61]" aria-hidden="true" />
+                <span>Connecting to Google...</span>
+              </>
             ) : (
               <>
-                <div>
-                  <label className="block text-xs font-semibold text-[#202b43]">Email Address</label>
-                  <div className="relative mt-1">
-                    <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="student@university.edu"
-                      className="h-11 w-full rounded-xl border border-rule bg-paper pl-10 pr-3 text-sm text-ink focus:border-[#641c32] focus:bg-sheet focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="btn-glow inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#641c32] px-4 py-3 text-xs font-bold text-[#f5ebd7] hover:bg-[#481224] disabled:opacity-60 cursor-pointer"
-                >
-                  <span>{isSubmitting ? 'Sending Link...' : 'Send Recovery Link'}</span>
-                  <ArrowRight className="h-4 w-4 text-[#d4af61]" />
-                </button>
-
-                <div className="text-center pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setMode('login')}
-                    className="text-xs font-semibold text-[#641c32] hover:underline cursor-pointer"
-                  >
-                    Back to Sign In
-                  </button>
-                </div>
+                <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#F5EBD7"
+                    d="M21.8 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.5a4.7 4.7 0 0 1-2.04 3.09v2.56h3.3c1.93-1.78 3.04-4.4 3.04-7.46z"
+                  />
+                  <path
+                    fill="#D4AF61"
+                    d="M12 22c2.76 0 5.08-.91 6.77-2.47l-3.3-2.56c-.92.62-2.09.98-3.47.98-2.66 0-4.92-1.8-5.73-4.22H2.86v2.64A10 10 0 0 0 12 22z"
+                  />
+                  <path
+                    fill="#F5EBD7"
+                    d="M6.27 13.73a6 6 0 0 1 0-3.46V7.63H2.86a10 10 0 0 0 0 8.74l3.41-2.64z"
+                  />
+                  <path
+                    fill="#D4AF61"
+                    d="M12 6.05c1.5 0 2.85.52 3.91 1.53l2.93-2.93C17.07 2.99 14.76 2 12 2a10 10 0 0 0-9.14 5.63l3.41 2.64C7.08 7.85 9.34 6.05 12 6.05z"
+                  />
+                </svg>
+                <span>Continue with Google</span>
+                <ArrowRight className="h-4 w-4 text-[#d4af61]" aria-hidden="true" />
               </>
             )}
-          </form>
-        ) : (
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            {mode === 'signup' && (
-              <div>
-                <label className="block text-xs font-semibold text-[#202b43]">Full Name</label>
-                <div className="relative mt-1">
-                  <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Alex Johnson"
-                    className="h-11 w-full rounded-xl border border-rule bg-paper pl-10 pr-3 text-sm text-ink focus:border-[#641c32] focus:bg-sheet focus:outline-none"
-                  />
-                </div>
-              </div>
-            )}
+          </button>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#202b43]">Email Address</label>
-              <div className="relative mt-1">
-                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="student@university.edu"
-                  className="h-11 w-full rounded-xl border border-rule bg-paper pl-10 pr-3 text-sm text-ink focus:border-[#641c32] focus:bg-sheet focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between">
-                <label className="block text-xs font-semibold text-[#202b43]">Password</label>
-                {mode === 'login' && (
-                  <button
-                    type="button"
-                    onClick={() => setMode('forgot')}
-                    className="text-[11px] font-semibold text-[#641c32] hover:underline cursor-pointer"
-                  >
-                    Forgot Password?
-                  </button>
-                )}
-              </div>
-              <div className="relative mt-1">
-                <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
-                  className="h-11 w-full rounded-xl border border-rule bg-paper pl-10 pr-10 text-sm text-ink focus:border-[#641c32] focus:bg-sheet focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((p) => !p)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink cursor-pointer"
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-
-            {mode === 'signup' && (
-              <div>
-                <label className="block text-xs font-semibold text-[#202b43]">Confirm Password</label>
-                <div className="relative mt-1">
-                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter password"
-                    className="h-11 w-full rounded-xl border border-rule bg-paper pl-10 pr-3 text-sm text-ink focus:border-[#641c32] focus:bg-sheet focus:outline-none"
-                  />
-                </div>
-              </div>
-            )}
-
+          {onClose && (
             <button
-              type="submit"
-              disabled={isSubmitting}
-              className="btn-glow inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#641c32] px-4 py-3 text-xs font-bold text-[#f5ebd7] hover:bg-[#481224] disabled:opacity-60 cursor-pointer"
+              type="button"
+              onClick={onClose}
+              className="inline-flex min-h-[40px] w-full items-center justify-center rounded-xl border border-rule bg-paper px-4 py-2 text-xs font-semibold text-[#202b43] hover:border-[#d4af61] cursor-pointer"
             >
-              <Sparkles className="h-4 w-4 text-[#d4af61]" />
-              <span>
-                {isSubmitting
-                  ? 'Please wait...'
-                  : mode === 'signup'
-                    ? 'Create Account'
-                    : 'Sign In'}
-              </span>
-              <ArrowRight className="h-4 w-4 text-[#d4af61]" />
+              Continue Locally on This Device
             </button>
+          )}
+        </div>
 
-            <div className="text-center pt-3 border-t border-rule/80">
-              {mode === 'login' ? (
-                <p className="text-xs text-ink-muted">
-                  Don't have an account?{' '}
-                  <button
-                    type="button"
-                    onClick={() => setMode('signup')}
-                    className="font-bold text-[#641c32] hover:underline cursor-pointer"
-                  >
-                    Create Account
-                  </button>
-                </p>
-              ) : (
-                <p className="text-xs text-ink-muted">
-                  Already have an account?{' '}
-                  <button
-                    type="button"
-                    onClick={() => setMode('login')}
-                    className="font-bold text-[#641c32] hover:underline cursor-pointer"
-                  >
-                    Sign In
-                  </button>
-                </p>
-              )}
-            </div>
-          </form>
-        )}
+        <p className="mt-4 text-center text-[11px] text-ink-muted">
+          You can use all study tools offline without signing in; Google sign-in enables multi-device cloud backup.
+        </p>
       </div>
     </div>
   );

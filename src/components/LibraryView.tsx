@@ -8,14 +8,20 @@ import {
   X,
   Check,
   Sparkles,
+  Share2,
+  ImageDown,
 } from 'lucide-react';
 import { LANGUAGE_MAP, StudySet, StudyToolTab } from '../types/study';
 import { computeSetMasteryPercent } from '../lib/storage';
 import { formatSubjectLabel } from '../data/samples';
+import { downloadStudyShareCardPng, shareStudySetNativeOrCopy } from '../lib/shareCard';
 import { QuickNotesPad } from './QuickNotesPad';
 
 interface LibraryViewProps {
   savedSets: StudySet[];
+  cloudSynced?: boolean;
+  cloudNote?: string | null;
+  onCloudNoteSave?: (content: string) => void;
   onOpenSet: (set: StudySet, tab?: StudyToolTab) => void;
   onAskAssistant: (set: StudySet) => void;
   onToggleFavorite: (id: string) => void;
@@ -35,6 +41,9 @@ const COVER_STYLES = [
 
 export function LibraryView({
   savedSets,
+  cloudSynced = false,
+  cloudNote = null,
+  onCloudNoteSave,
   onOpenSet,
   onAskAssistant,
   onToggleFavorite,
@@ -99,7 +108,12 @@ export function LibraryView({
         </button>
       </div>
 
-      <QuickNotesPad onNotify={onNotify} />
+      <QuickNotesPad
+        cloudSynced={cloudSynced}
+        cloudNote={cloudNote}
+        onCloudSave={onCloudNoteSave}
+        onNotify={onNotify}
+      />
 
       {/* Search & Subject Filters */}
       <div className="flex flex-col gap-3 rounded-2xl border border-rule bg-sheet p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -229,26 +243,59 @@ export function LibraryView({
                 </div>
 
                 {/* Actions Footer */}
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-rule/80 pt-3">
-                  <div className="flex items-center gap-2.5">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-rule/80 pt-3">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => onOpenSet(set, 'overview')}
-                      className="text-xs font-semibold text-[#641c32] hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[#641c32] hover:underline whitespace-nowrap cursor-pointer"
                     >
                       Resume →
                     </button>
                     <button
                       type="button"
                       onClick={() => onAskAssistant(set)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#d4af61]/60 bg-[#f5ebd7]/65 px-2 py-1 text-[11px] font-semibold text-[#641c32] hover:bg-[#f5ebd7] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#d4af61]/60 bg-[#f5ebd7]/65 px-2 py-1 text-[11px] font-semibold text-[#641c32] hover:bg-[#f5ebd7] whitespace-nowrap cursor-pointer"
                       title="Chat about this book in Ask Lumen"
                     >
                       <Sparkles className="h-3 w-3" aria-hidden="true" />
                       <span>Ask Lumen</span>
                     </button>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-0.5 ml-auto">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void shareStudySetNativeOrCopy(set)
+                          .then((res) =>
+                            onNotify?.(
+                              'ok',
+                              res === 'shared'
+                                ? 'Study card shared!'
+                                : 'Study summary copied to clipboard.'
+                            )
+                          )
+                          .catch(() => onNotify?.('error', 'Could not share study set.'));
+                      }}
+                      aria-label="Share study summary"
+                      title="Share study summary"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-paper hover:text-[#641c32] cursor-pointer"
+                    >
+                      <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void downloadStudyShareCardPng(set)
+                          .then((filename) => onNotify?.('ok', `Saved ${filename}`))
+                          .catch(() => onNotify?.('error', 'Could not create share card image.'));
+                      }}
+                      aria-label="Download share card PNG"
+                      title="Download shareable card image"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-paper hover:text-[#641c32] cursor-pointer"
+                    >
+                      <ImageDown className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => onToggleFavorite(set.id)}

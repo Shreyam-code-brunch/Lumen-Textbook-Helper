@@ -164,9 +164,18 @@ export function TopHeader({
                   : 'border-rule bg-sheet text-[#202b43] hover:border-[#d4af61]'
               }`}
             >
-              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#f8efd6] text-[10px] font-bold text-[#641c32]">
-                {userProfile.fullName[0]?.toUpperCase() || 'U'}
-              </div>
+              {userProfile.photoURL ? (
+                <img
+                  src={userProfile.photoURL}
+                  alt={userProfile.fullName}
+                  referrerPolicy="no-referrer"
+                  className="h-6 w-6 rounded-full object-cover"
+                />
+              ) : (
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#f8efd6] text-[10px] font-bold text-[#641c32]">
+                  {userProfile.fullName[0]?.toUpperCase() || 'U'}
+                </div>
+              )}
               <span className="hidden sm:inline truncate max-w-[100px]">{userProfile.fullName}</span>
             </button>
           ) : (

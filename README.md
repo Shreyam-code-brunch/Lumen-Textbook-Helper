@@ -54,7 +54,7 @@ Students often face long, text-heavy textbook chapters that are slow to read, ha
   - Generates a chapter **Summary**, **3-bullet Cheat Sheet** with supporting diagrams, a **4-line Educational Rap** (with read-aloud TTS and regenerate controls), and a **3-question Memory Quiz**.
   - Automatic subject and topic classification across science, maths, coding, commerce, and humanities.
   - Dedicated **Study Notes** library view with saved chapters, search/open controls, and a sticky **Quick Scratch Notes** pad for reminders.
-  - Exportable **PDF Revision Reports** generated directly in the browser via `jsPDF`.
+  - Exportable **PDF Revision Reports** and **Exam-Morning Revision Sheet (A4)** generated on demand via a lazy-loaded `jsPDF` chunk, with math/Greek/subscript symbol mapping and canvas-based **हिन्दी (Hindi)** & **বাংলা (Bengali)** script rendering.
 
 - ✅ **Practice Quiz**
   - Interactive multiple-choice quizzes on every generated chapter with instant answer feedback, explanations, and retake support.
@@ -62,6 +62,8 @@ Students often face long, text-heavy textbook chapters that are slow to read, ha
 
 - 🃏 **Flashcards & Recall Modes**
   - Interactive flip-card decks generated from your textbook chapters with spaced-repetition confidence ratings (*Hard*, *Medium*, *Easy*).
+  - **Due Today Queue** aggregating due cards across all saved chapters with collision-safe chapter+card tracking and a caught-up empty state.
+  - **Hands-Free Auto Audio** mode that reads cards aloud automatically for passive revision.
   - One-click **Ask Lumen** deep-link on any flashcard to request deeper explanations.
   - **Story Mode** (60-second narrative walkthrough of a concept) and interactive **Mind Map** views inside the chapter workspace.
 
@@ -71,9 +73,14 @@ Students often face long, text-heavy textbook chapters that are slow to read, ha
   - Welcome screen with suggested starter cards (*Explain a concept*, *Clear a doubt*, *Give an example*, *Test my understanding*).
   - Supports **English**, **বাংলা**, and **हिन्दी** responses, **Markdown + KaTeX** math rendering, **voice input** transcription, **copy answer**, **follow-up suggestions**, and **multi-thread chat history**.
 
-- 📊 **My Progress**
+- 📊 **My Progress & Mistake Notebook**
   - Unified progress and weakness analytics view displaying **Study Streak**, **Saved Sets**, **Quizzes Taken**, **Cards Reviewed**, mastery **Progress Ring**, **Daily Challenge**, and revision recommendations.
-  - Includes the merged **Weakness Detector** featuring a topic weakness heatmap, quiz accuracy trend, missed questions review, and targeted practice drill generation.
+  - Includes the merged **Weakness Detector** featuring a topic weakness heatmap, quiz accuracy trend, and targeted practice drill generation.
+  - Filterable **Mistake Notebook** for reviewing missed questions and marking entries resolved — synced with the cloud.
+
+- 📅 **Exam Planner & Study Pomodoro**
+  - Track upcoming exams with countdowns, daily study-hour targets, and an auto-generated **Smart Daily Revision Checklist** synced across devices.
+  - Built-in **Study Pomodoro Timer** (`25/5` and `50/10` presets) logging daily focus sessions to the cloud, with an optional **Chime / Muted** Web Audio completion cue (gentle harmonic tones on focus/break completion plus a preview chime when enabled).
 
 - 🧭 **Dashboard & Subject Desks**
   - Central **Dashboard** hub containing clickable banner stats (linking directly to **My Progress** and **Study Notes**), **Quick-Access Tools**, and **Subject Desks**.
@@ -82,26 +89,29 @@ Students often face long, text-heavy textbook chapters that are slow to read, ha
   - **Commerce Desk:** Accountancy journal entries, economics metrics, and business problem-solving tools with relevant visual aids.
   - Includes a floating **Ask Lumen** launcher button over the **Dashboard**.
 
-- ⚛️ **Visuals & Interactive Labs**
+- ⚛️ **Visuals, Reference Lab & Interactive Labs**
   - Dedicated **Visuals** workspace accessible directly from the top navigation bar, spanning **all academic subjects** (with a strict server-side study-only guard that blocks vulgar or off-topic prompts).
   - **All-Subject Diagrams & Movable Graphs:** Plot and explore functions, Economics curves (*Supply & Demand*), Biology curves (*Enzyme Activity*), Maths (*Quadratic Roots*), and custom topic graphs on a **movable coordinate plane** with mouse/touch drag panning, scroll-wheel & pinch zoom, directional arrow controls, live coordinate probing, **Reset**, **Expand** (fullscreen modal), and crisp **PNG (`1620×948`)** downloads.
-  - **Textbook Diagrams Studio:** Browse **13 handcrafted, labeled vector diagrams** across Biology (*Human Heart*, *Human Eye*), Geography (*Map of India* with accurate projected coastline, relief, rivers & islands, *Soil Profile*, *Earth Layers*), Physics (*interactive Vernier Callipers* with live jaw slider), Chemistry (*Distillation*, *Titration*), Maths (*Trigonometric Unit Circle*), Economics & Commerce (*Circular Flow of Income*), History & Civics (*Branches of Government*), Computer Science (*CPU Architecture*), and Literature (*Freytag's Pyramid*) — or generate custom labeled study diagrams on any topic. Features **Hide Labels (Quiz)** mode, clickable part explanations, **drag/pan, zoom, arrow buttons, pinch/wheel zoom, fullscreen Expand**, and uncropped **PNG (`2400×1560`) & SVG** downloads.
+  - **Textbook Diagrams Studio:** Browse **23 handcrafted, labeled vector diagrams** across Biology, Geography (*Map of India* with compass rose & lat/lon ticks, coastline, relief, rivers & islands), Physics (interactive **Vernier Callipers**, **Convex Lens** ray diagram, **Concave Mirror** ray diagram, **Snell's Law & TIR** refraction lab, and **Ohm's Law Circuit** with parallel voltmeter — all with collinear ray clipping and live sliders), Chemistry, Maths, Economics & Commerce, History & Civics, Computer Science, and Literature.
+    - Features **Hide Labels (Quiz)** mode, a **60-second Timed Diagram Labeling Challenge** with cloud-synced personal best scores, clickable part explanations, **drag/pan, zoom, arrow buttons, pinch/wheel zoom, fullscreen Expand**, and uncropped **PNG (`2400×1560`) & SVG** downloads.
+    - **Custom Diagram Cloud Library:** Generate custom labeled study diagrams on any topic and keep up to **15** saved diagrams in **My Saved**, automatically merged and synced across devices with delete controls.
+  - **Reference Lab:** Offline interactive **118-element Periodic Table** (search + category filters + shell/valency inspector) and searchable **Formula Cheat Sheet** across Physics, Chemistry, Mathematics, Commerce & Econ, and Grammar — with **Formula Bookmarking**, a **Saved** filter chip, tab count badge, copy-to-clipboard, and cross-device cloud sync.
   - **Calculators Lab:** Two built-in calculators — a **Scientific Calculator** (safe recursive-descent parser, DEG/RAD, 2nd inverse trig/logs/powers, factorials, memory, keyboard input, history tape) and a **Commercial Calculator** (desktop keypad with GST +/− at 5/12/18/28%, Mark-Up `MU`, Grand Total `GT`, paper tape, plus instant Simple/Compound Interest, Profit & Margin, Discount & GST, Loan/EMI, and SLM/WDV Depreciation tools).
   - **Maths & Calculus Lab**, **Chemical Reaction Lab** (balancing, atom checks, conditions), **Computer & Coding Lab** (error checking, theory, output tracing), and a subject-aware **Question Solver**.
 
 - 📲 **Installable PWA & Offline Indicator**
-  - Installable **Progressive Web App** powered by `vite-plugin-pwa` with custom maskable, `192×192`, `512×512`, and Apple touch icons (`public/pwa-*.png`, `public/apple-touch-icon.png`).
+  - Installable **Progressive Web App** powered by `vite-plugin-pwa` with custom maskable, `192×192`, `512×512`, and Apple touch icons (`public/pwa-*.png`, `public/apple-touch-icon.png`), plus Vite `manualChunks` bundle splitting for fast startup.
   - Includes an in-app **Install** button (`PWAInstallButton`) and a live connectivity banner (`OfflineIndicator`) when offline.
 
 - 👤 **My Profile**
-  - Dedicated profile view allowing signed-in users to inspect their account details, edit their full name, update their password (UI modal), or log out.
+  - Dedicated profile view allowing signed-in users to inspect their account details, edit their full name, view cloud sync status, or log out.
 
-- 🔐 **User Authentication** *(local browser session; Firebase scaffolded)*
-  - Login and Sign-Up modal with full name, email, password, confirm password, show/hide password toggle, validation messages, and a forgot-password UI flow.
-  - **Current runtime status:** The Login, Sign-Up, Forgot Password, Profile, Study Notes, Quick Scratch Notes, and Ask Lumen UI flows currently persist locally in the browser via `localStorage` (`lumen_user_profile_v1`, `textbook-helper:saved-sets:v1`, `textbook-helper:telemetry:v1`, `textbook-helper:assistant-sessions:v1`, and `lumen_quick_notes_pad_v1`).
-  - **Backend readiness:** Firebase (`firebase` SDK), Firestore schema blueprint (`firebase-blueprint.json`), hardened security rules (`firestore.rules`), and cloud sync helpers (`src/lib/firebase.ts`, `src/lib/cloudSync.ts`) are present in the repository as scaffolding, **not yet wired into the active UI components**. No live remote authentication or cross-device sync runs in the UI yet.
+- 🔐 **Authentication & Cloud Sync** *(Firebase Auth & Firestore)*
+  - Supports **Google Sign-In** backed by Firebase Authentication with owner-isolated Firestore security rules (`firestore.rules`).
+  - Automatically merges local data with the cloud and syncs across devices: **Study Sets**, **Study Telemetry & Streaks**, **Ask Lumen Chat History**, **Quick Scratch Notes**, **Exam Planner & Pomodoro sessions/chime preference**, **Diagram Challenge best scores**, **Mistake Notebook resolved items**, **Reference Lab Formula Bookmarks**, and **Custom Diagrams Library** (up to 15 diagrams).
+  - Works seamlessly offline with automatic `localStorage` fallback.
 
-- ⏱️ **Study Timer (Pomodoro Widget)**
+- ⏱️ **Study Timer (Floating Pomodoro Widget)**
   - Collapsible, draggable floating pill anchored in the bottom-right corner that clears the footer cleanly and adapts cleanly on narrow phones.
   - Supports **Focus**, **Short Break**, and **Long Break** modes with selectable presets (`15m`–`120m`), visual progress ring, sound alert toggle, auto-start option, and an optional **Strict Focus Alert** with configurable idle timeout.
 
@@ -125,8 +135,7 @@ Students often face long, text-heavy textbook chapters that are slow to read, ha
 | **PDF Export & PWA** | `jspdf`, `vite-plugin-pwa ^2.0.0` (installable web app, service worker & manifest) |
 | **Backend & API** | Express `4`, `tsx` (dev runner), `dotenv`, Vercel Serverless Functions (`api/index.ts`) |
 | **External API SDK** | `@google/genai` (server-side calls routed through `/api/*`) |
-| **Active Client Persistence** | Browser `localStorage` (study sets, telemetry, chat sessions, quick notes, timer state, local user profile) |
-| **Scaffolded Cloud Services** | Firebase SDK (`firebase ^13.5.1`), Firestore blueprint & security rules (`@firebase/eslint-plugin-security-rules`, ESLint `10`) — *present in repo, not yet wired into UI* |
+| **Client Persistence & Sync** | Firebase Auth (Google Sign-In) & Cloud Firestore (`firestore.rules`) with offline `localStorage` fallback (study sets, telemetry, chats, scratchpad, exam planner, Pomodoro chime/sessions, diagram scores, resolved mistakes, formula bookmarks, custom diagrams) |
 | **Deployment** | Vercel (`vercel.json` configuration, static SPA + serverless `/api/*` routing) |
 
 ---
@@ -265,7 +274,7 @@ npx eslint firestore.rules
 │   │   ├── AmbientShapesBackground.tsx
 │   │   ├── AnalogClockSetter.tsx
 │   │   ├── AppErrorBoundary.tsx
-│   │   ├── AuthModal.tsx           # Login / Sign Up / Forgot Password modal (currently localStorage)
+│   │   ├── AuthModal.tsx           # Google Sign-In & auth modal
 │   │   ├── CalculatorsLab.tsx      # Scientific & Commercial calculators lab
 │   │   ├── CameraModal.tsx         # Camera scan capture for textbook pages
 │   │   ├── CheatSheetCard.tsx
@@ -274,8 +283,9 @@ npx eslint firestore.rules
 │   │   ├── ComputerCodingLab.tsx
 │   │   ├── DashboardHub.tsx        # Dashboard hub, quick-access tools & Subject Desks
 │   │   ├── DiagramRenderer.tsx
+│   │   ├── ExamPlannerView.tsx     # Exam countdowns, daily checklist & Pomodoro w/ chime
 │   │   ├── ExactDiagramCanvas.tsx
-│   │   ├── FlashcardsView.tsx
+│   │   ├── FlashcardsView.tsx      # Flip cards, Due-Today queue & Hands-free Auto Audio
 │   │   ├── FocusAngryAlert.tsx
 │   │   ├── GrammarSolverPanel.tsx
 │   │   ├── GuardNoticeBanner.tsx
@@ -299,26 +309,27 @@ npx eslint firestore.rules
 │   │   ├── QuickNotesPad.tsx       # Sticky quick scratch notes pad
 │   │   ├── QuizSection.tsx
 │   │   ├── RapCard.tsx
+│   │   ├── ReferenceLab.tsx        # Periodic Table (118) & bookmarked Formula Sheet
 │   │   ├── SavedDrawer.tsx
 │   │   ├── ScienceVisualCanvas.tsx
 │   │   ├── ScientificGraphCanvas.tsx # Movable/zoomable coordinate graph canvas
 │   │   ├── StoryModeView.tsx
 │   │   ├── StudySkeleton.tsx
 │   │   ├── SummaryCard.tsx
-│   │   ├── TextbookDiagramStudio.tsx # All-subject labeled diagrams with pan/zoom
+│   │   ├── TextbookDiagramStudio.tsx # 23 labeled diagrams, challenge & custom cloud library
 │   │   ├── TopHeader.tsx           # Responsive sticky navigation bar
 │   │   ├── VisualLabView.tsx
-│   │   ├── VisualsWorkspaceView.tsx # Visuals, Diagrams, Calculators & Labs workspace
-│   │   ├── WeaknessDetectorView.tsx # My Progress overview + Weakness Detector
+│   │   ├── VisualsWorkspaceView.tsx # Visuals, Diagrams, Reference, Calculators & Labs
+│   │   ├── WeaknessDetectorView.tsx # My Progress, Heatmap & Mistake Notebook
 │   │   └── WritingLabPanel.tsx
 │   ├── data/
 │   │   └── samples.ts              # Sample textbook paragraphs & subject helpers
 │   ├── lib/
-│   │   ├── cloudSync.ts            # Scaffolded Firestore sync helpers (not yet wired to UI)
-│   │   ├── firebase.ts             # Scaffolded Firebase init & error handler (not yet wired to UI)
-│   │   ├── pdfExport.ts            # jsPDF revision sheet exporter
+│   │   ├── cloudSync.ts            # Firestore cloud sync (sets, planner, bookmarks, diagrams, scores)
+│   │   ├── firebase.ts             # Firebase client init & error handler
+│   │   ├── pdfExport.ts            # Lazy-loaded jsPDF reports & Indic/math revision sheet exporter
 │   │   ├── speech.ts               # Fetch backoff, JSON parsing & speech helpers
-│   │   ├── storage.ts              # Active localStorage persistence helpers
+│   │   ├── storage.ts              # Offline localStorage persistence helpers
 │   │   └── validation.ts
 │   ├── types/
 │   │   └── study.ts                # Shared TypeScript types & language configs
@@ -368,22 +379,21 @@ npx eslint firestore.rules
 2. **Add Textbook Content** — On **Home**, paste a paragraph, load a sample, upload a PDF, scan a page with your camera, or record your voice. Choose your output language (**English**, **বাংলা**, or **हिन्दी**) and generate your study set.
 3. **Revise With Multiple Modes** — Inside the generated chapter workspace, switch between **Overview & Rap**, **Story Mode**, **Visual Lab**, **Flashcards**, **Mind Map**, **Literature & Grammar**, and **Weakness Check**. Export a **PDF Report** anytime.
 4. **Explore Dashboard & Subject Desks** — Open **Dashboard** to access quick-launch tools and jump into the **Literature & Grammar**, **Humanities (History & Geography)**, and **Commerce** desks.
-5. **Run Interactive Labs, Diagrams & Calculators** — Open **Visuals** from the top bar for movable/zoomable **Diagrams & Graphs** (drag, scroll/pinch, arrow buttons, **Expand** fullscreen, **PNG** download), **Textbook Diagrams** (13 handcrafted diagrams + custom study-only generator with quiz mode & SVG/PNG export), **Calculators** (**Scientific** + **Commercial** with GST, EMI, SI/CI & depreciation), the **Maths & Calculus Lab**, **Chemical Reaction Lab**, **Computer & Coding Lab**, and the guided **Question Solver**.
-6. **Track Progress & Weak Spots** — Visit **My Progress** to monitor your study streak, mastery ring, daily challenge, quiz accuracy trend, weakness heatmap, and targeted practice drills.
+5. **Run Interactive Labs, Diagrams, Reference & Calculators** — Open **Visuals** from the top bar for movable/zoomable **Diagrams & Graphs** (drag, scroll/pinch, arrow buttons, **Expand** fullscreen, **PNG** download), **Textbook Diagrams** (23 handcrafted diagrams including interactive optics & circuit labs, 60s timed labeling challenge, and a cloud-synced **My Saved** custom diagram library with SVG/PNG export), **Reference Lab** (118-element Periodic Table + searchable Formula Sheet with cloud-synced **Saved** bookmarks), **Calculators** (**Scientific** + **Commercial** with GST, EMI, SI/CI & depreciation), the **Maths & Calculus Lab**, **Chemical Reaction Lab**, **Computer & Coding Lab**, and the guided **Question Solver**.
+6. **Plan Exams & Track Progress** — Visit **My Progress** to monitor your study streak, mastery ring, daily challenge, quiz accuracy trend, weakness heatmap, and filterable **Mistake Notebook**. Open **Exam Planner** to track exam dates, check off your daily revision checklist, and run focused study blocks with the built-in **Pomodoro Timer** and optional completion chime.
 7. **Ask Lumen** — Click **Ask Lumen** in the top bar (look for the glowing golden sparkle icon) to ask doubts in **Textbook Mode** (grounded in your chapter) or **General Mode** (any subject).
-8. **Install & Stay Focused** — Install Lumen to your home screen/desktop via the **Install** button, use the collapsible **Study Timer** pill in the bottom-right corner for timed focus sessions, browse bookmarked sets under **Saved** or **Study Notes**, and jot reminders in the **Quick Scratch Notes** pad.
+8. **Sync, Install & Stay Focused** — Sign in with Google to sync notes, bookmarks, custom diagrams, exam plans, and scores across devices. Install Lumen via the **Install** button, review **Due Today** flashcards with **Auto Audio**, use the collapsible **Study Timer** pill in the bottom-right corner, and jot reminders in the **Quick Scratch Notes** pad.
 
 ---
 
 ## 🗺️ Future Improvements
 
-The following features are **not yet fully implemented** and are planned for future iterations:
+The following features are planned for future iterations:
 
-- Wiring the scaffolded Firebase Authentication & Firestore sync helpers (`src/lib/firebase.ts`, `src/lib/cloudSync.ts`) into the Login, Profile, Study Notes, Quick Scratch Notes, and Ask Lumen UI flows
-- Enabling email-based password recovery and optional Email/Password sign-in alongside Google Sign-In
 - Background sync and richer offline chapter generation workflows beyond the current installable PWA shell
 - Collaborative study rooms and shareable revision sheets
-- Expanded handcrafted textbook diagrams and interactive exercises across additional school curricula
+- Additional handcrafted textbook diagrams and interactive exercises across more school curricula
+- Custom sound themes and configurable volume controls for study timers
 
 ---
 
