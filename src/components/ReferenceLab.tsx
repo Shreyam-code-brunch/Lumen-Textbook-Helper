@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Atom, Bookmark, BookMarked, Check, Cloud, Copy, Search } from 'lucide-react';
+import { Atom, Bookmark, BookMarked, Check, Cloud, Copy, Search, X } from 'lucide-react';
 
 type ElementCategory =
   | 'alkali'
@@ -27,16 +27,16 @@ interface PeriodicElement {
 }
 
 const CATEGORY_META: Record<ElementCategory, { label: string; chip: string; cell: string }> = {
-  nonmetal: { label: 'Non-metal', chip: 'bg-[#d8f3dc] text-[#1b4332] border-[#95d5b2]', cell: 'bg-[#e6f7ea] border-[#95d5b2] text-[#1b4332]' },
-  noble: { label: 'Noble Gas', chip: 'bg-[#e0e7ff] text-[#1e3a8a] border-[#a5b4fc]', cell: 'bg-[#edf0ff] border-[#a5b4fc] text-[#1e3a8a]' },
-  alkali: { label: 'Alkali Metal', chip: 'bg-[#fee2e2] text-[#7f1d1d] border-[#fca5a5]', cell: 'bg-[#fff0f0] border-[#fca5a5] text-[#7f1d1d]' },
-  alkaline: { label: 'Alkaline Earth', chip: 'bg-[#ffedd5] text-[#7c2d12] border-[#fdba74]', cell: 'bg-[#fff5eb] border-[#fdba74] text-[#7c2d12]' },
-  metalloid: { label: 'Metalloid', chip: 'bg-[#ccfbf1] text-[#134e4a] border-[#5eead4]', cell: 'bg-[#e8fdf9] border-[#5eead4] text-[#134e4a]' },
-  halogen: { label: 'Halogen', chip: 'bg-[#fef9c3] text-[#713f12] border-[#fde047]', cell: 'bg-[#fefce8] border-[#fde047] text-[#713f12]' },
-  post_transition: { label: 'Post-Transition', chip: 'bg-[#e2e8f0] text-[#1e293b] border-[#cbd5e1]', cell: 'bg-[#f1f5f9] border-[#cbd5e1] text-[#1e293b]' },
-  transition: { label: 'Transition Metal', chip: 'bg-[#fae8ff] text-[#581c87] border-[#e879f9]/60', cell: 'bg-[#fdf4ff] border-[#e879f9]/60 text-[#581c87]' },
-  lanthanide: { label: 'Lanthanide', chip: 'bg-[#fce7f3] text-[#831843] border-[#f9a8d4]', cell: 'bg-[#fdf2f8] border-[#f9a8d4] text-[#831843]' },
-  actinide: { label: 'Actinide', chip: 'bg-[#f5ebd7] text-[#641c32] border-[#d4af61]', cell: 'bg-[#faf2e3] border-[#d4af61] text-[#641c32]' },
+  nonmetal: { label: 'Non-metal', chip: 'bg-[#d8f3dc] text-[#1b4332] border-[#95d5b2] dark:bg-[#102e20] dark:text-[#a7f3d0] dark:border-[#34d399]/50', cell: 'bg-[#e6f7ea] border-[#95d5b2] text-[#1b4332] dark:bg-[#102e20] dark:border-[#34d399]/55 dark:text-[#a7f3d0]' },
+  noble: { label: 'Noble Gas', chip: 'bg-[#e0e7ff] text-[#1e3a8a] border-[#a5b4fc] dark:bg-[#1b2247] dark:text-[#c7d2fe] dark:border-[#818cf8]/50', cell: 'bg-[#edf0ff] border-[#a5b4fc] text-[#1e3a8a] dark:bg-[#1b2247] dark:border-[#818cf8]/55 dark:text-[#c7d2fe]' },
+  alkali: { label: 'Alkali Metal', chip: 'bg-[#fee2e2] text-[#7f1d1d] border-[#fca5a5] dark:bg-[#3a1618] dark:text-[#fecaca] dark:border-[#f87171]/50', cell: 'bg-[#fff0f0] border-[#fca5a5] text-[#7f1d1d] dark:bg-[#3a1618] dark:border-[#f87171]/55 dark:text-[#fecaca]' },
+  alkaline: { label: 'Alkaline Earth', chip: 'bg-[#ffedd5] text-[#7c2d12] border-[#fdba74] dark:bg-[#382112] dark:text-[#fed7aa] dark:border-[#fb923c]/50', cell: 'bg-[#fff5eb] border-[#fdba74] text-[#7c2d12] dark:bg-[#382112] dark:border-[#fb923c]/55 dark:text-[#fed7aa]' },
+  metalloid: { label: 'Metalloid', chip: 'bg-[#ccfbf1] text-[#134e4a] border-[#5eead4] dark:bg-[#0f3331] dark:text-[#99f6e4] dark:border-[#2dd4bf]/50', cell: 'bg-[#e8fdf9] border-[#5eead4] text-[#134e4a] dark:bg-[#0f3331] dark:border-[#2dd4bf]/55 dark:text-[#99f6e4]' },
+  halogen: { label: 'Halogen', chip: 'bg-[#fef9c3] text-[#713f12] border-[#fde047] dark:bg-[#332a10] dark:text-[#fef08a] dark:border-[#facc15]/50', cell: 'bg-[#fefce8] border-[#fde047] text-[#713f12] dark:bg-[#332a10] dark:border-[#facc15]/55 dark:text-[#fef08a]' },
+  post_transition: { label: 'Post-Transition', chip: 'bg-[#e2e8f0] text-[#1e293b] border-[#cbd5e1] dark:bg-[#222d3e] dark:text-[#e2e8f0] dark:border-[#64748b]/60', cell: 'bg-[#f1f5f9] border-[#cbd5e1] text-[#1e293b] dark:bg-[#222d3e] dark:border-[#64748b]/60 dark:text-[#e2e8f0]' },
+  transition: { label: 'Transition Metal', chip: 'bg-[#fae8ff] text-[#581c87] border-[#e879f9]/60 dark:bg-[#321840] dark:text-[#f0abfc] dark:border-[#d946ef]/50', cell: 'bg-[#fdf4ff] border-[#e879f9]/60 text-[#581c87] dark:bg-[#321840] dark:border-[#d946ef]/55 dark:text-[#f0abfc]' },
+  lanthanide: { label: 'Lanthanide', chip: 'bg-[#fce7f3] text-[#831843] border-[#f9a8d4] dark:bg-[#3a162b] dark:text-[#fbcfe8] dark:border-[#f472b6]/50', cell: 'bg-[#fdf2f8] border-[#f9a8d4] text-[#831843] dark:bg-[#3a162b] dark:border-[#f472b6]/55 dark:text-[#fbcfe8]' },
+  actinide: { label: 'Actinide', chip: 'bg-[#f5ebd7] dark:bg-[#231f17] text-[#641c32] dark:text-[#f4a4b8] border-[#d4af61] dark:border-[#f0c96e]/55', cell: 'bg-[#faf2e3] dark:bg-[#1e1b15] border-[#d4af61] dark:border-[#f0c96e]/55 text-[#641c32] dark:text-[#f4a4b8]' },
 };
 
 // Complete compact 118-element tuple: [z, sym, name, mass, cat, row, col, state, shells, valency]
@@ -209,6 +209,71 @@ const FORMULA_SHEET: FormulaItem[] = [
 
 const FORMULA_SUBJECTS = ['All', 'Saved', 'Physics', 'Chemistry', 'Mathematics', 'Commerce & Econ', 'Grammar'] as const;
 const FORMULA_BOOKMARKS_KEY = 'lumen_formula_bookmarks_v1';
+const QUICK_SYMBOLS = ['Δ', 'θ', '√', '²', '−', 'Σ', 'π'] as const;
+
+const SYMBOL_ALIASES: Record<string, string> = {
+  delta: 'Δ',
+  theta: 'θ',
+  sqrt: '√',
+  pi: 'π',
+  sigma: 'Σ',
+  omega: 'Ω',
+  alpha: 'α',
+  beta: 'β',
+  '^2': '²',
+  '^3': '³',
+  '-': '−',
+};
+
+function expandFormulaQueryTokens(rawQuery: string): string[] {
+  const lower = rawQuery.trim().toLowerCase();
+  if (!lower) return [];
+  const tokens = new Set<string>([lower]);
+  const mapped = SYMBOL_ALIASES[lower];
+  if (mapped) tokens.add(mapped.toLowerCase());
+  Object.entries(SYMBOL_ALIASES).forEach(([alias, sym]) => {
+    if (lower.includes(alias)) {
+      tokens.add(lower.replaceAll(alias, sym).toLowerCase());
+    }
+  });
+  return Array.from(tokens);
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function HighlightedText({ text, query }: { text: string; query: string }) {
+  const tokens = useMemo(() => {
+    const trimmed = query.trim();
+    if (!trimmed) return [];
+    return expandFormulaQueryTokens(trimmed)
+      .filter((t) => t.length > 0)
+      .sort((a, b) => b.length - a.length);
+  }, [query]);
+
+  if (tokens.length === 0) return <>{text}</>;
+
+  const pattern = new RegExp(`(${tokens.map(escapeRegExp).join('|')})`, 'gi');
+  const parts = text.split(pattern);
+
+  return (
+    <>
+      {parts.map((part, idx) =>
+        tokens.some((tok) => tok === part.toLowerCase()) ? (
+          <mark
+            key={idx}
+            className="rounded-sm bg-[#f5df98]/85 px-0.5 text-[#202b43] dark:bg-[#f0c96e]/30 dark:text-[#fef3c7]"
+          >
+            {part}
+          </mark>
+        ) : (
+          <span key={idx}>{part}</span>
+        )
+      )}
+    </>
+  );
+}
 
 function getFormulaId(item: FormulaItem): string {
   return `${item.subject}::${item.title}`;
@@ -249,6 +314,28 @@ export function ReferenceLab({
   const [copiedTitle, setCopiedTitle] = useState<string | null>(null);
   const [bookmarkedIds, setBookmarkedIds] = useState<string[]>(() => loadFormulaBookmarks());
   const hydratedBookmarksRef = useRef<string | null>(null);
+  const formulaSearchRef = useRef<HTMLInputElement | null>(null);
+
+  // Quick keyboard shortcut: "/" or Cmd/Ctrl+K focuses formula search bar
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.tagName === 'SELECT' ||
+        target?.isContentEditable;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        formulaSearchRef.current?.focus();
+      } else if (!isTyping && e.key === '/') {
+        e.preventDefault();
+        formulaSearchRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const bookmarkedSet = useMemo(() => new Set(bookmarkedIds), [bookmarkedIds]);
 
@@ -313,19 +400,31 @@ export function ReferenceLab({
   }, [elSearch, elCategory]);
 
   const filteredFormulas = useMemo(() => {
-    const q = formulaSearch.trim().toLowerCase();
+    const tokens = expandFormulaQueryTokens(formulaSearch);
     return FORMULA_SHEET.filter((item) => {
       if (formulaSubject === 'Saved' && !bookmarkedSet.has(getFormulaId(item))) return false;
       if (formulaSubject !== 'All' && formulaSubject !== 'Saved' && item.subject !== formulaSubject) return false;
-      if (!q) return true;
-      return (
-        item.title.toLowerCase().includes(q) ||
-        item.formula.toLowerCase().includes(q) ||
-        item.note.toLowerCase().includes(q) ||
-        item.subject.toLowerCase().includes(q)
-      );
+      if (tokens.length === 0) return true;
+      const haystack = `${item.title} ${item.formula} ${item.note} ${item.subject}`.toLowerCase();
+      return tokens.some((tok) => haystack.includes(tok));
     });
   }, [formulaSearch, formulaSubject, bookmarkedSet]);
+
+  const handleFormulaSearchChange = (value: string) => {
+    setFormulaSearch(value);
+    if (value.trim().length > 0 && subTab !== 'formulas') {
+      setSubTab('formulas');
+    }
+  };
+
+  const handleAppendSymbol = (symbol: string) => {
+    const next = `${formulaSearch}${symbol}`;
+    setFormulaSearch(next);
+    if (subTab !== 'formulas') {
+      setSubTab('formulas');
+    }
+    formulaSearchRef.current?.focus();
+  };
 
   const handleCopyFormula = async (item: FormulaItem) => {
     try {
@@ -340,38 +439,102 @@ export function ReferenceLab({
 
   return (
     <div className="stagger-rise space-y-5">
-      {/* Sub-tab switch */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rule bg-sheet p-4 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:px-6">
-        <div>
-          <p className="text-xs font-semibold text-[#641c32] uppercase tracking-wide">
-            Offline Reference Desk
-          </p>
-          <h2 className="font-display mt-0.5 text-xl font-bold text-[#202b43]">
-            Interactive Periodic Table &amp; Formula Cheat Sheet
-          </h2>
+      {/* Sub-tab switch & Fast Formula Search Bar */}
+      <div className="space-y-3 rounded-2xl border border-rule bg-sheet p-4 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] uppercase tracking-wide">
+              Offline Reference Desk
+            </p>
+            <h2 className="font-display mt-0.5 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
+              Interactive Periodic Table &amp; Formula Cheat Sheet
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-1 rounded-xl border border-rule bg-paper p-1">
+            <button
+              type="button"
+              onClick={() => setSubTab('periodic')}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                subTab === 'periodic' ? 'bg-[#641c32] text-[#f5ebd7]' : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
+              }`}
+            >
+              <Atom className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Periodic Table (118)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('formulas')}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
+                subTab === 'formulas' ? 'bg-[#641c32] text-[#f5ebd7]' : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
+              }`}
+            >
+              <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Formula Sheet{bookmarkedIds.length > 0 ? ` (${bookmarkedIds.length})` : ''}</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl border border-rule bg-paper p-1">
-          <button
-            type="button"
-            onClick={() => setSubTab('periodic')}
-            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
-              subTab === 'periodic' ? 'bg-[#641c32] text-[#f5ebd7]' : 'text-ink-muted hover:text-[#202b43]'
-            }`}
-          >
-            <Atom className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Periodic Table (118)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('formulas')}
-            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
-              subTab === 'formulas' ? 'bg-[#641c32] text-[#f5ebd7]' : 'text-ink-muted hover:text-[#202b43]'
-            }`}
-          >
-            <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Formula Sheet{bookmarkedIds.length > 0 ? ` (${bookmarkedIds.length})` : ''}</span>
-          </button>
+        {/* Always-accessible fast text-filter bar for formulas by keyword or symbol */}
+        <div className="flex flex-col gap-2.5 border-t border-rule/75 pt-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative flex-1 lg:max-w-lg">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#641c32]/75 dark:text-[#f4a4b8]/75"
+              aria-hidden="true"
+            />
+            <input
+              ref={formulaSearchRef}
+              type="text"
+              value={formulaSearch}
+              onChange={(e) => handleFormulaSearchChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && formulaSearch) {
+                  setFormulaSearch('');
+                }
+              }}
+              aria-label="Fast formula search by keyword or symbol"
+              placeholder="Instant formula search: keyword or symbol (e.g. Ohm, pH, ΔG, θ, √, sin, BEP)..."
+              className="h-10 w-full rounded-xl border border-[#d4af61]/55 bg-paper pl-10 pr-24 text-xs font-medium text-ink placeholder:text-ink-muted/80 focus:border-[#641c32] focus:bg-sheet focus:outline-none focus:ring-2 focus:ring-[#641c32]/15 transition-all"
+            />
+            <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1">
+              {formulaSearch ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormulaSearch('');
+                    formulaSearchRef.current?.focus();
+                  }}
+                  aria-label="Clear formula search"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#f5ebd7] dark:bg-[#231f17] text-[#641c32] dark:text-[#f4a4b8] hover:bg-[#e8d9bc] dark:hover:bg-[#352c1e] cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              ) : (
+                <kbd className="hidden sm:inline-flex items-center rounded-md border border-rule bg-sheet px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-muted">
+                  /
+                </kbd>
+              )}
+              <span className="rounded-md bg-[#faf2e3] dark:bg-[#1e1b15] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#641c32] dark:text-[#f4a4b8] tabular-nums">
+                {filteredFormulas.length}/{FORMULA_SHEET.length}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-semibold text-ink-muted mr-0.5">Symbols:</span>
+            {QUICK_SYMBOLS.map((sym) => (
+              <button
+                key={sym}
+                type="button"
+                onClick={() => handleAppendSymbol(sym)}
+                title={`Filter formulas containing ${sym}`}
+                aria-label={`Insert symbol ${sym} into formula search`}
+                className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-lg border border-rule bg-paper px-2 font-mono text-xs font-bold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/60 dark:hover:border-[#e68ea6]/60 hover:bg-[#faf2e3] dark:hover:bg-[#262118] hover:text-[#641c32] dark:hover:text-[#f4a4b8] transition-colors cursor-pointer"
+              >
+                {sym}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -396,7 +559,7 @@ export function ReferenceLab({
                 onClick={() => setElCategory('all')}
                 className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                   elCategory === 'all'
-                    ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
+                    ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7]'
                     : 'border-rule bg-paper text-ink-muted hover:text-ink'
                 }`}
               >
@@ -418,7 +581,7 @@ export function ReferenceLab({
           </div>
 
           {/* Selected Element Inspector */}
-          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[#d4af61]/55 bg-[#faf2e3]/75 p-4 sm:grid-cols-6 sm:items-center">
+          <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[#d4af61]/55 bg-[#faf2e3]/75 dark:bg-[#1e1b15]/75 p-4 sm:grid-cols-6 sm:items-center">
             <div className={`col-span-2 flex items-center gap-3 sm:col-span-2`}>
               <div className={`flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl border-2 font-display shadow-xs ${CATEGORY_META[selectedEl.cat].cell}`}>
                 <span className="font-mono text-[10px] font-bold leading-none">{selectedEl.z}</span>
@@ -426,10 +589,10 @@ export function ReferenceLab({
                 <span className="font-mono text-[9px] leading-none">{selectedEl.mass}</span>
               </div>
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-[#641c32]">
+                <p className="text-[11px] font-semibold text-[#641c32] dark:text-[#f4a4b8]">
                   {CATEGORY_META[selectedEl.cat].label}
                 </p>
-                <h3 className="font-display truncate text-xl font-bold text-[#202b43]">
+                <h3 className="font-display truncate text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
                   {selectedEl.name}
                 </h3>
                 <p className="text-[11px] text-ink-muted">State at STP: <strong>{selectedEl.state}</strong></p>
@@ -437,15 +600,15 @@ export function ReferenceLab({
             </div>
             <div className="rounded-xl border border-rule bg-sheet px-3 py-2">
               <p className="text-[10px] font-semibold text-ink-muted uppercase">Atomic Mass</p>
-              <p className="font-mono text-sm font-bold text-[#202b43] tabular-nums">{selectedEl.mass} u</p>
+              <p className="font-mono text-sm font-bold text-[#202b43] dark:text-[#f3f0e8] tabular-nums">{selectedEl.mass} u</p>
             </div>
             <div className="rounded-xl border border-rule bg-sheet px-3 py-2">
               <p className="text-[10px] font-semibold text-ink-muted uppercase">Valency / Ox.</p>
-              <p className="font-mono text-sm font-bold text-[#202b43] tabular-nums">{selectedEl.valency}</p>
+              <p className="font-mono text-sm font-bold text-[#202b43] dark:text-[#f3f0e8] tabular-nums">{selectedEl.valency}</p>
             </div>
             <div className="col-span-2 rounded-xl border border-rule bg-sheet px-3 py-2 sm:col-span-2">
               <p className="text-[10px] font-semibold text-ink-muted uppercase">Electron Shells (K, L, M...)</p>
-              <p className="font-mono text-sm font-bold text-[#202b43] tabular-nums">{selectedEl.shells}</p>
+              <p className="font-mono text-sm font-bold text-[#202b43] dark:text-[#f3f0e8] tabular-nums">{selectedEl.shells}</p>
             </div>
           </div>
 
@@ -461,14 +624,14 @@ export function ReferenceLab({
               {/* Lanthanide / Actinide placeholder markers */}
               <div
                 style={{ gridRow: 6, gridColumn: 3 }}
-                className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#f472b6] bg-[#fdf2f8] text-[9px] font-bold text-[#831843]"
+                className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#f472b6] bg-[#fdf2f8] dark:bg-[#3a162b] text-[9px] font-bold text-[#831843] dark:text-[#fbcfe8]"
               >
                 <span>57–71</span>
                 <span>La–Lu</span>
               </div>
               <div
                 style={{ gridRow: 7, gridColumn: 3 }}
-                className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#d4af61] bg-[#faf2e3] text-[9px] font-bold text-[#641c32]"
+                className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#d4af61] bg-[#faf2e3] dark:bg-[#1e1b15] text-[9px] font-bold text-[#641c32] dark:text-[#f4a4b8]"
               >
                 <span>89–103</span>
                 <span>Ac–Lr</span>
@@ -501,7 +664,7 @@ export function ReferenceLab({
         </div>
       ) : (
         <div className="space-y-4 rounded-2xl border border-rule bg-sheet p-4 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               {FORMULA_SUBJECTS.map((subj) => {
                 const isSaved = subj === 'Saved';
@@ -512,10 +675,10 @@ export function ReferenceLab({
                     onClick={() => setFormulaSubject(subj)}
                     className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-3 py-1 text-xs font-semibold cursor-pointer ${
                       formulaSubject === subj
-                        ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
+                        ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7]'
                         : isSaved
-                          ? 'border-[#d4af61]/70 bg-[#faf2e3] text-[#641c32] hover:bg-[#f5ebd7]'
-                          : 'border-rule bg-paper text-ink-muted hover:text-[#202b43]'
+                          ? 'border-[#d4af61]/70 bg-[#faf2e3] dark:bg-[#1e1b15] text-[#641c32] dark:text-[#f4a4b8] hover:bg-[#f5ebd7] dark:hover:bg-[#2b251b]'
+                          : 'border-rule bg-paper text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                     }`}
                   >
                     {isSaved && <Bookmark className="h-3 w-3" aria-hidden="true" />}
@@ -530,38 +693,39 @@ export function ReferenceLab({
                 </span>
               )}
             </div>
-            <div className="relative w-full sm:max-w-xs">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-              <input
-                type="search"
-                value={formulaSearch}
-                onChange={(e) => setFormulaSearch(e.target.value)}
-                placeholder="Search formulas, laws, ratios..."
-                className="h-9 w-full rounded-xl border border-rule bg-paper pl-9 pr-3 text-xs text-ink focus:border-[#641c32] focus:outline-none"
-              />
-            </div>
+            <p className="text-[11px] font-medium text-ink-muted tabular-nums">
+              Showing <strong className="text-[#202b43] dark:text-[#f3f0e8]">{filteredFormulas.length}</strong>{' '}
+              {filteredFormulas.length === 1 ? 'formula' : 'formulas'}
+              {formulaSearch.trim() ? ` for “${formulaSearch.trim()}”` : ''}
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {filteredFormulas.map((item) => {
+          <div
+            key={`${formulaSubject}::${formulaSearch.trim().toLowerCase()}`}
+            className="formula-list-fade grid grid-cols-1 gap-3 md:grid-cols-2"
+          >
+            {filteredFormulas.map((item, idx) => {
               const copied = copiedTitle === item.title;
               const isBookmarked = bookmarkedSet.has(getFormulaId(item));
               return (
                 <div
                   key={`${item.subject}-${item.title}`}
-                  className={`flex flex-col justify-between rounded-xl border p-4 transition-colors ${
+                  style={{ '--fc-fade-delay': `${Math.min(idx * 24, 180)}ms` } as React.CSSProperties}
+                  className={`formula-card-fade flex flex-col justify-between rounded-xl border p-4 transition-colors ${
                     isBookmarked
-                      ? 'border-[#d4af61] bg-[#faf2e3]/45'
+                      ? 'border-[#d4af61] bg-[#faf2e3]/45 dark:bg-[#1e1b15]/45'
                       : 'border-rule bg-paper/55'
                   }`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-[10px] font-bold tracking-wide text-[#641c32] uppercase">
+                        <p className="text-[10px] font-bold tracking-wide text-[#641c32] dark:text-[#f4a4b8] uppercase">
                           {item.subject}
                         </p>
-                        <h3 className="font-display text-sm font-bold text-[#202b43]">{item.title}</h3>
+                        <h3 className="font-display text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
+                          <HighlightedText text={item.title} query={formulaSearch} />
+                        </h3>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         <button
@@ -571,8 +735,8 @@ export function ReferenceLab({
                           aria-pressed={isBookmarked}
                           className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
                             isBookmarked
-                              ? 'border-[#d4af61] bg-[#f8efd6] text-[#641c32]'
-                              : 'border-rule bg-sheet text-ink-muted hover:border-[#641c32]/50 hover:text-[#641c32]'
+                              ? 'border-[#d4af61] bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]'
+                              : 'border-rule bg-sheet text-ink-muted hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:text-[#641c32] dark:hover:text-[#f4a4b8]'
                           }`}
                         >
                           <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? 'fill-[#d4af61]' : ''}`} aria-hidden="true" />
@@ -581,27 +745,41 @@ export function ReferenceLab({
                           type="button"
                           onClick={() => void handleCopyFormula(item)}
                           aria-label={`Copy ${item.title}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 hover:text-[#641c32] cursor-pointer"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                         >
                           {copied ? <Check className="h-3.5 w-3.5 text-emerald-ok" /> : <Copy className="h-3.5 w-3.5" />}
                         </button>
                       </div>
                     </div>
-                    <p className="mt-2 rounded-lg border border-[#d4af61]/40 bg-sheet px-3 py-2 font-mono text-xs font-semibold text-[#202b43]">
-                      {item.formula}
+                    <p className="mt-2 rounded-lg border border-[#d4af61]/40 bg-sheet px-3 py-2 font-mono text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
+                      <HighlightedText text={item.formula} query={formulaSearch} />
                     </p>
                   </div>
-                  <p className="mt-2 text-[11px] text-ink-muted">{item.note}</p>
+                  <p className="mt-2 text-[11px] text-ink-muted">
+                    <HighlightedText text={item.note} query={formulaSearch} />
+                  </p>
                 </div>
               );
             })}
           </div>
           {filteredFormulas.length === 0 && (
-            <p className="py-8 text-center text-xs text-ink-muted">
-              {formulaSubject === 'Saved'
-                ? 'No bookmarked formulas yet. Tap the bookmark icon on any formula to save it here.'
-                : 'No formulas matched your search. Try another keyword or switch to All subjects.'}
-            </p>
+            <div className="formula-list-fade py-8 text-center">
+              <p className="text-xs text-ink-muted">
+                {formulaSubject === 'Saved'
+                  ? 'No bookmarked formulas match. Tap the bookmark icon on any formula to save it here.'
+                  : 'No formulas matched your search. Try another keyword, symbol, or switch to All subjects.'}
+              </p>
+              {formulaSearch.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setFormulaSearch('')}
+                  className="mt-3 inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-rule bg-paper px-3 py-1 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Clear Search</span>
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}

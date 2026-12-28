@@ -30,6 +30,7 @@ import {
   computeStudyStreak,
   getTodayIsoDate,
 } from '../lib/storage';
+import { useTheme } from '../lib/theme';
 
 interface WeaknessDetectorViewProps {
   savedSets: StudySet[];
@@ -62,6 +63,9 @@ function ProgressRing({
   stroke?: number;
   color?: string;
 }) {
+  const [theme] = useTheme();
+  const isDark = theme === 'dark';
+  const resolvedColor = isDark && color === '#641c32' ? '#f29eb3' : color;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.max(0, Math.min(100, value));
@@ -84,7 +88,7 @@ function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#e8dcc8"
+          stroke={isDark ? '#2e374b' : '#e8dcc8'}
           strokeWidth={stroke}
         />
         <circle
@@ -92,7 +96,7 @@ function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke={color}
+          stroke={resolvedColor}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -100,7 +104,7 @@ function ProgressRing({
           className="transition-all duration-700 ease-out"
         />
       </svg>
-      <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-sm font-bold text-[#202b43] tabular-nums">
+      <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-sm font-bold text-[#202b43] dark:text-[#f3f0e8] tabular-nums">
         {clamped}%
       </span>
     </div>
@@ -412,9 +416,9 @@ export function WeaknessDetectorView({
   }
 
   const heatColor = (pct: number) => {
-    if (pct >= 80) return 'border-emerald-ok/40 bg-emerald-soft text-emerald-950';
-    if (pct >= 55) return 'border-[#d4af61]/60 bg-[#f8efd6] text-[#5c4212]';
-    return 'border-coral-err/40 bg-coral-soft text-red-950';
+    if (pct >= 80) return 'border-emerald-ok/40 bg-emerald-soft text-emerald-950 dark:text-emerald-200';
+    if (pct >= 55) return 'border-[#d4af61]/60 bg-[#f8efd6] dark:bg-[#272013] text-[#5c4212]';
+    return 'border-coral-err/40 bg-coral-soft text-red-950 dark:text-red-200';
   };
 
   const progressOverviewBlock = showFullProgress ? (
@@ -474,8 +478,8 @@ export function WeaknessDetectorView({
         <div className="flex items-center gap-4 sm:gap-5 rounded-2xl border border-rule bg-sheet p-5 lg:col-span-4">
           <ProgressRing value={chapterMasteryAvg} />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-[#641c32]">Chapter Mastery</p>
-            <p className="font-display mt-0.5 text-lg font-bold text-[#202b43]">
+            <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">Chapter Mastery</p>
+            <p className="font-display mt-0.5 text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
               {masteryValues.length > 0
                 ? `${masteryValues.length} assessed ${masteryValues.length === 1 ? 'chapter' : 'chapters'}`
                 : 'No quizzes yet'}
@@ -486,18 +490,18 @@ export function WeaknessDetectorView({
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-[#d4af61]/45 bg-[#f5ebd7]/55 p-5 lg:col-span-4">
+        <div className="flex flex-col justify-between rounded-2xl border border-[#d4af61]/45 bg-[#f5ebd7]/55 dark:bg-[#231f17]/55 p-5 lg:col-span-4">
           <div>
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#641c32]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
               <Target className="h-4 w-4" aria-hidden="true" />
               <span>Daily Challenge</span>
             </div>
-            <p className="mt-1.5 text-sm font-bold text-[#202b43]">
+            <p className="mt-1.5 text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
               {challengeDoneToday
                 ? 'Daily challenge completed today!'
                 : 'Review 1 chapter quiz or 3 flashcards today'}
             </p>
-            <p className="mt-1 text-xs text-[#202b43]/75">
+            <p className="mt-1 text-xs text-[#202b43]/75 dark:text-[#d5dbe7]">
               {challengeDoneToday
                 ? 'Your study streak is updated for today.'
                 : 'Consistent short recall sessions lock textbook facts into memory.'}
@@ -533,13 +537,13 @@ export function WeaknessDetectorView({
         </div>
 
         <div className="rounded-2xl border border-rule bg-sheet p-5 lg:col-span-4">
-          <p className="text-xs font-semibold text-[#641c32]">Revision Recommendations</p>
+          <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">Revision Recommendations</p>
           {realWeakRecommendations.length > 0 ? (
             <ul className="mt-2.5 space-y-2">
               {realWeakRecommendations.slice(0, 3).map((rec) => (
                 <li key={rec.set.id} className="flex items-center justify-between gap-2 text-xs">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-[#202b43]">
+                    <p className="truncate font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                       {rec.set.topic || formatSubjectLabel(rec.set.subject)}
                     </p>
                     <p className="text-[11px] text-coral-err">{rec.reason}</p>
@@ -548,7 +552,7 @@ export function WeaknessDetectorView({
                     <button
                       type="button"
                       onClick={() => onOpenStudySet(rec.set)}
-                      className="shrink-0 font-semibold text-[#641c32] hover:underline cursor-pointer"
+                      className="shrink-0 font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:underline cursor-pointer"
                     >
                       Review
                     </button>
@@ -572,8 +576,8 @@ export function WeaknessDetectorView({
       <section className="stagger-rise space-y-6">
         {progressOverviewBlock}
         <div className="rounded-2xl border border-rule bg-sheet p-8 text-center sm:p-12">
-          <Activity className="mx-auto h-10 w-10 text-[#641c32]" aria-hidden="true" />
-          <h2 className="font-display mt-3 text-2xl font-bold text-[#202b43]">
+          <Activity className="mx-auto h-10 w-10 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
+          <h2 className="font-display mt-3 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
             {showFullProgress ? 'Concept Mastery & Weakness Analysis' : 'Weakness Check'}
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-ink-muted">
@@ -612,10 +616,10 @@ export function WeaknessDetectorView({
       <div className="rounded-2xl border border-[#d4af61]/45 bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-[#641c32]">
+            <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
               Real Performance Analytics · {analytics.concepts.length} tracked concepts
             </p>
-            <h2 className="font-display mt-0.5 text-2xl font-bold text-[#202b43]">
+            <h2 className="font-display mt-0.5 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
               {showFullProgress ? 'Concept Mastery & Weakness Analysis' : 'Weakness Check'}
             </h2>
           </div>
@@ -623,7 +627,7 @@ export function WeaknessDetectorView({
           <div className="flex flex-wrap items-center gap-3">
             {analytics.overallMastery !== null && (
               <div className="text-right">
-                <p className="font-mono text-2xl font-bold text-[#202b43] tabular-nums">
+                <p className="font-mono text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8] tabular-nums">
                   {analytics.overallMastery}%
                 </p>
                 <p className="text-[11px] text-ink-muted">Average mastery</p>
@@ -698,8 +702,8 @@ export function WeaknessDetectorView({
         {/* Improvement Over Time & Recurring Mistakes */}
         <div className="mt-6 grid grid-cols-1 gap-5 border-t border-rule pt-5 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#202b43]">
-              <TrendingUp className="h-4 w-4 text-[#641c32]" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
+              <TrendingUp className="h-4 w-4 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
               <span>Quiz Accuracy Trend</span>
             </div>
             {analytics.timeline.length > 0 ? (
@@ -729,7 +733,7 @@ export function WeaknessDetectorView({
           </div>
 
           <div className="lg:col-span-6">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#202b43]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
               <AlertCircle className="h-4 w-4 text-coral-err" aria-hidden="true" />
               <span>Recent Missed Questions</span>
             </div>
@@ -738,7 +742,7 @@ export function WeaknessDetectorView({
                 {analytics.missedQuestions.slice(0, 4).map((m, idx) => (
                   <li
                     key={idx}
-                    className="rounded-lg border border-coral-err/25 bg-coral-soft/60 px-3 py-2 text-xs text-red-950"
+                    className="rounded-lg border border-coral-err/25 bg-coral-soft/60 px-3 py-2 text-xs text-red-950 dark:text-red-200"
                   >
                     <span className="font-semibold">{m.subject}:</span> {m.text}
                   </li>
@@ -755,28 +759,28 @@ export function WeaknessDetectorView({
 
       {/* Personalized Revision Recommendations & Targeted Practice MCQs */}
       {practiceData && (
-        <div className="rounded-2xl border border-[#d4af61]/45 bg-[#f5ebd7]/45 p-5 sm:p-7 space-y-5">
+        <div className="rounded-2xl border border-[#d4af61]/45 bg-[#f5ebd7]/45 dark:bg-[#231f17]/45 p-5 sm:p-7 space-y-5">
           <div>
-            <p className="text-xs font-semibold text-[#641c32]">
+            <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
               Personalized Revision Plan · {targetPracticeSet?.topic || targetPracticeSet?.subject}
             </p>
-            <h3 className="font-display mt-0.5 text-xl font-bold text-[#202b43]">
+            <h3 className="font-display mt-0.5 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
               Recommended Next Steps
             </h3>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {practiceData.recommendations.map((rec, idx) => (
                 <div key={idx} className="rounded-xl border border-rule bg-sheet p-4">
-                  <p className="text-xs font-bold text-[#641c32]">
+                  <p className="text-xs font-bold text-[#641c32] dark:text-[#f4a4b8]">
                     {rec.concept} · {rec.priority === 'high' ? 'High Priority' : 'Focus Area'}
                   </p>
-                  <p className="mt-1 text-sm leading-relaxed text-[#202b43]/85">{rec.advice}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[#202b43]/85 dark:text-[#eef0f6]">{rec.advice}</p>
                 </div>
               ))}
             </div>
           </div>
 
           <div className="border-t border-rule pt-5">
-            <h3 className="font-display text-lg font-bold text-[#202b43]">
+            <h3 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
               Targeted Drill Questions
             </h3>
             <div className="mt-3 space-y-4">
@@ -786,8 +790,8 @@ export function WeaknessDetectorView({
                 const isCorrect = picked === q.correctOption;
                 return (
                   <div key={q.id} className="rounded-xl border border-rule bg-sheet p-4">
-                    <p className="text-sm font-semibold text-[#202b43]">
-                      <span className="mr-2 font-mono text-xs text-[#641c32]">D{qIdx + 1}.</span>
+                    <p className="text-sm font-semibold text-[#202b43] dark:text-[#f3f0e8]">
+                      <span className="mr-2 font-mono text-xs text-[#641c32] dark:text-[#f4a4b8]">D{qIdx + 1}.</span>
                       {q.question}
                     </p>
                     <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -795,10 +799,10 @@ export function WeaknessDetectorView({
                         const key = OPTION_KEYS[oIdx];
                         const right = key === q.correctOption;
                         const chosen = picked === key;
-                        let cls = 'border-rule bg-paper text-ink hover:border-[#641c32]/40 cursor-pointer';
+                        let cls = 'border-rule bg-paper text-ink hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 cursor-pointer';
                         if (isAnswered) {
-                          if (right) cls = 'border-emerald-ok bg-emerald-soft text-emerald-950';
-                          else if (chosen) cls = 'border-coral-err bg-coral-soft text-red-950';
+                          if (right) cls = 'border-emerald-ok bg-emerald-soft text-emerald-950 dark:text-emerald-200';
+                          else if (chosen) cls = 'border-coral-err bg-coral-soft text-red-950 dark:text-red-200';
                           else cls = 'border-rule/60 bg-sheet text-ink-muted';
                         }
                         return (
@@ -841,7 +845,7 @@ export function WeaknessDetectorView({
         <div className="rounded-2xl border border-[#d4af61]/45 bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule/80 pb-4">
             <div>
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641c32]">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
                 <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Mistake Notebook · {unresolvedMistakeCount} to review</span>
                 {cloudSynced && (
@@ -851,7 +855,7 @@ export function WeaknessDetectorView({
                   </span>
                 )}
               </p>
-              <h3 className="font-display mt-0.5 text-xl font-bold text-[#202b43]">
+              <h3 className="font-display mt-0.5 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 Re-Attempt Missed Questions
               </h3>
               <p className="mt-1 text-xs text-ink-muted">
@@ -883,7 +887,7 @@ export function WeaknessDetectorView({
                     setIsExportingRevisionPdf(false);
                   }
                 }}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#d4af61]/70 bg-[#faf2e3] px-3 py-1.5 text-xs font-semibold text-[#641c32] hover:bg-[#f5ebd7] disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#d4af61]/70 bg-[#faf2e3] dark:bg-[#1e1b15] px-3 py-1.5 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:bg-[#f5ebd7] dark:hover:bg-[#2b251b] disabled:opacity-60 cursor-pointer"
               >
                 {isExportingRevisionPdf ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -896,7 +900,7 @@ export function WeaknessDetectorView({
                 value={mistakeSubjectFilter}
                 onChange={(e) => setMistakeSubjectFilter(e.target.value)}
                 aria-label="Filter mistakes by subject"
-                className="min-h-[36px] rounded-lg border border-rule bg-paper px-2.5 py-1.5 text-xs font-semibold text-[#202b43] focus:border-[#641c32] focus:outline-none"
+                className="min-h-[36px] rounded-lg border border-rule bg-paper px-2.5 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] focus:border-[#641c32] focus:outline-none"
               >
                 <option value="ALL">All subjects ({mistakeNotebook.items.length})</option>
                 {mistakeNotebook.subjects.map((sub) => (
@@ -910,8 +914,8 @@ export function WeaknessDetectorView({
                 onClick={() => setShowResolvedMistakes((v) => !v)}
                 className={`inline-flex min-h-[36px] items-center rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                   showResolvedMistakes
-                    ? 'border-emerald-ok bg-emerald-soft text-emerald-950'
-                    : 'border-rule bg-paper text-[#202b43] hover:border-[#641c32]/40'
+                    ? 'border-emerald-ok bg-emerald-soft text-emerald-950 dark:text-emerald-200'
+                    : 'border-rule bg-paper text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40'
                 }`}
               >
                 {showResolvedMistakes ? 'Showing Resolved' : 'Show Resolved'}
@@ -920,7 +924,7 @@ export function WeaknessDetectorView({
           </div>
 
           {filteredMistakes.length === 0 ? (
-            <p className="mt-4 rounded-xl border border-emerald-ok/35 bg-emerald-soft/60 px-4 py-3 text-xs font-semibold text-emerald-950">
+            <p className="mt-4 rounded-xl border border-emerald-ok/35 bg-emerald-soft/60 px-4 py-3 text-xs font-semibold text-emerald-950 dark:text-emerald-200">
               All missed questions in this filter are marked resolved. Toggle &ldquo;Show Resolved&rdquo; to review them again.
             </p>
           ) : (
@@ -939,11 +943,11 @@ export function WeaknessDetectorView({
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <p className="text-[11px] font-semibold text-[#641c32]">
+                        <p className="text-[11px] font-semibold text-[#641c32] dark:text-[#f4a4b8]">
                           {item.subject} · {item.concept} · Missed {item.misses}×
                           {item.lastPicked ? ` · Last picked ${item.lastPicked}` : ''}
                         </p>
-                        <p className="mt-1 text-sm font-semibold text-[#202b43]">{item.question}</p>
+                        <p className="mt-1 text-sm font-semibold text-[#202b43] dark:text-[#f3f0e8]">{item.question}</p>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         {isAnswered && (
@@ -956,7 +960,7 @@ export function WeaknessDetectorView({
                                 return next;
                               })
                             }
-                            className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[11px] font-semibold text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
+                            className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[11px] font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 cursor-pointer"
                           >
                             <RotateCcw className="h-3 w-3" aria-hidden="true" />
                             <span>Re-attempt</span>
@@ -967,8 +971,8 @@ export function WeaknessDetectorView({
                           onClick={() => toggleResolvedMistake(item.key)}
                           className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                             isResolved
-                              ? 'border-rule bg-sheet text-ink-muted hover:text-[#202b43]'
-                              : 'border-emerald-ok/40 bg-emerald-soft text-emerald-950 hover:bg-emerald-100'
+                              ? 'border-rule bg-sheet text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
+                              : 'border-emerald-ok/40 bg-emerald-soft text-emerald-950 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-[#13382e]'
                           }`}
                         >
                           <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
@@ -984,10 +988,10 @@ export function WeaknessDetectorView({
                           const right = optKey === item.correctOption;
                           const chosen = picked === optKey;
                           let cls =
-                            'border-rule bg-sheet text-ink hover:border-[#641c32]/45 cursor-pointer';
+                            'border-rule bg-sheet text-ink hover:border-[#641c32]/45 dark:hover:border-[#e68ea6]/45 cursor-pointer';
                           if (isAnswered) {
-                            if (right) cls = 'border-emerald-ok bg-emerald-soft text-emerald-950';
-                            else if (chosen) cls = 'border-coral-err bg-coral-soft text-red-950';
+                            if (right) cls = 'border-emerald-ok bg-emerald-soft text-emerald-950 dark:text-emerald-200';
+                            else if (chosen) cls = 'border-coral-err bg-coral-soft text-red-950 dark:text-red-200';
                             else cls = 'border-rule/60 bg-sheet/70 text-ink-muted';
                           }
                           return (
@@ -1008,7 +1012,7 @@ export function WeaknessDetectorView({
                       </div>
                     ) : (
                       <p className="mt-2.5 text-xs text-ink-muted">
-                        Correct answer key: <span className="font-mono font-bold text-[#202b43]">{item.correctOption}</span> (original choices were replaced when quiz was regenerated).
+                        Correct answer key: <span className="font-mono font-bold text-[#202b43] dark:text-[#f3f0e8]">{item.correctOption}</span> (original choices were replaced when quiz was regenerated).
                       </p>
                     )}
 

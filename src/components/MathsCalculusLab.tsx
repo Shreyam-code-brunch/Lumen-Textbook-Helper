@@ -198,17 +198,17 @@ export function MathsCalculusLab({
       <section className="rounded-2xl border border-rule bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule/80 pb-4">
           <div>
-            <p className="text-xs font-semibold text-[#641c32]">
+            <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
               Mathematics & Calculus Lab · {LANGUAGE_MAP[language].shortLabel}
             </p>
-            <h2 className="font-display mt-0.5 text-xl font-bold text-[#202b43] sm:text-2xl">
+            <h2 className="font-display mt-0.5 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8] sm:text-2xl">
               Limits, Continuity, Calculus & Complex Integration
             </h2>
-            <p className="mt-1 max-w-2xl text-xs text-[#202b43]/75">
+            <p className="mt-1 max-w-2xl text-xs text-[#202b43]/75 dark:text-[#d5dbe7]">
               Solve limits (LHL/RHL, L’Hôpital), continuity & differentiability (holes, jumps, corners, asymptotes), complex contour integrals, derivatives, definite integrals, ODEs, and vectors with an exact diagram placed sideways to your solution.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af61]/70 bg-[#f8efd6] px-2.5 py-1 text-[11px] font-semibold text-[#641c32]">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af61]/70 bg-[#f8efd6] dark:bg-[#272013] px-2.5 py-1 text-[11px] font-semibold text-[#641c32] dark:text-[#f4a4b8]">
             <Sigma className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Side-by-Side Solution & Plot</span>
           </span>
@@ -216,7 +216,7 @@ export function MathsCalculusLab({
 
         {/* Chapter Switcher */}
         <div className="mt-4">
-          <p className="text-xs font-semibold text-[#202b43]">Select Chapter / Topic</p>
+          <p className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">Select Chapter / Topic</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {MATHS_CHAPTERS.map((ch) => {
               const active = chapter === ch.id;
@@ -227,8 +227,8 @@ export function MathsCalculusLab({
                   onClick={() => setChapter(ch.id)}
                   className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                     active
-                      ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7] shadow-xs'
-                      : 'border-rule bg-paper/60 text-[#202b43] hover:border-[#d4af61]'
+                      ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7] shadow-xs'
+                      : 'border-rule bg-paper/60 text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                   }`}
                 >
                   {ch.label}
@@ -254,7 +254,7 @@ export function MathsCalculusLab({
                   setError(null);
                   setGuardNotice(null);
                 }}
-                className="min-h-[32px] rounded-lg border border-rule bg-paper/70 px-2.5 py-1 text-[11px] font-semibold text-[#202b43] transition-colors hover:border-[#641c32]/45 hover:text-[#641c32] cursor-pointer"
+                className="min-h-[32px] rounded-lg border border-rule bg-paper/70 px-2.5 py-1 text-[11px] font-semibold text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#641c32]/45 dark:hover:border-[#e68ea6]/45 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
               >
                 {preset.label}
               </button>
@@ -279,14 +279,14 @@ export function MathsCalculusLab({
         </div>
 
         {/* Question Input */}
-        <label className="mt-3 block text-xs font-semibold text-[#202b43]">
+        <label className="mt-3 block text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
           <span>Problem Statement</span>
           <textarea
             rows={4}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="e.g. Check continuity of f(x) = { x²+1 for x<2; 3 for x=2; 2x+1 for x>2 } at x=2, evaluate lim_{x→0} sin(x)/x, or solve ∮_C (e^z/(z-1)) dz around |z|=2..."
-            className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] p-3 font-mono text-xs leading-relaxed text-[#202b43] focus:border-[#641c32] focus:outline-none sm:text-sm"
+            className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] dark:bg-[#131823] p-3 font-mono text-xs leading-relaxed text-[#202b43] dark:text-[#f3f0e8] focus:border-[#641c32] focus:outline-none sm:text-sm"
           />
         </label>
 
@@ -299,7 +299,7 @@ export function MathsCalculusLab({
               setError(null);
               setGuardNotice(null);
             }}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper/70 px-3.5 py-1.5 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper/70 px-3.5 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Clear</span>
@@ -339,7 +339,7 @@ export function MathsCalculusLab({
           </div>
         ) : (
           error && (
-            <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-900">
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 dark:bg-[#311418] px-3.5 py-2.5 text-xs text-red-900 dark:text-red-200">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{error}</span>
             </div>
@@ -352,8 +352,8 @@ export function MathsCalculusLab({
         <section className="stagger-rise space-y-5 rounded-2xl border border-rule bg-sheet p-5 shadow-[0_12px_36px_-18px_rgba(32,43,67,0.2)] sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule/80 pb-4">
             <div>
-              <p className="text-xs font-semibold text-[#641c32]">{result.chapter}</p>
-              <h3 className="font-display mt-0.5 text-2xl font-bold text-[#202b43]">
+              <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">{result.chapter}</p>
+              <h3 className="font-display mt-0.5 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 {result.title}
               </h3>
             </div>
@@ -365,7 +365,7 @@ export function MathsCalculusLab({
                     `Can you give me one more practice problem similar to "${result.title}" (${result.chapter}) and hint at how to set up the diagram?`
                   )
                 }
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#d4af61] bg-[#f8efd6] px-3 py-1.5 text-xs font-semibold text-[#641c32] hover:bg-[#f1e1b5] cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#d4af61] bg-[#f8efd6] dark:bg-[#272013] px-3 py-1.5 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:bg-[#f1e1b5] cursor-pointer"
               >
                 <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Practice Similar Problem</span>
@@ -378,11 +378,11 @@ export function MathsCalculusLab({
             {/* LEFT: Answer, Key Results, Formulas, Derivation, Exam Tips */}
             <div className="space-y-4 lg:col-span-7">
               {/* Final Answer Banner */}
-              <div className="rounded-xl border border-[#641c32]/30 bg-[#f8efd6]/65 px-4 py-3.5">
-                <p className="text-[11px] font-bold tracking-wide text-[#641c32] uppercase">
+              <div className="rounded-xl border border-[#641c32]/30 dark:border-[#d9708e]/30 bg-[#f8efd6]/65 dark:bg-[#272013]/65 px-4 py-3.5">
+                <p className="text-[11px] font-bold tracking-wide text-[#641c32] dark:text-[#f4a4b8] uppercase">
                   Final Answer
                 </p>
-                <p className="mt-1 font-mono text-sm font-bold leading-relaxed text-[#202b43] tabular-nums sm:text-base">
+                <p className="mt-1 font-mono text-sm font-bold leading-relaxed text-[#202b43] dark:text-[#f3f0e8] tabular-nums sm:text-base">
                   {result.finalAnswer}
                 </p>
               </div>
@@ -393,12 +393,12 @@ export function MathsCalculusLab({
                   {result.results.map((item, idx) => (
                     <div key={idx} className="rounded-xl border border-rule bg-paper/65 px-3.5 py-2.5">
                       <p className="text-[11px] text-ink-muted">{item.label}</p>
-                      <p className="mt-0.5 font-mono text-sm font-bold text-[#202b43] tabular-nums">
+                      <p className="mt-0.5 font-mono text-sm font-bold text-[#202b43] dark:text-[#f3f0e8] tabular-nums">
                         {item.value}
                         {item.unit ? ` ${item.unit}` : ''}
                       </p>
                       {item.formula && (
-                        <p className="mt-0.5 font-mono text-[10.5px] text-[#641c32]">
+                        <p className="mt-0.5 font-mono text-[10.5px] text-[#641c32] dark:text-[#f4a4b8]">
                           {item.formula}
                         </p>
                       )}
@@ -410,14 +410,14 @@ export function MathsCalculusLab({
               {/* Key Formulas */}
               {result.formulasUsed.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 border-t border-rule/80 pt-3 text-xs">
-                  <span className="inline-flex items-center gap-1 font-semibold text-[#202b43]">
-                    <BookOpen className="h-3.5 w-3.5 text-[#641c32]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#202b43] dark:text-[#f3f0e8]">
+                    <BookOpen className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
                     <span>Formulas Used:</span>
                   </span>
                   {result.formulasUsed.map((eq, idx) => (
                     <span
                       key={idx}
-                      className="rounded-md border border-rule bg-paper/70 px-2.5 py-1 font-mono text-[11px] text-[#641c32]"
+                      className="rounded-md border border-rule bg-paper/70 px-2.5 py-1 font-mono text-[11px] text-[#641c32] dark:text-[#f4a4b8]"
                     >
                       {eq}
                     </span>
@@ -428,7 +428,7 @@ export function MathsCalculusLab({
               {/* Step-by-Step Derivation */}
               {result.steps.length > 0 && (
                 <div className="space-y-2.5 pt-1">
-                  <h4 className="font-display text-base font-bold text-[#202b43]">
+                  <h4 className="font-display text-base font-bold text-[#202b43] dark:text-[#f3f0e8]">
                     Step-by-Step Solution
                   </h4>
                   <div className="space-y-2">
@@ -437,15 +437,15 @@ export function MathsCalculusLab({
                         key={idx}
                         className="rounded-xl border border-rule bg-paper/45 px-4 py-3 text-sm"
                       >
-                        <p className="text-xs font-bold text-[#641c32]">
+                        <p className="text-xs font-bold text-[#641c32] dark:text-[#f4a4b8]">
                           Step {st.stepNumber || idx + 1} · {st.title}
                         </p>
                         {st.expression && (
-                          <p className="mt-1 rounded-md bg-sheet/80 px-2.5 py-1 font-mono text-xs font-semibold text-[#202b43]">
+                          <p className="mt-1 rounded-md bg-sheet/80 px-2.5 py-1 font-mono text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                             {st.expression}
                           </p>
                         )}
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#202b43]/85">
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#202b43]/85 dark:text-[#eef0f6]">
                           {st.explanation}
                         </p>
                       </div>
@@ -457,14 +457,14 @@ export function MathsCalculusLab({
               {/* Exam Tips */}
               {result.examTips.length > 0 && (
                 <div className="rounded-xl border border-[#d4af61]/70 bg-[#fdf6e7] px-4 py-3">
-                  <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#641c32]">
-                    <Lightbulb className="h-3.5 w-3.5 text-[#9c7426]" aria-hidden="true" />
+                  <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#641c32] dark:text-[#f4a4b8]">
+                    <Lightbulb className="h-3.5 w-3.5 text-[#9c7426] dark:text-[#f0c96e]" aria-hidden="true" />
                     <span>Exam & Method Tips</span>
                   </p>
-                  <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-[#202b43]/85">
+                  <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-[#202b43]/85 dark:text-[#eef0f6]">
                     {result.examTips.map((tip, idx) => (
                       <li key={idx} className="flex gap-2">
-                        <span className="font-bold text-[#9c7426]">•</span>
+                        <span className="font-bold text-[#9c7426] dark:text-[#f0c96e]">•</span>
                         <span>{tip}</span>
                       </li>
                     ))}

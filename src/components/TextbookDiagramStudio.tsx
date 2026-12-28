@@ -2890,11 +2890,11 @@ export function TextbookDiagramStudio({
           disabled={zoomLevel >= MAX_ZOOM - 0.02}
           aria-label="Zoom in diagram"
           title="Zoom in"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 hover:text-[#641c32] disabled:opacity-40 cursor-pointer"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:text-[#641c32] dark:hover:text-[#f4a4b8] disabled:opacity-40 cursor-pointer"
         >
           <ZoomIn className="h-3.5 w-3.5" />
         </button>
-        <span className="min-w-[46px] text-center font-mono text-[11px] font-bold tabular-nums text-[#202b43]">
+        <span className="min-w-[46px] text-center font-mono text-[11px] font-bold tabular-nums text-[#202b43] dark:text-[#f3f0e8]">
           {Math.round(zoomLevel * 100)}%
         </span>
         <button
@@ -2903,7 +2903,7 @@ export function TextbookDiagramStudio({
           disabled={zoomLevel <= MIN_ZOOM + 0.02}
           aria-label="Zoom out diagram"
           title="Zoom out"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 hover:text-[#641c32] disabled:opacity-40 cursor-pointer"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:text-[#641c32] dark:hover:text-[#f4a4b8] disabled:opacity-40 cursor-pointer"
         >
           <ZoomOut className="h-3.5 w-3.5" />
         </button>
@@ -2916,7 +2916,7 @@ export function TextbookDiagramStudio({
             onClick={() => panDiagramBy(-0.22, 0)}
             aria-label="Move view left"
             title="Pan left"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 hover:text-[#641c32] cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
           </button>
@@ -2925,7 +2925,7 @@ export function TextbookDiagramStudio({
             onClick={() => panDiagramBy(0, -0.22)}
             aria-label="Move view up"
             title="Pan up"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 hover:text-[#641c32] cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
           >
             <ArrowUp className="h-3.5 w-3.5" />
           </button>
@@ -2934,7 +2934,7 @@ export function TextbookDiagramStudio({
             onClick={() => panDiagramBy(0, 0.22)}
             aria-label="Move view down"
             title="Pan down"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 hover:text-[#641c32] cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
           >
             <ArrowDown className="h-3.5 w-3.5" />
           </button>
@@ -2943,7 +2943,7 @@ export function TextbookDiagramStudio({
             onClick={() => panDiagramBy(0.22, 0)}
             aria-label="Move view right"
             title="Pan right"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 hover:text-[#641c32] cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
           >
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -2953,7 +2953,7 @@ export function TextbookDiagramStudio({
           <button
             type="button"
             onClick={resetDiagramView}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#641c32]/35 bg-[#f8efd6] px-2.5 text-[11px] font-semibold text-[#641c32] hover:bg-[#f2e4c2] cursor-pointer"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#641c32]/35 dark:border-[#d9708e]/35 bg-[#f8efd6] dark:bg-[#272013] px-2.5 text-[11px] font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:bg-[#f2e4c2] cursor-pointer"
           >
             <RotateCcw className="h-3 w-3" />
             <span>Reset</span>
@@ -2963,16 +2963,16 @@ export function TextbookDiagramStudio({
 
       <div className="flex items-center gap-2">
         <span className="hidden items-center gap-1 text-[11px] font-medium text-ink-muted md:inline-flex">
-          <Move className="h-3 w-3 text-[#641c32]" />
+          <Move className="h-3 w-3 text-[#641c32] dark:text-[#f4a4b8]" />
           <span>Drag to move · Scroll or pinch to zoom</span>
         </span>
         {!fullscreen && (
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-rule bg-sheet px-2.5 text-[11px] font-semibold text-[#202b43] hover:border-[#641c32]/50 hover:text-[#641c32] cursor-pointer"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-rule bg-sheet px-2.5 text-[11px] font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
           >
-            <Maximize2 className="h-3.5 w-3.5 text-[#641c32]" />
+            <Maximize2 className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" />
             <span>Expand</span>
           </button>
         )}
@@ -3155,10 +3155,10 @@ export function TextbookDiagramStudio({
       <div className="rounded-2xl border border-rule bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule/80 pb-4">
           <div>
-            <p className="text-xs font-semibold text-[#641c32]">
+            <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
               All-Subject Textbook Diagram Studio (Study Topics Only) · {LANGUAGE_MAP[language].shortLabel}
             </p>
-            <h2 className="font-display mt-0.5 text-xl font-bold text-[#202b43]">
+            <h2 className="font-display mt-0.5 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
               Labeled Diagrams for Every Subject
             </h2>
             <p className="mt-1 text-xs text-ink-muted">
@@ -3172,7 +3172,7 @@ export function TextbookDiagramStudio({
                 type="button"
                 disabled={isGenerating}
                 onClick={() => void handleGenerateCustom(ex)}
-                className="min-h-[30px] rounded-lg border border-rule bg-paper/70 px-2.5 py-1 text-[11px] font-semibold text-[#202b43] hover:border-[#641c32]/45 hover:text-[#641c32] disabled:opacity-60 cursor-pointer"
+                className="min-h-[30px] rounded-lg border border-rule bg-paper/70 px-2.5 py-1 text-[11px] font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/45 dark:hover:border-[#e68ea6]/45 hover:text-[#641c32] dark:hover:text-[#f4a4b8] disabled:opacity-60 cursor-pointer"
               >
                 + {ex}
               </button>
@@ -3181,7 +3181,7 @@ export function TextbookDiagramStudio({
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-12">
-          <label className="md:col-span-5 text-xs font-semibold text-[#202b43]">
+          <label className="md:col-span-5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
             <span>Diagram to Draw</span>
             <input
               type="text"
@@ -3194,17 +3194,17 @@ export function TextbookDiagramStudio({
                 }
               }}
               placeholder="e.g. Human Kidney, Circular Flow, OSI Model, Plot Pyramid, Volcano, AC Generator"
-              className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] px-3 py-2 text-sm font-normal text-[#202b43] focus:border-[#641c32] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] dark:bg-[#131823] px-3 py-2 text-sm font-normal text-[#202b43] dark:text-[#f3f0e8] focus:border-[#641c32] focus:outline-none"
             />
           </label>
-          <label className="md:col-span-5 text-xs font-semibold text-[#202b43]">
+          <label className="md:col-span-5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
             <span>Specific Labels or Context (Optional)</span>
             <input
               type="text"
               value={detailsInput}
               onChange={(e) => setDetailsInput(e.target.value)}
               placeholder="e.g. Include cortex, medulla, renal pelvis, ureter"
-              className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] px-3 py-2 text-sm font-normal text-[#202b43] focus:border-[#641c32] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] dark:bg-[#131823] px-3 py-2 text-sm font-normal text-[#202b43] dark:text-[#f3f0e8] focus:border-[#641c32] focus:outline-none"
             />
           </label>
           <div className="flex items-end md:col-span-2">
@@ -3242,7 +3242,7 @@ export function TextbookDiagramStudio({
           </div>
         ) : (
           error && (
-            <div className="mt-3 flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-900">
+            <div className="mt-3 flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 dark:bg-[#311418] px-3 py-2 text-xs text-red-900 dark:text-red-200">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -3274,7 +3274,7 @@ export function TextbookDiagramStudio({
                     }
                   }}
                   className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
-                    active ? 'bg-sheet text-[#641c32] shadow-xs' : 'text-ink-muted hover:text-[#202b43]'
+                    active ? 'bg-sheet text-[#641c32] dark:text-[#f4a4b8] shadow-xs' : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -3286,7 +3286,7 @@ export function TextbookDiagramStudio({
 
           {customDiagrams.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#641c32]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#641c32] dark:text-[#f4a4b8]">
                 {cloudSynced ? (
                   <Cloud className="h-3.5 w-3.5 text-emerald-ok" aria-hidden="true" />
                 ) : (
@@ -3301,8 +3301,8 @@ export function TextbookDiagramStudio({
                     key={cd.id}
                     className={`inline-flex min-h-[34px] items-center rounded-lg border text-xs font-semibold ${
                       active
-                        ? 'border-[#641c32] bg-[#f8efd6] text-[#641c32]'
-                        : 'border-rule bg-paper text-[#202b43] hover:border-[#d4af61]'
+                        ? 'border-[#641c32] dark:border-[#d9708e] bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]'
+                        : 'border-rule bg-paper text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                     }`}
                   >
                     <button
@@ -3345,8 +3345,8 @@ export function TextbookDiagramStudio({
                 }}
                 className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                   active
-                    ? 'border-[#641c32] bg-[#f8efd6] text-[#641c32]'
-                    : 'border-rule bg-sheet text-[#202b43] hover:border-[#d4af61]'
+                    ? 'border-[#641c32] dark:border-[#d9708e] bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]'
+                    : 'border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                 }`}
               >
                 {d.title.split(' (')[0]}
@@ -3358,15 +3358,15 @@ export function TextbookDiagramStudio({
         {/* Main Diagram Header & Actions */}
         <div className="flex flex-wrap items-start justify-between gap-3 border-t border-rule/80 pt-4">
           <div>
-            <p className="text-xs font-semibold text-[#641c32] uppercase tracking-wide">
+            <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] uppercase tracking-wide">
               {viewingCustom && customDiagram
                 ? `${customDiagram.subject.replace('economics_commerce', 'economics & commerce').replace('history_civics', 'history & civics').replace('_', ' ')} · Custom Generated Diagram`
                 : `${activeBuiltin.category.replace('economics_commerce', 'economics & commerce').replace('history_civics', 'history & civics').replace('_', ' ')} · Textbook Reference Diagram`}
             </p>
-            <h3 className="font-display mt-0.5 text-2xl font-bold text-[#202b43]">
+            <h3 className="font-display mt-0.5 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
               {displayMeta.title}
             </h3>
-            <p className="mt-1 max-w-2xl text-sm text-[#202b43]/75">{displayMeta.subtitle}</p>
+            <p className="mt-1 max-w-2xl text-sm text-[#202b43]/75 dark:text-[#d5dbe7]">{displayMeta.subtitle}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -3381,7 +3381,7 @@ export function TextbookDiagramStudio({
               className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                 challengeActive
                   ? 'border-coral-err bg-coral-soft text-coral-err'
-                  : 'border-[#d4af61]/70 bg-[#faf2e3] text-[#641c32] hover:bg-[#f5ebd7]'
+                  : 'border-[#d4af61]/70 bg-[#faf2e3] dark:bg-[#1e1b15] text-[#641c32] dark:text-[#f4a4b8] hover:bg-[#f5ebd7] dark:hover:bg-[#2b251b]'
               }`}
             >
               {challengeActive ? <X className="h-3.5 w-3.5" /> : <Timer className="h-3.5 w-3.5" />}
@@ -3390,17 +3390,17 @@ export function TextbookDiagramStudio({
             <button
               type="button"
               onClick={() => setShowLabels((s) => !s)}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/50 cursor-pointer"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 cursor-pointer"
             >
-              {showLabels ? <EyeOff className="h-3.5 w-3.5 text-[#641c32]" /> : <Eye className="h-3.5 w-3.5 text-[#641c32]" />}
+              {showLabels ? <EyeOff className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" /> : <Eye className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" />}
               <span>{showLabels ? 'Hide Labels (Quiz)' : 'Show Labels'}</span>
             </button>
             <button
               type="button"
               onClick={handleDownloadPng}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/50 cursor-pointer"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 cursor-pointer"
             >
-              <Download className="h-3.5 w-3.5 text-[#641c32]" />
+              <Download className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" />
               <span>PNG</span>
             </button>
             <button
@@ -3416,7 +3416,7 @@ export function TextbookDiagramStudio({
 
         {/* Timed Diagram Labeling Challenge Banner */}
         {challengeActive && challengeTargetLabel && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#641c32]/40 bg-gradient-to-r from-[#641c32] to-[#202b43] px-4 py-3 text-[#f5ebd7]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#641c32]/40 dark:border-[#d9708e]/40 bg-gradient-to-r from-[#641c32] to-[#202b43] px-4 py-3 text-[#f5ebd7]">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#d4af61]/20 font-mono text-sm font-bold text-[#d4af61] tabular-nums">
                 {challengeSeconds}s
@@ -3441,8 +3441,8 @@ export function TextbookDiagramStudio({
           <div
             className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
               challengeFeedback.ok
-                ? 'border-emerald-ok/40 bg-emerald-soft text-emerald-950'
-                : 'border-coral-err/40 bg-coral-soft text-red-950'
+                ? 'border-emerald-ok/40 bg-emerald-soft text-emerald-950 dark:text-emerald-200'
+                : 'border-coral-err/40 bg-coral-soft text-red-950 dark:text-red-200'
             }`}
           >
             {challengeFeedback.ok ? (
@@ -3454,8 +3454,8 @@ export function TextbookDiagramStudio({
           </div>
         )}
         {!challengeActive && (bestScores[activeDiagramKey] || 0) > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d4af61]/45 bg-[#faf2e3]/80 px-3.5 py-2 text-xs text-[#202b43]">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#641c32]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d4af61]/45 bg-[#faf2e3]/80 dark:bg-[#1e1b15]/80 px-3.5 py-2 text-xs text-[#202b43] dark:text-[#f3f0e8]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#641c32] dark:text-[#f4a4b8]">
               <Award className="h-4 w-4 text-[#d4af61]" />
               <span>Personal Best on this diagram: {bestScores[activeDiagramKey]} pts</span>
               {cloudSynced && (
@@ -3468,7 +3468,7 @@ export function TextbookDiagramStudio({
             <button
               type="button"
               onClick={startChallenge}
-              className="inline-flex items-center gap-1 font-bold text-[#641c32] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 font-bold text-[#641c32] dark:text-[#f4a4b8] hover:underline cursor-pointer"
             >
               <Play className="h-3 w-3" />
               <span>Beat record</span>
@@ -3500,9 +3500,9 @@ export function TextbookDiagramStudio({
             { label: 'Inside F₁', value: 36 },
           ];
           return (
-            <div className="space-y-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] px-4 py-3">
+            <div className="space-y-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] dark:bg-[#1e1b15] px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="flex-1 min-w-[200px] text-xs font-semibold text-[#202b43]">
+                <label className="flex-1 min-w-[200px] text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                   <span>Object Distance u = −{u} (f = +60, 2f = 120)</span>
                   <input
                     type="range"
@@ -3522,8 +3522,8 @@ export function TextbookDiagramStudio({
                       onClick={() => setLensObjectU(p.value)}
                       className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                         Math.abs(u - p.value) <= 3
-                          ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
-                          : 'border-rule bg-sheet text-[#202b43] hover:border-[#d4af61]'
+                          ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7]'
+                          : 'border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                       }`}
                     >
                       {p.label}
@@ -3532,10 +3532,10 @@ export function TextbookDiagramStudio({
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs tabular-nums">
-                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43] dark:text-[#f3f0e8]">
                   v = <strong>{v === null ? '∞' : `${v > 0 ? '+' : ''}${Math.round(v)}`}</strong>
                 </span>
-                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43] dark:text-[#f3f0e8]">
                   m = <strong>{m === null ? '∞' : m.toFixed(2)}</strong>
                 </span>
                 <span className="rounded-lg bg-[#641c32] px-3 py-1 font-sans text-xs font-bold text-[#f5ebd7]">
@@ -3570,9 +3570,9 @@ export function TextbookDiagramStudio({
             { label: 'Inside F', value: 36 },
           ];
           return (
-            <div className="space-y-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] px-4 py-3">
+            <div className="space-y-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] dark:bg-[#1e1b15] px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="flex-1 min-w-[200px] text-xs font-semibold text-[#202b43]">
+                <label className="flex-1 min-w-[200px] text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                   <span>Object Distance u = −{u} (f = −60, R = −120)</span>
                   <input
                     type="range"
@@ -3592,8 +3592,8 @@ export function TextbookDiagramStudio({
                       onClick={() => setMirrorObjectU(p.value)}
                       className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                         Math.abs(u - p.value) <= 3
-                          ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
-                          : 'border-rule bg-sheet text-[#202b43] hover:border-[#d4af61]'
+                          ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7]'
+                          : 'border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                       }`}
                     >
                       {p.label}
@@ -3602,10 +3602,10 @@ export function TextbookDiagramStudio({
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs tabular-nums">
-                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43] dark:text-[#f3f0e8]">
                   v = <strong>{v === null ? '∞' : `${v > 0 ? '-' : '+'}${Math.abs(Math.round(v))}`}</strong>
                 </span>
-                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43] dark:text-[#f3f0e8]">
                   m = <strong>{m === null ? '∞' : m.toFixed(2)}</strong>
                 </span>
                 <span className="rounded-lg bg-[#641c32] px-3 py-1 font-sans text-xs font-bold text-[#f5ebd7]">
@@ -3630,9 +3630,9 @@ export function TextbookDiagramStudio({
             { label: 'Water → Air', n1: 1.33, n2: 1.0 },
           ];
           return (
-            <div className="space-y-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] px-4 py-3">
+            <div className="space-y-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] dark:bg-[#1e1b15] px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="flex-1 min-w-[200px] text-xs font-semibold text-[#202b43]">
+                <label className="flex-1 min-w-[200px] text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                   <span>Angle of Incidence θ₁ = {snellTheta1}°</span>
                   <input
                     type="range"
@@ -3655,8 +3655,8 @@ export function TextbookDiagramStudio({
                       }}
                       className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                         snellN1 === p.n1 && snellN2 === p.n2
-                          ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
-                          : 'border-rule bg-sheet text-[#202b43] hover:border-[#d4af61]'
+                          ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7]'
+                          : 'border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                       }`}
                     >
                       {p.label}
@@ -3665,10 +3665,10 @@ export function TextbookDiagramStudio({
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs tabular-nums">
-                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43] dark:text-[#f3f0e8]">
                   θ₂ = <strong>{deg2 === null ? 'TIR' : `${deg2.toFixed(1)}°`}</strong>
                 </span>
-                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43] dark:text-[#f3f0e8]">
                   θc = <strong>{criticalDeg === null ? 'None' : `${criticalDeg.toFixed(1)}°`}</strong>
                 </span>
                 <span className={`rounded-lg px-3 py-1 font-sans text-xs font-bold ${isTir ? 'bg-[#7c3aed] text-white' : 'bg-[#641c32] text-[#f5ebd7]'}`}>
@@ -3684,9 +3684,9 @@ export function TextbookDiagramStudio({
           const currentA = ohmVoltage / Math.max(0.5, ohmResistance);
           const powerW = ohmVoltage * currentA;
           return (
-            <div className="space-y-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] px-4 py-3">
+            <div className="space-y-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] dark:bg-[#1e1b15] px-4 py-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className="text-xs font-semibold text-[#202b43]">
+                <label className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                   <span>Battery Voltage V = {ohmVoltage} V</span>
                   <input
                     type="range"
@@ -3698,7 +3698,7 @@ export function TextbookDiagramStudio({
                     className="mt-1.5 w-full accent-[#641c32] cursor-pointer"
                   />
                 </label>
-                <label className="text-xs font-semibold text-[#202b43]">
+                <label className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                   <span>Load Resistance R = {ohmResistance} Ω</span>
                   <input
                     type="range"
@@ -3712,10 +3712,10 @@ export function TextbookDiagramStudio({
                 </label>
               </div>
               <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs tabular-nums">
-                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43] dark:text-[#f3f0e8]">
                   I = V/R = <strong>{currentA.toFixed(2)} A</strong>
                 </span>
-                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+                <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43] dark:text-[#f3f0e8]">
                   P = VI = <strong>{powerW.toFixed(1)} W</strong>
                 </span>
                 <span className="rounded-lg bg-[#641c32] px-3 py-1 font-sans text-xs font-bold text-[#f5ebd7]">
@@ -3728,8 +3728,8 @@ export function TextbookDiagramStudio({
 
         {/* Interactive Vernier Callipers Slider */}
         {!viewingCustom && selectedBuiltin === 'vernier_callipers' && (
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] px-4 py-3">
-            <label className="flex-1 min-w-[200px] text-xs font-semibold text-[#202b43]">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] dark:bg-[#1e1b15] px-4 py-3">
+            <label className="flex-1 min-w-[200px] text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
               <span>Slide Movable Jaw ({vernierReadingMm.toFixed(1)} mm)</span>
               <input
                 type="range"
@@ -3742,10 +3742,10 @@ export function TextbookDiagramStudio({
               />
             </label>
             <div className="flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums">
-              <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+              <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43] dark:text-[#f3f0e8]">
                 MSR: <strong>{(vernierMsd / 10).toFixed(1)} cm</strong>
               </span>
-              <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43]">
+              <span className="rounded-lg border border-rule bg-sheet px-2.5 py-1 text-[#202b43] dark:text-[#f3f0e8]">
                 VSD: <strong>{vernierVsd}</strong> × 0.01
               </span>
               <span className="rounded-lg bg-[#641c32] px-3 py-1 font-bold text-[#f5ebd7]">
@@ -3764,16 +3764,16 @@ export function TextbookDiagramStudio({
         </div>
 
         {/* Active Callout Explanation Bar */}
-        <div className="rounded-xl border border-[#d4af61]/45 bg-[#faf2e3]/70 px-4 py-3 text-sm">
+        <div className="rounded-xl border border-[#d4af61]/45 bg-[#faf2e3]/70 dark:bg-[#1e1b15]/70 px-4 py-3 text-sm">
           {activeLabel ? (
             <div>
-              <p className="text-xs font-bold text-[#641c32] uppercase tracking-wide">
+              <p className="text-xs font-bold text-[#641c32] dark:text-[#f4a4b8] uppercase tracking-wide">
                 Selected Part · {activeLabel.label}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#202b43]">{activeLabel.description}</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#202b43] dark:text-[#f3f0e8]">{activeLabel.description}</p>
             </div>
           ) : (
-            <p className="text-xs text-[#202b43]/80">
+            <p className="text-xs text-[#202b43]/80 dark:text-[#d5dbe7]">
               Tip: Click or tap any label on the diagram to highlight that part and inspect its exam function. Use <strong>Hide Labels (Quiz)</strong> to test yourself.
             </p>
           )}
@@ -3784,8 +3784,8 @@ export function TextbookDiagramStudio({
           <div className="grid grid-cols-1 gap-3 border-t border-rule/80 pt-4 sm:grid-cols-3">
             {displayMeta.keyPoints.map((pt, idx) => (
               <div key={idx} className="rounded-xl border border-rule bg-paper/55 px-3.5 py-2.5">
-                <p className="font-mono text-[11px] font-bold text-[#641c32]">Key Point 0{idx + 1}</p>
-                <p className="mt-1 text-xs leading-relaxed text-[#202b43]">{pt}</p>
+                <p className="font-mono text-[11px] font-bold text-[#641c32] dark:text-[#f4a4b8]">Key Point 0{idx + 1}</p>
+                <p className="mt-1 text-xs leading-relaxed text-[#202b43] dark:text-[#f3f0e8]">{pt}</p>
               </div>
             ))}
           </div>
@@ -3806,10 +3806,10 @@ export function TextbookDiagramStudio({
           <div className="mx-auto flex h-full w-full max-w-6xl flex-col gap-3 rounded-2xl border border-rule bg-sheet p-4 shadow-2xl sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule/80 pb-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#641c32]">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[#641c32] dark:text-[#f4a4b8]">
                   Expanded Diagram View
                 </p>
-                <h3 className="font-display text-lg font-bold text-[#202b43] sm:text-xl">
+                <h3 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8] sm:text-xl">
                   {displayMeta.title}
                 </h3>
               </div>
@@ -3817,17 +3817,17 @@ export function TextbookDiagramStudio({
                 <button
                   type="button"
                   onClick={() => setShowLabels((s) => !s)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-rule bg-paper px-3 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/50 cursor-pointer"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-rule bg-paper px-3 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 cursor-pointer"
                 >
-                  {showLabels ? <EyeOff className="h-3.5 w-3.5 text-[#641c32]" /> : <Eye className="h-3.5 w-3.5 text-[#641c32]" />}
+                  {showLabels ? <EyeOff className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" /> : <Eye className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" />}
                   <span>{showLabels ? 'Hide Labels' : 'Show Labels'}</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleDownloadPng}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-rule bg-paper px-3 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/50 cursor-pointer"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-rule bg-paper px-3 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 cursor-pointer"
                 >
-                  <Download className="h-3.5 w-3.5 text-[#641c32]" />
+                  <Download className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" />
                   <span>PNG</span>
                 </button>
                 <button
@@ -3849,8 +3849,8 @@ export function TextbookDiagramStudio({
             </div>
 
             {activeLabel && (
-              <div className="rounded-xl border border-[#d4af61]/45 bg-[#faf2e3]/80 px-4 py-2 text-xs text-[#202b43]">
-                <strong className="text-[#641c32]">{activeLabel.label}:</strong> {activeLabel.description}
+              <div className="rounded-xl border border-[#d4af61]/45 bg-[#faf2e3]/80 dark:bg-[#1e1b15]/80 px-4 py-2 text-xs text-[#202b43] dark:text-[#f3f0e8]">
+                <strong className="text-[#641c32] dark:text-[#f4a4b8]">{activeLabel.label}:</strong> {activeLabel.description}
               </div>
             )}
           </div>

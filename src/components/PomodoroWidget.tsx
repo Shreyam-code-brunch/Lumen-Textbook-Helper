@@ -12,11 +12,13 @@ import {
   Settings2,
   ShieldAlert,
   SkipForward,
+  SlidersHorizontal,
   Timer,
   X,
 } from 'lucide-react';
 import { AnalogClockSetter } from './AnalogClockSetter';
 import { DistractionReason, FocusAngryAlert } from './FocusAngryAlert';
+import { playAudioCue, useAudioSettings } from '../lib/audioCues';
 
 type PomodoroPhase = 'focus' | 'short_break' | 'long_break';
 type CardViewMode = 'dial' | 'clock';
@@ -51,6 +53,7 @@ interface StoredPomodoroState {
 
 interface PomodoroWidgetProps {
   defaultTaskLabel?: string;
+  onOpenAudioSettings?: () => void;
   onNotify?: (kind: 'ok' | 'error', message: string) => void;
 }
 
@@ -173,65 +176,6 @@ function getPhaseDurationSeconds(phase: PomodoroPhase, settings: PomodoroSetting
   return settings.longBreakMinutes * 60;
 }
 
-function playGentleChime() {
-  try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const now = ctx.currentTime;
-    const notes = [523.25, 659.25];
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + i * 0.18);
-      gain.gain.setValueAtTime(0.001, now + i * 0.18);
-      gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.18 + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.18 + 0.65);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + i * 0.18);
-      osc.stop(now + i * 0.18 + 0.7);
-    });
-    window.setTimeout(() => {
-      void ctx.close().catch(() => {});
-    }, 1200);
-  } catch {
-    // Silent fallback when audio is blocked
-  }
-}
-
-function playAngryBuzz() {
-  try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const now = ctx.currentTime;
-    [220, 185].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(freq, now + i * 0.16);
-      gain.gain.setValueAtTime(0.001, now + i * 0.16);
-      gain.gain.exponentialRampToValueAtTime(0.075, now + i * 0.16 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.16 + 0.15);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + i * 0.16);
-      osc.stop(now + i * 0.16 + 0.16);
-    });
-    window.setTimeout(() => {
-      void ctx.close().catch(() => {});
-    }, 700);
-  } catch {
-    // Silent fallback
-  }
-}
-
 const PHASE_META: Record<
   PomodoroPhase,
   { label: string; short: string; ringColor: string; accentText: string; softBg: string }
@@ -240,8 +184,8 @@ const PHASE_META: Record<
     label: 'Focus Session',
     short: 'Focus',
     ringColor: '#641c32',
-    accentText: 'text-[#641c32]',
-    softBg: 'bg-[#f6eaee]',
+    accentText: 'text-[#641c32] dark:text-[#f4a4b8]',
+    softBg: 'bg-[#f6eaee] dark:bg-[#2c1520]',
   },
   short_break: {
     label: 'Short Break',
@@ -254,12 +198,17 @@ const PHASE_META: Record<
     label: 'Long Break',
     short: 'Long',
     ringColor: '#202b43',
-    accentText: 'text-[#202b43]',
-    softBg: 'bg-[#eef1f7]',
+    accentText: 'text-[#202b43] dark:text-[#f3f0e8]',
+    softBg: 'bg-[#eef1f7] dark:bg-[#1a2232]',
   },
 };
 
-export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidgetProps) {
+export function PomodoroWidget({
+  defaultTaskLabel = '',
+  onOpenAudioSettings,
+  onNotify,
+}: PomodoroWidgetProps) {
+  const [audioSettings, updateAudioSettings] = useAudioSettings();
   const [hydrated, setHydrated] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -400,11 +349,9 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
       if (reason !== 'test') {
         setDistractionCount((prev) => prev + 1);
       }
-      if (settings.soundEnabled) {
-        playAngryBuzz();
-      }
+      playAudioCue('pomodoro_alert');
     },
-    [settings.soundEnabled]
+    []
   );
 
   // Strict Focus Mode Distraction Detection (tab switch, window blur, idle timeout)
@@ -520,7 +467,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
       setDistractionReason(null);
 
       if (completedNaturally) {
-        if (settings.soundEnabled) playGentleChime();
+        playAudioCue(phase === 'focus' ? 'pomodoro_focus_done' : 'pomodoro_break_done');
         onNotify?.(
           'ok',
           phase === 'focus'
@@ -792,7 +739,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                 <div className="flex items-center gap-1.5">
                   <GripHorizontal className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
                   <Timer className={`h-4 w-4 ${meta.accentText}`} aria-hidden="true" />
-                  <span className="font-display text-sm font-bold text-[#202b43]">
+                  <span className="font-display text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
                     Study Timer
                   </span>
                 </div>
@@ -806,24 +753,57 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                       onClick={handleResetPosition}
                       aria-label="Reset timer position"
                       title="Reset position to corner"
-                      className="inline-flex h-7 items-center rounded-lg px-1.5 text-[10px] font-semibold text-ink-muted hover:bg-sheet hover:text-[#641c32] cursor-pointer"
+                      className="inline-flex h-7 items-center rounded-lg px-1.5 text-[10px] font-semibold text-ink-muted hover:bg-sheet hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                     >
                       Snap
                     </button>
                   )}
                   <button
                     type="button"
-                    onClick={() => handleUpdateSetting('soundEnabled', !settings.soundEnabled)}
-                    aria-label={settings.soundEnabled ? 'Mute alerts' : 'Unmute alerts'}
-                    title={settings.soundEnabled ? 'Sound on' : 'Sound muted'}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:bg-sheet hover:text-[#641c32] cursor-pointer"
+                    onClick={() => {
+                      const nextEnabled = !(audioSettings.pomodoroEnabled && !audioSettings.masterMuted);
+                      updateAudioSettings(
+                        nextEnabled
+                          ? { masterMuted: false, pomodoroEnabled: true }
+                          : { pomodoroEnabled: false }
+                      );
+                      handleUpdateSetting('soundEnabled', nextEnabled);
+                      if (nextEnabled) {
+                        playAudioCue('pomodoro_break_done', {
+                          force: true,
+                          settings: { ...audioSettings, masterMuted: false, pomodoroEnabled: true },
+                        });
+                      }
+                    }}
+                    aria-label={
+                      audioSettings.pomodoroEnabled && !audioSettings.masterMuted
+                        ? 'Mute Pomodoro alerts'
+                        : 'Unmute Pomodoro alerts'
+                    }
+                    title={
+                      audioSettings.pomodoroEnabled && !audioSettings.masterMuted
+                        ? 'Pomodoro sound on'
+                        : 'Pomodoro sound muted'
+                    }
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:bg-sheet hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                   >
-                    {settings.soundEnabled ? (
+                    {audioSettings.pomodoroEnabled && !audioSettings.masterMuted ? (
                       <Bell className="h-3.5 w-3.5" aria-hidden="true" />
                     ) : (
                       <BellOff className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
                   </button>
+                  {onOpenAudioSettings && (
+                    <button
+                      type="button"
+                      onClick={onOpenAudioSettings}
+                      aria-label="Customize audio settings"
+                      title="Audio settings"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:bg-sheet hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
+                    >
+                      <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setShowSettings((prev) => !prev)}
@@ -832,7 +812,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                     className={`inline-flex h-7 w-7 items-center justify-center rounded-lg cursor-pointer ${
                       showSettings
                         ? 'bg-[#641c32] text-[#f5ebd7]'
-                        : 'text-ink-muted hover:bg-sheet hover:text-[#641c32]'
+                        : 'text-ink-muted hover:bg-sheet hover:text-[#641c32] dark:hover:text-[#f4a4b8]'
                     }`}
                   >
                     <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -841,7 +821,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                     type="button"
                     onClick={() => setIsOpen(false)}
                     aria-label="Minimize study timer"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:bg-sheet hover:text-[#202b43] cursor-pointer"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:bg-sheet hover:text-[#202b43] dark:hover:text-[#f5f2eb] cursor-pointer"
                   >
                     <ChevronDown className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -867,7 +847,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                         className={`min-h-[30px] rounded-lg px-2 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#641c32] text-[#f5ebd7]'
-                            : 'text-ink-muted hover:text-[#202b43]'
+                            : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                         }`}
                       >
                         {p === 'focus' ? 'Focus' : p === 'short_break' ? 'Short' : 'Long'}
@@ -880,12 +860,12 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                 {showSettings ? (
                   <div className="space-y-3 rounded-xl border border-rule bg-paper p-3 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-[#202b43]">Focus Rules & Presets</span>
+                      <span className="font-semibold text-[#202b43] dark:text-[#f3f0e8]">Focus Rules & Presets</span>
                       <button
                         type="button"
                         onClick={() => setShowSettings(false)}
                         aria-label="Close settings"
-                        className="text-ink-muted hover:text-[#202b43] cursor-pointer"
+                        className="text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb] cursor-pointer"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -899,8 +879,8 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                           onClick={() => handleUpdateSetting('focusMinutes', preset)}
                           className={`rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold cursor-pointer ${
                             settings.focusMinutes === preset
-                              ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
-                              : 'border-rule bg-sheet text-[#202b43] hover:border-[#d4af61]'
+                              ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7]'
+                              : 'border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                           }`}
                         >
                           {formatDurationBadge(preset)}
@@ -909,7 +889,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                     </div>
 
                     <div className="space-y-2 border-t border-rule pt-2.5">
-                      <label className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#202b43] cursor-pointer">
+                      <label className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#202b43] dark:text-[#f3f0e8] cursor-pointer">
                         <span className="inline-flex items-center gap-1.5">
                           <ShieldAlert className="h-3.5 w-3.5 text-[#dc2626]" aria-hidden="true" />
                           <span>Strict Focus Angry Alert</span>
@@ -937,8 +917,8 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                               onClick={() => handleUpdateSetting('idleTimeoutSeconds', opt.sec)}
                               className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold cursor-pointer ${
                                 settings.idleTimeoutSeconds === opt.sec
-                                  ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
-                                  : 'border-rule bg-sheet text-[#202b43]'
+                                  ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7]'
+                                  : 'border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8]'
                               }`}
                             >
                               {opt.label}
@@ -950,13 +930,13 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                       <button
                         type="button"
                         onClick={() => triggerDistraction('test')}
-                        className="w-full rounded-lg border border-[#dc2626]/35 bg-[#fef2f2] px-2.5 py-1.5 text-[11px] font-bold text-[#b91c1c] hover:bg-[#fee2e2] cursor-pointer"
+                        className="w-full rounded-lg border border-[#dc2626]/35 bg-[#fef2f2] dark:bg-[#311418] px-2.5 py-1.5 text-[11px] font-bold text-[#b91c1c] dark:text-[#fca5a5] hover:bg-[#fee2e2] dark:hover:bg-[#4a1a1f] cursor-pointer"
                       >
                         Preview Angry Face Alert
                       </button>
                     </div>
 
-                    <label className="flex items-center justify-between gap-2 border-t border-rule pt-2 text-[11px] font-medium text-[#202b43] cursor-pointer">
+                    <label className="flex items-center justify-between gap-2 border-t border-rule pt-2 text-[11px] font-medium text-[#202b43] dark:text-[#f3f0e8] cursor-pointer">
                       <span>Auto-start next session</span>
                       <input
                         type="checkbox"
@@ -975,8 +955,8 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                         onClick={() => setCardView('dial')}
                         className={`inline-flex items-center justify-center gap-1 rounded-md py-1 transition-colors cursor-pointer ${
                           cardView === 'dial'
-                            ? 'bg-sheet text-[#202b43] shadow-xs'
-                            : 'text-ink-muted hover:text-[#202b43]'
+                            ? 'bg-sheet text-[#202b43] dark:text-[#f3f0e8] shadow-xs'
+                            : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                         }`}
                       >
                         <Timer className="h-3 w-3" aria-hidden="true" />
@@ -987,8 +967,8 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                         onClick={() => setCardView('clock')}
                         className={`inline-flex items-center justify-center gap-1 rounded-md py-1 transition-colors cursor-pointer ${
                           cardView === 'clock'
-                            ? 'bg-sheet text-[#641c32] shadow-xs'
-                            : 'text-ink-muted hover:text-[#202b43]'
+                            ? 'bg-sheet text-[#641c32] dark:text-[#f4a4b8] shadow-xs'
+                            : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                         }`}
                       >
                         <Clock className="h-3 w-3" aria-hidden="true" />
@@ -1053,7 +1033,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                                 {meta.label}
                               </span>
                               <span
-                                className={`font-mono mt-0.5 font-bold tracking-tight text-[#202b43] tabular-nums ${
+                                className={`font-mono mt-0.5 font-bold tracking-tight text-[#202b43] dark:text-[#f3f0e8] tabular-nums ${
                                   secondsLeft >= 3600 ? 'text-2xl' : 'text-3xl'
                                 }`}
                               >
@@ -1079,7 +1059,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                         {/* Strict Focus Status Pill */}
                         {phase === 'focus' && (
                           <div className="flex items-center justify-between rounded-xl border border-rule bg-paper/75 px-3 py-1.5 text-[11px]">
-                            <label className="inline-flex items-center gap-1.5 font-semibold text-[#202b43] cursor-pointer">
+                            <label className="inline-flex items-center gap-1.5 font-semibold text-[#202b43] dark:text-[#f3f0e8] cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={settings.strictFocusAlert}
@@ -1093,7 +1073,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                             <button
                               type="button"
                               onClick={() => triggerDistraction('test')}
-                              className="font-semibold text-[#641c32] hover:underline cursor-pointer"
+                              className="font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:underline cursor-pointer"
                             >
                               Test alert
                             </button>
@@ -1107,7 +1087,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                           onChange={(e) => setTaskLabel(e.target.value.slice(0, 60))}
                           placeholder="What are you revising? (optional)"
                           aria-label="Current revision task"
-                          className="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-xs text-[#202b43] placeholder:text-slate-400 focus:border-[#641c32] focus:bg-sheet"
+                          className="w-full rounded-xl border border-rule bg-paper px-3 py-2 text-xs text-[#202b43] dark:text-[#f3f0e8] placeholder:text-slate-400 focus:border-[#641c32] focus:bg-sheet"
                         />
                       </>
                     )}
@@ -1121,7 +1101,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                     onClick={handleReset}
                     aria-label="Reset timer"
                     title="Reset"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-rule bg-paper text-[#202b43] hover:border-[#d4af61] hover:text-[#641c32] cursor-pointer"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-rule bg-paper text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -1151,7 +1131,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
                     onClick={() => advancePhase(false)}
                     aria-label="Skip to next phase"
                     title="Skip to next"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-rule bg-paper text-[#202b43] hover:border-[#d4af61] hover:text-[#641c32] cursor-pointer"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-rule bg-paper text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                   >
                     <SkipForward className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -1196,8 +1176,8 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
               isDraggingDock ? 'cursor-grabbing scale-[1.03]' : 'cursor-grab'
             } ${
               isRunning
-                ? 'border-[#641c32]/50 bg-[#641c32] text-[#f5ebd7] hover:bg-[#481224]'
-                : 'border-[#d4af61]/70 bg-sheet text-[#202b43] hover:border-[#641c32] hover:bg-[#f8efd6]/85'
+                ? 'border-[#641c32]/50 dark:border-[#d9708e]/50 bg-[#641c32] text-[#f5ebd7] hover:bg-[#481224]'
+                : 'border-[#d4af61]/70 bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32] dark:hover:border-[#e68ea6] hover:bg-[#f8efd6]/85 dark:hover:bg-[#2d2415]/85'
             }`}
           >
             <div
@@ -1252,7 +1232,7 @@ export function PomodoroWidget({ defaultTaskLabel = '', onNotify }: PomodoroWidg
             )}
             <GripHorizontal
               className={`h-3 w-3 shrink-0 opacity-45 transition-opacity group-hover:opacity-90 ${
-                isRunning ? 'text-[#f5ebd7]' : 'text-[#641c32]'
+                isRunning ? 'text-[#f5ebd7]' : 'text-[#641c32] dark:text-[#f4a4b8]'
               }`}
               aria-hidden="true"
             />

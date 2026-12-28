@@ -190,7 +190,7 @@ export function ScienceVisualCanvas({
 
     return (
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+        <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
           <svg
             viewBox="0 0 365 212"
             role="img"
@@ -345,12 +345,12 @@ export function ScienceVisualCanvas({
                   setIsPlaying(true);
                 }}
                 aria-label="Restart projectile"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
 
-              <label className="flex min-w-[140px] flex-1 items-center gap-2 text-xs font-medium text-[#202b43]">
+              <label className="flex min-w-[140px] flex-1 items-center gap-2 text-xs font-medium text-[#202b43] dark:text-[#f3f0e8]">
                 <span className="shrink-0">Time</span>
                 <input
                   type="range"
@@ -364,7 +364,7 @@ export function ScienceVisualCanvas({
                   }}
                   className="h-1.5 flex-1 accent-[#641c32] cursor-pointer"
                 />
-                <span className="font-mono text-[11px] tabular-nums text-[#641c32]">
+                <span className="font-mono text-[11px] tabular-nums text-[#641c32] dark:text-[#f4a4b8]">
                   {clampedT.toFixed(2)}s
                 </span>
               </label>
@@ -373,9 +373,9 @@ export function ScienceVisualCanvas({
             {/* Physics Parameter Sliders */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="rounded-xl border border-rule bg-sheet px-3.5 py-2.5 text-xs">
-                <div className="flex justify-between font-semibold text-[#202b43]">
+                <div className="flex justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                   <span>Launch Angle (θ)</span>
-                  <span className="font-mono tabular-nums text-[#641c32]">{angleDeg}°</span>
+                  <span className="font-mono tabular-nums text-[#641c32] dark:text-[#f4a4b8]">{angleDeg}°</span>
                 </div>
                 <input
                   type="range"
@@ -392,9 +392,9 @@ export function ScienceVisualCanvas({
               </label>
 
               <label className="rounded-xl border border-rule bg-sheet px-3.5 py-2.5 text-xs">
-                <div className="flex justify-between font-semibold text-[#202b43]">
+                <div className="flex justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                   <span>Initial Speed (v₀)</span>
-                  <span className="font-mono tabular-nums text-[#641c32]">{speedMs} m/s</span>
+                  <span className="font-mono tabular-nums text-[#641c32] dark:text-[#f4a4b8]">{speedMs} m/s</span>
                 </div>
                 <input
                   type="range"
@@ -421,7 +421,7 @@ export function ScienceVisualCanvas({
               ].map((stat) => (
                 <div key={stat.k} className="rounded-lg border border-rule bg-paper/55 px-3 py-2">
                   <p className="text-[11px] text-ink-muted">{stat.k}</p>
-                  <p className="font-mono text-sm font-bold text-[#202b43] tabular-nums">
+                  <p className="font-mono text-sm font-bold text-[#202b43] dark:text-[#f3f0e8] tabular-nums">
                     {stat.v}
                   </p>
                 </div>
@@ -506,7 +506,7 @@ export function ScienceVisualCanvas({
 
     return (
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+        <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
           <svg
             viewBox="0 0 365 212"
             role="img"
@@ -612,7 +612,7 @@ export function ScienceVisualCanvas({
                   setIsPlaying(true);
                 }}
                 aria-label="Restart inclined projectile"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -624,14 +624,14 @@ export function ScienceVisualCanvas({
                 }}
                 className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-semibold cursor-pointer ${
                   inclineDir === 'up'
-                    ? 'border-[#641c32] bg-[#f8efd6] text-[#641c32]'
-                    : 'border-[#202b43] bg-[#eff4ff] text-[#202b43]'
+                    ? 'border-[#641c32] dark:border-[#d9708e] bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]'
+                    : 'border-[#202b43] dark:border-[#60a5fa] bg-[#eff4ff] dark:bg-[#172133] text-[#202b43] dark:text-[#dbeafe]'
                 }`}
               >
                 {inclineDir === 'up' ? 'Direction: Shooting Up Slope' : 'Direction: Shooting Down Slope'}
               </button>
 
-              <label className="flex min-w-[140px] flex-1 items-center gap-2 text-xs font-medium text-[#202b43]">
+              <label className="flex min-w-[140px] flex-1 items-center gap-2 text-xs font-medium text-[#202b43] dark:text-[#f3f0e8]">
                 <span className="shrink-0">Time</span>
                 <input
                   type="range"
@@ -645,7 +645,7 @@ export function ScienceVisualCanvas({
                   }}
                   className="h-1.5 flex-1 accent-[#641c32] cursor-pointer"
                 />
-                <span className="font-mono text-[11px] tabular-nums text-[#641c32]">
+                <span className="font-mono text-[11px] tabular-nums text-[#641c32] dark:text-[#f4a4b8]">
                   {clampedT.toFixed(2)}s
                 </span>
               </label>
@@ -653,9 +653,9 @@ export function ScienceVisualCanvas({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <label className="rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs">
-                <div className="flex justify-between font-semibold text-[#202b43]">
+                <div className="flex justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                   <span>Angle Above Slope (α)</span>
-                  <span className="font-mono tabular-nums text-[#641c32]">{alphaDeg}°</span>
+                  <span className="font-mono tabular-nums text-[#641c32] dark:text-[#f4a4b8]">{alphaDeg}°</span>
                 </div>
                 <input
                   type="range"
@@ -670,9 +670,9 @@ export function ScienceVisualCanvas({
                 />
               </label>
               <label className="rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs">
-                <div className="flex justify-between font-semibold text-[#202b43]">
+                <div className="flex justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                   <span>Incline Angle (β)</span>
-                  <span className="font-mono tabular-nums text-[#641c32]">{inclineDeg}°</span>
+                  <span className="font-mono tabular-nums text-[#641c32] dark:text-[#f4a4b8]">{inclineDeg}°</span>
                 </div>
                 <input
                   type="range"
@@ -687,9 +687,9 @@ export function ScienceVisualCanvas({
                 />
               </label>
               <label className="rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs">
-                <div className="flex justify-between font-semibold text-[#202b43]">
+                <div className="flex justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                   <span>Initial Speed (v₀)</span>
-                  <span className="font-mono tabular-nums text-[#641c32]">{speedMs} m/s</span>
+                  <span className="font-mono tabular-nums text-[#641c32] dark:text-[#f4a4b8]">{speedMs} m/s</span>
                 </div>
                 <input
                   type="range"
@@ -714,7 +714,7 @@ export function ScienceVisualCanvas({
               ].map((stat) => (
                 <div key={stat.k} className="rounded-lg border border-rule bg-paper/55 px-3 py-2">
                   <p className="text-[11px] text-ink-muted">{stat.k}</p>
-                  <p className="font-mono text-sm font-bold text-[#202b43] tabular-nums">{stat.v}</p>
+                  <p className="font-mono text-sm font-bold text-[#202b43] dark:text-[#f3f0e8] tabular-nums">{stat.v}</p>
                 </div>
               ))}
             </div>
@@ -740,7 +740,7 @@ export function ScienceVisualCanvas({
 
     return (
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+        <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
           <svg viewBox="0 0 360 198" role="img" aria-label={title || 'Transverse wave oscillation'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
             <line x1="36" y1="104" x2="342" y2="104" stroke="#202b43" strokeOpacity="0.35" strokeDasharray="4 4" strokeWidth="1.2" />
             <line x1="44" y1="24" x2="44" y2="180" stroke="#202b43" strokeWidth="1.5" />
@@ -777,9 +777,9 @@ export function ScienceVisualCanvas({
             </button>
 
             <label className="rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs">
-              <div className="flex justify-between font-semibold text-[#202b43]">
+              <div className="flex justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                 <span>Amplitude (A)</span>
-                <span className="font-mono tabular-nums text-[#641c32]">{amplitude}</span>
+                <span className="font-mono tabular-nums text-[#641c32] dark:text-[#f4a4b8]">{amplitude}</span>
               </div>
               <input
                 type="range"
@@ -792,9 +792,9 @@ export function ScienceVisualCanvas({
             </label>
 
             <label className="rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs">
-              <div className="flex justify-between font-semibold text-[#202b43]">
+              <div className="flex justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                 <span>Frequency (f)</span>
-                <span className="font-mono tabular-nums text-[#641c32]">{frequencyHz.toFixed(1)} Hz</span>
+                <span className="font-mono tabular-nums text-[#641c32] dark:text-[#f4a4b8]">{frequencyHz.toFixed(1)} Hz</span>
               </div>
               <input
                 type="range"
@@ -833,7 +833,7 @@ export function ScienceVisualCanvas({
 
     return (
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+        <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
           <svg viewBox="0 0 360 205" role="img" aria-label={title || 'Inclined plane force diagram'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
             <polygon
               points={`${xBase},${yBase} ${topX.toFixed(1)},${yBase} ${topX.toFixed(1)},${topY.toFixed(1)}`}
@@ -883,12 +883,12 @@ export function ScienceVisualCanvas({
               type="button"
               onClick={() => setWithFriction((f) => !f)}
               className={`min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                withFriction ? 'border-[#641c32] bg-[#f8efd6] text-[#641c32]' : 'border-rule bg-sheet text-[#202b43]'
+                withFriction ? 'border-[#641c32] dark:border-[#d9708e] bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]' : 'border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8]'
               }`}
             >
               {withFriction ? 'Friction: On (μ=0.25)' : 'Friction: Off (μ=0)'}
             </button>
-            <label className="flex min-w-[150px] flex-1 items-center gap-2 text-xs font-semibold text-[#202b43]">
+            <label className="flex min-w-[150px] flex-1 items-center gap-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
               <span>Angle</span>
               <input
                 type="range"
@@ -898,9 +898,9 @@ export function ScienceVisualCanvas({
                 onChange={(e) => setAngleDeg(Number(e.target.value))}
                 className="h-1.5 flex-1 accent-[#641c32] cursor-pointer"
               />
-              <span className="font-mono tabular-nums text-[#641c32]">{angleDeg}°</span>
+              <span className="font-mono tabular-nums text-[#641c32] dark:text-[#f4a4b8]">{angleDeg}°</span>
             </label>
-            <span className="font-mono text-xs font-bold tabular-nums text-[#202b43]">
+            <span className="font-mono text-xs font-bold tabular-nums text-[#202b43] dark:text-[#f3f0e8]">
               a = {accel.toFixed(2)} m/s²
             </span>
           </div>
@@ -927,7 +927,7 @@ export function ScienceVisualCanvas({
 
     return (
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+        <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
           <svg viewBox="0 0 360 200" role="img" aria-label={title || 'Convex lens ray diagram'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
             <line x1="16" y1={axisY} x2="344" y2={axisY} stroke="#202b43" strokeWidth="1.2" />
             {/* Convex lens */}
@@ -966,9 +966,9 @@ export function ScienceVisualCanvas({
         {!compact && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs">
-              <div className="flex justify-between font-semibold text-[#202b43]">
+              <div className="flex justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                 <span>Object Distance (u)</span>
-                <span className="font-mono tabular-nums text-[#641c32]">{u} cm</span>
+                <span className="font-mono tabular-nums text-[#641c32] dark:text-[#f4a4b8]">{u} cm</span>
               </div>
               <input
                 type="range"
@@ -980,9 +980,9 @@ export function ScienceVisualCanvas({
               />
             </label>
             <label className="rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs">
-              <div className="flex justify-between font-semibold text-[#202b43]">
+              <div className="flex justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                 <span>Focal Length (f)</span>
-                <span className="font-mono tabular-nums text-[#641c32]">{f} cm</span>
+                <span className="font-mono tabular-nums text-[#641c32] dark:text-[#f4a4b8]">{f} cm</span>
               </div>
               <input
                 type="range"
@@ -1009,7 +1009,7 @@ export function ScienceVisualCanvas({
 
     return (
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+        <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
           <svg viewBox="0 0 360 190" role="img" aria-label={title || 'Electric circuit current flow'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
             <rect
               x="64"
@@ -1061,9 +1061,9 @@ export function ScienceVisualCanvas({
         {!compact && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs">
-              <div className="flex justify-between font-semibold text-[#202b43]">
+              <div className="flex justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                 <span>Voltage (V)</span>
-                <span className="font-mono tabular-nums text-[#641c32]">{voltageV} V</span>
+                <span className="font-mono tabular-nums text-[#641c32] dark:text-[#f4a4b8]">{voltageV} V</span>
               </div>
               <input
                 type="range"
@@ -1075,9 +1075,9 @@ export function ScienceVisualCanvas({
               />
             </label>
             <label className="rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs">
-              <div className="flex justify-between font-semibold text-[#202b43]">
+              <div className="flex justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                 <span>Resistance (R)</span>
-                <span className="font-mono tabular-nums text-[#641c32]">{resistanceOhm} Ω</span>
+                <span className="font-mono tabular-nums text-[#641c32] dark:text-[#f4a4b8]">{resistanceOhm} Ω</span>
               </div>
               <input
                 type="range"
@@ -1144,7 +1144,7 @@ export function ScienceVisualCanvas({
 
     return (
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+        <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
           <svg viewBox="0 0 360 185" role="img" aria-label={title || 'Mitosis cell division'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
             {mitosisStage < 4 ? (
               <ellipse cx="180" cy="92" rx="108" ry="68" fill="#f8efd6" stroke="#641c32" strokeWidth="2.4" />
@@ -1219,7 +1219,7 @@ export function ScienceVisualCanvas({
                 className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer ${
                   mitosisStage === idx
                     ? 'bg-[#641c32] text-[#f5ebd7]'
-                    : 'border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/40'
+                    : 'border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40'
                 }`}
               >
                 {s.name}
@@ -1236,7 +1236,7 @@ export function ScienceVisualCanvas({
      ========================================================= */
   if (kind === 'dna') {
     return (
-      <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+      <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
         <svg viewBox="0 0 360 185" role="img" aria-label={title || 'DNA double helix replication fork'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
           {/* Unzipped upper & lower template strands */}
           <path d="M40 72Q110 72 156 92Q220 56 324 52" fill="none" stroke="#202b43" strokeWidth="3.5" strokeLinecap="round" />
@@ -1278,7 +1278,7 @@ export function ScienceVisualCanvas({
 
     return (
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+        <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
           <svg viewBox="0 0 360 192" role="img" aria-label={title || 'Neuron action potential curve'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
             <line x1="46" y1="138" x2="336" y2="138" stroke="#94a3b8" strokeDasharray="3 3" strokeWidth="1.2" />
             <line x1="46" y1="114" x2="336" y2="114" stroke="#d4af61" strokeDasharray="3 3" strokeWidth="1.2" />
@@ -1315,7 +1315,7 @@ export function ScienceVisualCanvas({
      ========================================================= */
   if (kind === 'heart') {
     return (
-      <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+      <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
         <svg viewBox="0 0 360 190" role="img" aria-label={title || 'Cardiac double circulation loop'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
           {/* Lungs top */}
           <rect x="132" y="16" width="96" height="32" rx="14" fill="#eff4ff" stroke="#2563eb" strokeWidth="1.8" />
@@ -1345,7 +1345,7 @@ export function ScienceVisualCanvas({
   if (kind === 'tectonics') {
     return (
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+        <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
           <svg viewBox="0 0 360 192" role="img" aria-label={title || 'Plate tectonics cross section'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
             {/* Asthenosphere / Magma base */}
             <rect x="18" y="110" width="324" height="68" rx="10" fill="#641c32" fillOpacity="0.16" />
@@ -1403,7 +1403,7 @@ export function ScienceVisualCanvas({
                 className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer ${
                   tectonicMode === m.id
                     ? 'bg-[#641c32] text-[#f5ebd7]'
-                    : 'border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/40'
+                    : 'border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40'
                 }`}
               >
                 {m.label}
@@ -1420,7 +1420,7 @@ export function ScienceVisualCanvas({
      ========================================================= */
   if (kind === 'water_cycle') {
     return (
-      <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+      <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
         <svg viewBox="0 0 360 192" role="img" aria-label={title || 'Hydrological water cycle'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
           {/* Sun */}
           <circle cx="54" cy="40" r="18" fill="#d4af61" className="sci-pulse-soft" />
@@ -1453,7 +1453,7 @@ export function ScienceVisualCanvas({
   if (kind === 'atmosphere') {
     return (
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+        <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
           <svg viewBox="0 0 360 185" role="img" aria-label={title || 'Atmospheric circulation and Earth axial tilt'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
             {atmoMode === 'cells' ? (
               <>
@@ -1491,7 +1491,7 @@ export function ScienceVisualCanvas({
               type="button"
               onClick={() => setAtmoMode('cells')}
               className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer ${
-                atmoMode === 'cells' ? 'bg-[#641c32] text-[#f5ebd7]' : 'border border-rule bg-sheet text-[#202b43]'
+                atmoMode === 'cells' ? 'bg-[#641c32] text-[#f5ebd7]' : 'border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8]'
               }`}
             >
               Hadley Convection Cells
@@ -1500,7 +1500,7 @@ export function ScienceVisualCanvas({
               type="button"
               onClick={() => setAtmoMode('seasons')}
               className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer ${
-                atmoMode === 'seasons' ? 'bg-[#641c32] text-[#f5ebd7]' : 'border border-rule bg-sheet text-[#202b43]'
+                atmoMode === 'seasons' ? 'bg-[#641c32] text-[#f5ebd7]' : 'border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8]'
               }`}
             >
               23.5° Axial Tilt & Seasons
@@ -1524,7 +1524,7 @@ export function ScienceVisualCanvas({
 
     return (
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+        <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
           <svg viewBox="0 0 360 192" role="img" aria-label={title || 'Reaction coordinate energy profile'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
             <line x1="48" y1="20" x2="48" y2="168" stroke="#202b43" strokeWidth="1.5" />
             <line x1="48" y1="168" x2="334" y2="168" stroke="#202b43" strokeWidth="1.5" />
@@ -1564,7 +1564,7 @@ export function ScienceVisualCanvas({
             <button
               type="button"
               onClick={() => setExothermic((e) => !e)}
-              className="min-h-[34px] rounded-lg border border-rule bg-sheet px-3 py-1 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
+              className="min-h-[34px] rounded-lg border border-rule bg-sheet px-3 py-1 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40 cursor-pointer"
             >
               {exothermic ? 'Mode: Exothermic (ΔH < 0)' : 'Mode: Endothermic (ΔH > 0)'}
             </button>
@@ -1572,7 +1572,7 @@ export function ScienceVisualCanvas({
               type="button"
               onClick={() => setCatalystOn((c) => !c)}
               className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer ${
-                catalystOn ? 'bg-[#059669] text-white' : 'border border-rule bg-sheet text-[#202b43]'
+                catalystOn ? 'bg-[#059669] text-white' : 'border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8]'
               }`}
             >
               {catalystOn ? 'Catalyst: Active (Lower Ea)' : 'Add Catalyst'}
@@ -1590,7 +1590,7 @@ export function ScienceVisualCanvas({
     const electronRadius = bohrJump === 'emit' ? 40 : 68;
     return (
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+        <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
           <svg viewBox="0 0 360 185" role="img" aria-label={title || 'Bohr atomic model and electron transition'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
             <circle cx="180" cy="92" r="14" fill="#641c32" />
             <text x="180" y="96" textAnchor="middle" fontSize="9" fontWeight="700" fill="#f5ebd7">+Ze</text>
@@ -1620,7 +1620,7 @@ export function ScienceVisualCanvas({
               type="button"
               onClick={() => setBohrJump('emit')}
               className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer ${
-                bohrJump === 'emit' ? 'bg-[#641c32] text-[#f5ebd7]' : 'border border-rule bg-sheet text-[#202b43]'
+                bohrJump === 'emit' ? 'bg-[#641c32] text-[#f5ebd7]' : 'border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8]'
               }`}
             >
               Emission (n=3 → n=2)
@@ -1629,7 +1629,7 @@ export function ScienceVisualCanvas({
               type="button"
               onClick={() => setBohrJump('absorb')}
               className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold cursor-pointer ${
-                bohrJump === 'absorb' ? 'bg-[#641c32] text-[#f5ebd7]' : 'border border-rule bg-sheet text-[#202b43]'
+                bohrJump === 'absorb' ? 'bg-[#641c32] text-[#f5ebd7]' : 'border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8]'
               }`}
             >
               Absorption (n=2 → n=3)
@@ -1647,7 +1647,7 @@ export function ScienceVisualCanvas({
   const eqP = 92 - (demandShift + supplyShift) * 0.45;
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9] p-2">
+      <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-2">
         <svg viewBox="0 0 360 192" role="img" aria-label={title || 'Supply and demand equilibrium shift'} className={compact ? 'h-auto w-full' : 'mx-auto h-auto w-full max-w-[680px]'}>
           <line x1="48" y1="20" x2="48" y2="168" stroke="#202b43" strokeWidth="1.5" />
           <line x1="48" y1="168" x2="334" y2="168" stroke="#202b43" strokeWidth="1.5" />
@@ -1691,9 +1691,9 @@ export function ScienceVisualCanvas({
       {!compact && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs">
-            <div className="flex justify-between font-semibold text-[#202b43]">
+            <div className="flex justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
               <span>Shift Demand Curve</span>
-              <span className="font-mono tabular-nums text-[#641c32]">{demandShift >= 0 ? `+${demandShift}` : demandShift}</span>
+              <span className="font-mono tabular-nums text-[#641c32] dark:text-[#f4a4b8]">{demandShift >= 0 ? `+${demandShift}` : demandShift}</span>
             </div>
             <input
               type="range"
@@ -1705,7 +1705,7 @@ export function ScienceVisualCanvas({
             />
           </label>
           <label className="rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs">
-            <div className="flex justify-between font-semibold text-[#202b43]">
+            <div className="flex justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
               <span>Shift Supply Curve</span>
               <span className="font-mono tabular-nums text-[#2563eb]">{supplyShift >= 0 ? `+${supplyShift}` : supplyShift}</span>
             </div>

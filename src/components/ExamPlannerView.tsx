@@ -14,6 +14,7 @@ import {
   Play,
   Plus,
   RotateCcw,
+  SlidersHorizontal,
   Sparkles,
   Timer,
   Trash2,
@@ -22,6 +23,7 @@ import {
 import { StudySet, StudyToolTab } from '../types/study';
 import { formatSubjectLabel } from '../data/samples';
 import { getTodayIsoDate } from '../lib/storage';
+import { playAudioCue, useAudioSettings } from '../lib/audioCues';
 
 const PLANNER_STORAGE_KEY = 'lumen_exam_planner_v1';
 
@@ -40,36 +42,6 @@ interface PlannerStore {
   focusDate?: string;
   focusSessionsToday?: number;
   chimeEnabled?: boolean;
-}
-
-function playPomodoroChime(kind: 'focus_done' | 'break_done') {
-  try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const now = ctx.currentTime;
-    const notes = kind === 'focus_done' ? [523.25, 659.25, 783.99] : [440, 587.33];
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + i * 0.16);
-      gain.gain.setValueAtTime(0.001, now + i * 0.16);
-      gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.16 + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.16 + 0.65);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + i * 0.16);
-      osc.stop(now + i * 0.16 + 0.7);
-    });
-    window.setTimeout(() => {
-      void ctx.close().catch(() => {});
-    }, 1400);
-  } catch {
-    // Audio playback blocked or unavailable
-  }
 }
 
 function loadPlannerStore(): PlannerStore {
@@ -148,6 +120,7 @@ interface ExamPlannerViewProps {
   onOpenSet: (set: StudySet, tab?: StudyToolTab) => void;
   onStartMockExam: () => void;
   onOpenReference: () => void;
+  onOpenAudioSettings?: () => void;
   onNotify?: (kind: 'ok' | 'error', message: string) => void;
 }
 
@@ -159,8 +132,10 @@ export function ExamPlannerView({
   onOpenSet,
   onStartMockExam,
   onOpenReference,
+  onOpenAudioSettings,
   onNotify,
 }: ExamPlannerViewProps) {
+  const [audioSettings, updateAudioSettings] = useAudioSettings();
   const [store, setStore] = useState<PlannerStore>(() => loadPlannerStore());
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -184,7 +159,7 @@ export function ExamPlannerView({
     if (timerSecondsLeft <= 0) {
       setTimerRunning(false);
       if (timerPhase === 'focus') {
-        if (store.chimeEnabled !== false) playPomodoroChime('focus_done');
+        playAudioCue('pomodoro_focus_done');
         const today = getTodayIsoDate();
         setStore((prev) => ({
           ...prev,
@@ -196,7 +171,7 @@ export function ExamPlannerView({
         setTimerSecondsLeft(breakMin * 60);
         onNotify?.('ok', `Focus block complete! Take a ${breakMin}-minute break.`);
       } else {
-        if (store.chimeEnabled !== false) playPomodoroChime('break_done');
+        playAudioCue('pomodoro_break_done');
         const focusMin = timerPreset === '50/10' ? 50 : 25;
         setTimerPhase('focus');
         setTimerSecondsLeft(focusMin * 60);
@@ -208,15 +183,25 @@ export function ExamPlannerView({
       setTimerSecondsLeft((s) => Math.max(0, s - 1));
     }, 1000);
     return () => window.clearTimeout(id);
-  }, [timerRunning, timerSecondsLeft, timerPhase, timerPreset, store.chimeEnabled, onNotify]);
+  }, [timerRunning, timerSecondsLeft, timerPhase, timerPreset, onNotify]);
+
+  const isChimeActive = audioSettings.pomodoroEnabled && !audioSettings.masterMuted;
 
   const toggleChime = () => {
-    const next = !(store.chimeEnabled !== false);
+    const next = !isChimeActive;
+    updateAudioSettings(
+      next
+        ? { masterMuted: false, pomodoroEnabled: true }
+        : { pomodoroEnabled: false }
+    );
     setStore((prev) => ({ ...prev, chimeEnabled: next }));
     if (next) {
-      playPomodoroChime('break_done');
+      playAudioCue('pomodoro_break_done', {
+        force: true,
+        settings: { ...audioSettings, masterMuted: false, pomodoroEnabled: true },
+      });
     }
-    onNotify?.('ok', next ? 'Completion chime enabled.' : 'Completion chime muted.');
+    onNotify?.('ok', next ? 'Pomodoro chime enabled.' : 'Pomodoro chime muted.');
   };
 
   const applyTimerPreset = (preset: '25/5' | '50/10') => {
@@ -489,7 +474,7 @@ export function ExamPlannerView({
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-5">
         <div>
-          <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#641c32] uppercase">
+          <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#641c32] dark:text-[#f4a4b8] uppercase">
             <span>Schedule &amp; Daily Focus</span>
             {cloudSynced && (
               <span className="inline-flex items-center gap-1 font-normal normal-case text-emerald-ok">
@@ -498,7 +483,7 @@ export function ExamPlannerView({
               </span>
             )}
           </p>
-          <h1 className="font-display mt-1 text-2xl font-bold text-[#202b43] sm:text-3xl">
+          <h1 className="font-display mt-1 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8] sm:text-3xl">
             Exam Countdown &amp; Revision Planner
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-muted">
@@ -518,11 +503,11 @@ export function ExamPlannerView({
 
       {/* Exam Countdowns */}
       <div>
-        <h2 className="font-display text-lg font-bold text-[#202b43]">Upcoming Exams</h2>
+        <h2 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">Upcoming Exams</h2>
         {sortedExams.length === 0 ? (
           <div className="mt-3 rounded-2xl border border-dashed border-rule bg-sheet/65 p-8 text-center">
             <CalendarDays className="mx-auto h-8 w-8 text-ink-muted/60" aria-hidden="true" />
-            <p className="mt-2 text-sm font-semibold text-[#202b43]">No exams scheduled yet</p>
+            <p className="mt-2 text-sm font-semibold text-[#202b43] dark:text-[#f3f0e8]">No exams scheduled yet</p>
             <p className="mt-1 text-xs text-ink-muted">
               Add your finals, midterms, or board exam dates to see live countdowns and daily hour targets.
             </p>
@@ -541,13 +526,13 @@ export function ExamPlannerView({
                     urgent
                       ? 'border-coral-err/45 bg-coral-soft/45'
                       : soon
-                        ? 'border-[#d4af61]/70 bg-[#faf2e3]'
+                        ? 'border-[#d4af61]/70 bg-[#faf2e3] dark:bg-[#1e1b15]'
                         : 'border-rule bg-sheet'
                   }`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-[11px] font-bold tracking-wide text-[#641c32] uppercase">
+                      <span className="text-[11px] font-bold tracking-wide text-[#641c32] dark:text-[#f4a4b8] uppercase">
                         {entry.subject}
                       </span>
                       <div className="flex items-center gap-1">
@@ -555,7 +540,7 @@ export function ExamPlannerView({
                           type="button"
                           onClick={() => openEditForm(entry)}
                           aria-label={`Edit ${entry.title}`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:bg-black/5 hover:text-[#202b43] cursor-pointer"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:bg-black/5 hover:text-[#202b43] dark:hover:text-[#f5f2eb] cursor-pointer"
                         >
                           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -569,7 +554,7 @@ export function ExamPlannerView({
                         </button>
                       </div>
                     </div>
-                    <h3 className="font-display mt-1 text-lg font-bold text-[#202b43]">{entry.title}</h3>
+                    <h3 className="font-display mt-1 text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">{entry.title}</h3>
                     <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-ink-muted">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Target: {entry.dailyHours} hr/day · {entry.examDate}</span>
@@ -580,7 +565,7 @@ export function ExamPlannerView({
                     <div>
                       <p
                         className={`font-mono text-2xl font-bold tabular-nums ${
-                          past ? 'text-ink-muted' : urgent ? 'text-coral-err' : 'text-[#641c32]'
+                          past ? 'text-ink-muted' : urgent ? 'text-coral-err' : 'text-[#641c32] dark:text-[#f4a4b8]'
                         }`}
                       >
                         {past ? 'Done' : days === 0 ? 'Today!' : `${days}d`}
@@ -592,7 +577,7 @@ export function ExamPlannerView({
                     <button
                       type="button"
                       onClick={onStartMockExam}
-                      className="text-xs font-semibold text-[#641c32] hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:underline cursor-pointer"
                     >
                       Practice Test →
                     </button>
@@ -605,7 +590,7 @@ export function ExamPlannerView({
       </div>
 
       {/* Built-in Pomodoro Focus Timer */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#d4af61]/55 bg-gradient-to-r from-[#faf2e3] to-[#fffdf9] p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#d4af61]/55 bg-gradient-to-r from-[#faf2e3] dark:from-[#1e1b15] to-[#fffdf9] p-5 shadow-xs">
         <div className="flex items-center gap-4">
           <div
             className={`flex h-16 min-w-[104px] items-center justify-center rounded-2xl px-3 font-mono text-2xl font-bold tabular-nums shadow-xs ${
@@ -617,13 +602,13 @@ export function ExamPlannerView({
             {formatClock(timerSecondsLeft)}
           </div>
           <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641c32]">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
               <Timer className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
                 {timerPhase === 'focus' ? 'Focus Session' : 'Recharge Break'} · {timerPreset}
               </span>
             </p>
-            <h2 className="font-display text-lg font-bold text-[#202b43]">
+            <h2 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
               Study Pomodoro Timer
             </h2>
             <p className="text-xs text-ink-muted tabular-nums">
@@ -640,8 +625,8 @@ export function ExamPlannerView({
               onClick={() => applyTimerPreset(preset)}
               className={`min-h-[36px] rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                 timerPreset === preset
-                  ? 'border-[#641c32] bg-[#f8efd6] text-[#641c32]'
-                  : 'border-rule bg-sheet text-[#202b43] hover:border-[#d4af61]'
+                  ? 'border-[#641c32] dark:border-[#d9708e] bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]'
+                  : 'border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
               }`}
             >
               {preset}
@@ -668,23 +653,23 @@ export function ExamPlannerView({
             type="button"
             onClick={resetFocusTimer}
             aria-label="Reset focus timer"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={toggleChime}
-            aria-label={store.chimeEnabled !== false ? 'Mute completion chime' : 'Enable completion chime'}
-            aria-pressed={store.chimeEnabled !== false}
-            title={store.chimeEnabled !== false ? 'Chime on' : 'Chime muted'}
+            aria-label={isChimeActive ? 'Mute completion chime' : 'Enable completion chime'}
+            aria-pressed={isChimeActive}
+            title={isChimeActive ? 'Chime on' : 'Chime muted'}
             className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-              store.chimeEnabled !== false
-                ? 'border-[#d4af61] bg-[#f8efd6] text-[#641c32]'
-                : 'border-rule bg-sheet text-ink-muted hover:text-[#202b43]'
+              isChimeActive
+                ? 'border-[#d4af61] bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]'
+                : 'border-rule bg-sheet text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
             }`}
           >
-            {store.chimeEnabled !== false ? (
+            {isChimeActive ? (
               <>
                 <Bell className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Chime</span>
@@ -696,6 +681,17 @@ export function ExamPlannerView({
               </>
             )}
           </button>
+          {onOpenAudioSettings && (
+            <button
+              type="button"
+              onClick={onOpenAudioSettings}
+              aria-label="Customize audio settings"
+              title="Audio settings"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -703,19 +699,19 @@ export function ExamPlannerView({
       <div className="rounded-2xl border border-rule bg-sheet p-5 shadow-xs sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule/80 pb-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641c32]">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
               <Sparkles className="h-3.5 w-3.5 text-[#d4af61]" aria-hidden="true" />
               <span>Auto-Generated For Today</span>
             </p>
-            <h2 className="font-display mt-0.5 text-xl font-bold text-[#202b43]">
+            <h2 className="font-display mt-0.5 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
               Smart Daily Revision Checklist
             </h2>
           </div>
           <div className="text-right">
-            <p className="font-mono text-lg font-bold text-[#641c32] tabular-nums">
+            <p className="font-mono text-lg font-bold text-[#641c32] dark:text-[#f4a4b8] tabular-nums">
               {completedCount}/{dailyChecklist.length} ({progressPct}%)
             </p>
-            <div className="mt-1 h-1.5 w-36 overflow-hidden rounded-full bg-[#f5ebd7]">
+            <div className="mt-1 h-1.5 w-36 overflow-hidden rounded-full bg-[#f5ebd7] dark:bg-[#231f17]">
               <div className="h-full rounded-full bg-[#641c32] transition-all" style={{ width: `${progressPct}%` }} />
             </div>
           </div>
@@ -745,7 +741,7 @@ export function ExamPlannerView({
                   <div className="min-w-0">
                     <p
                       className={`text-sm font-semibold ${
-                        done ? 'text-ink-muted line-through' : 'text-[#202b43]'
+                        done ? 'text-ink-muted line-through' : 'text-[#202b43] dark:text-[#f3f0e8]'
                       }`}
                     >
                       {task.label}
@@ -770,7 +766,7 @@ export function ExamPlannerView({
                       onStartMockExam();
                     }
                   }}
-                  className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg border border-rule bg-sheet px-3 py-1 text-[11px] font-semibold text-[#641c32] hover:border-[#641c32]/50 cursor-pointer"
+                  className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg border border-rule bg-sheet px-3 py-1 text-[11px] font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 cursor-pointer"
                 >
                   <BookOpen className="h-3 w-3" aria-hidden="true" />
                   <span>Open</span>
@@ -799,7 +795,7 @@ export function ExamPlannerView({
             className="modal-pop relative z-10 w-full max-w-md space-y-4 rounded-2xl border border-rule bg-sheet p-6 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-[#202b43]">
+              <h3 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 {editingId ? 'Edit Exam Date' : 'Add Exam Date'}
               </h3>
               <button
@@ -813,7 +809,7 @@ export function ExamPlannerView({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-[#202b43]">Exam Title</label>
+              <label className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">Exam Title</label>
               <input
                 type="text"
                 required
@@ -826,7 +822,7 @@ export function ExamPlannerView({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-semibold text-[#202b43]">Subject</label>
+                <label className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">Subject</label>
                 <input
                   type="text"
                   value={subject}
@@ -836,7 +832,7 @@ export function ExamPlannerView({
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-[#202b43]">Daily Goal (hours)</label>
+                <label className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">Daily Goal (hours)</label>
                 <input
                   type="number"
                   step="0.5"
@@ -850,7 +846,7 @@ export function ExamPlannerView({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-[#202b43]">Exam Date</label>
+              <label className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">Exam Date</label>
               <input
                 type="date"
                 required

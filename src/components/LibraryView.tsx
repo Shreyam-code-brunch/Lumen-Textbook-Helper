@@ -87,10 +87,10 @@ export function LibraryView({
     <section className="stagger-rise mx-auto max-w-6xl space-y-6 px-4 pt-6 pb-12 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-[#641c32]">
+          <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
             Smart Document Library · {savedSets.length} volumes
           </p>
-          <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-[#202b43]">
+          <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-[#202b43] dark:text-[#f3f0e8]">
             Digital Bookshelf
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
@@ -137,12 +137,12 @@ export function LibraryView({
             onClick={() => setOnlyFavorites((prev) => !prev)}
             className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               onlyFavorites
-                ? 'border-[#d4af61] bg-[#f8efd6] text-[#641c32]'
+                ? 'border-[#d4af61] bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]'
                 : 'border-rule bg-paper text-ink-muted hover:text-ink'
             }`}
           >
             <Star
-              className={`h-3.5 w-3.5 ${onlyFavorites ? 'fill-[#d4af61] text-[#9c7426]' : ''}`}
+              className={`h-3.5 w-3.5 ${onlyFavorites ? 'fill-[#d4af61] text-[#9c7426] dark:text-[#f0c96e]' : ''}`}
               aria-hidden="true"
             />
             <span>Favourites</span>
@@ -167,7 +167,7 @@ export function LibraryView({
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-rule bg-sheet/65 p-12 text-center">
           <BookOpen className="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
-          <p className="mt-3 text-sm font-semibold text-[#202b43]">
+          <p className="mt-3 text-sm font-semibold text-[#202b43] dark:text-[#f3f0e8]">
             {savedSets.length === 0 ? 'Your bookshelf is empty' : 'No books match your filters'}
           </p>
           <p className="mt-1 text-xs text-ink-muted">
@@ -233,7 +233,7 @@ export function LibraryView({
                       <span>Mastery</span>
                       <span className="font-mono font-semibold tabular-nums">{mastery}%</span>
                     </div>
-                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#f5ebd7]">
+                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#f5ebd7] dark:bg-[#231f17]">
                       <div
                         className="h-full rounded-full bg-[#641c32]"
                         style={{ width: `${mastery}%` }}
@@ -248,14 +248,14 @@ export function LibraryView({
                     <button
                       type="button"
                       onClick={() => onOpenSet(set, 'overview')}
-                      className="text-xs font-semibold text-[#641c32] hover:underline whitespace-nowrap cursor-pointer"
+                      className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:underline whitespace-nowrap cursor-pointer"
                     >
                       Resume →
                     </button>
                     <button
                       type="button"
                       onClick={() => onAskAssistant(set)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#d4af61]/60 bg-[#f5ebd7]/65 px-2 py-1 text-[11px] font-semibold text-[#641c32] hover:bg-[#f5ebd7] whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#d4af61]/60 bg-[#f5ebd7]/65 dark:bg-[#231f17]/65 px-2 py-1 text-[11px] font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:bg-[#f5ebd7] dark:hover:bg-[#2b251b] whitespace-nowrap cursor-pointer"
                       title="Chat about this book in Ask Lumen"
                     >
                       <Sparkles className="h-3 w-3" aria-hidden="true" />
@@ -279,7 +279,7 @@ export function LibraryView({
                       }}
                       aria-label="Share study summary"
                       title="Share study summary"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-paper hover:text-[#641c32] cursor-pointer"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-paper hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                     >
                       <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -292,7 +292,7 @@ export function LibraryView({
                       }}
                       aria-label="Download share card PNG"
                       title="Download shareable card image"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-paper hover:text-[#641c32] cursor-pointer"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-paper hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                     >
                       <ImageDown className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -300,10 +300,10 @@ export function LibraryView({
                       type="button"
                       onClick={() => onToggleFavorite(set.id)}
                       aria-label={set.isFavorite ? 'Remove from favourites' : 'Add to favourites'}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-[#f8efd6] cursor-pointer"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-[#f8efd6] dark:hover:bg-[#2d2415] cursor-pointer"
                     >
                       <Star
-                        className={`h-4 w-4 ${set.isFavorite ? 'fill-[#d4af61] text-[#9c7426]' : ''}`}
+                        className={`h-4 w-4 ${set.isFavorite ? 'fill-[#d4af61] text-[#9c7426] dark:text-[#f0c96e]' : ''}`}
                         aria-hidden="true"
                       />
                     </button>
@@ -357,7 +357,7 @@ export function LibraryView({
             className="modal-pop relative z-10 w-full max-w-md rounded-2xl border border-rule bg-sheet p-5 shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-[#202b43]">Edit Book Details</h3>
+              <h3 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">Edit Book Details</h3>
               <button
                 type="button"
                 onClick={() => setEditingSet(null)}
@@ -427,7 +427,7 @@ export function LibraryView({
             aria-hidden="true"
           />
           <div className="modal-pop relative z-10 w-full max-w-sm rounded-2xl border border-rule bg-sheet p-5 shadow-2xl">
-            <h3 className="font-display text-lg font-bold text-[#202b43]">Delete this book?</h3>
+            <h3 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">Delete this book?</h3>
             <p className="mt-2 text-xs leading-relaxed text-ink-muted">
               This will permanently remove{' '}
               <strong className="text-ink">

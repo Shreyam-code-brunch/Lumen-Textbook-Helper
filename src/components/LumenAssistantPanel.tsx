@@ -664,7 +664,7 @@ export function LumenAssistantPanel({
   return (
     <section
       aria-label="Ask Lumen"
-      className={`flex flex-col overflow-hidden border border-[#d4af61]/50 bg-[#fffdfa] shadow-[0_24px_56px_-22px_rgba(72,18,36,0.3)] transition-shadow duration-200 ${
+      className={`flex flex-col overflow-hidden border border-[#d4af61]/50 bg-[#fffdfa] dark:bg-[#131823] shadow-[0_24px_56px_-22px_rgba(72,18,36,0.3)] transition-shadow duration-200 ${
         variant === 'drawer'
           ? 'h-full rounded-2xl'
           : 'min-h-[460px] h-[calc(100dvh-9.75rem)] sm:min-h-[540px] sm:h-[calc(100dvh-10.5rem)] max-h-[820px] rounded-2xl sm:rounded-3xl'
@@ -697,7 +697,7 @@ export function LumenAssistantPanel({
             <button
               type="button"
               onClick={onNewChat}
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#d4af61]/50 bg-[#f5ebd7]/10 px-2.5 text-xs font-semibold text-[#fbf5ea] whitespace-nowrap transition-colors duration-150 hover:bg-[#f5ebd7]/20 cursor-pointer"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#d4af61]/50 bg-[#f5ebd7]/10 px-2.5 text-xs font-semibold text-[#fbf5ea] whitespace-nowrap transition-colors duration-150 hover:bg-[#f5ebd7]/20 dark:hover:bg-[#2b251b]/20 cursor-pointer"
               title="Start a new chat thread"
             >
               <MessageSquarePlus className="h-3.5 w-3.5 text-[#e8cd8b]" aria-hidden="true" />
@@ -711,7 +711,7 @@ export function LumenAssistantPanel({
               className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                 showHistory
                   ? 'border-[#e8cd8b] bg-[#d4af61] text-[#3a0f1d]'
-                  : 'border-[#f5ebd7]/25 bg-transparent text-[#f7f0e2]/92 hover:border-[#d4af61]/55 hover:bg-[#f5ebd7]/12'
+                  : 'border-[#f5ebd7]/25 bg-transparent text-[#f7f0e2]/92 hover:border-[#d4af61]/55 hover:bg-[#f5ebd7]/12 dark:hover:bg-[#2b251b]/12'
               }`}
               title="Toggle chat history"
             >
@@ -738,7 +738,7 @@ export function LumenAssistantPanel({
                 onClick={onExpand}
                 aria-label="Open full Ask Lumen page"
                 title="Expand to full view"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#f5ebd7]/22 text-[#f5ebd7]/88 transition-colors duration-150 hover:border-[#d4af61]/60 hover:bg-[#f5ebd7]/15 cursor-pointer"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#f5ebd7]/22 text-[#f5ebd7]/88 transition-colors duration-150 hover:border-[#d4af61]/60 hover:bg-[#f5ebd7]/15 dark:hover:bg-[#2b251b]/15 cursor-pointer"
               >
                 <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -750,7 +750,7 @@ export function LumenAssistantPanel({
                 onClick={onClose}
                 aria-label="Close Ask Lumen"
                 title="Close"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#f5ebd7]/22 text-[#f5ebd7]/88 transition-colors duration-150 hover:border-[#d4af61]/60 hover:bg-[#f5ebd7]/15 cursor-pointer"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#f5ebd7]/22 text-[#f5ebd7]/88 transition-colors duration-150 hover:border-[#d4af61]/60 hover:bg-[#f5ebd7]/15 dark:hover:bg-[#2b251b]/15 cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -858,7 +858,7 @@ export function LumenAssistantPanel({
               <button
                 type="button"
                 onClick={() => onOpenFlashcards(primarySet)}
-                className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-[#f5ebd7]/25 px-2.5 text-[11px] font-medium text-[#f5ebd7]/90 whitespace-nowrap transition-colors duration-150 hover:border-[#e8cd8b] hover:bg-[#f5ebd7]/10 hover:text-[#e8cd8b] cursor-pointer"
+                className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-[#f5ebd7]/25 px-2.5 text-[11px] font-medium text-[#f5ebd7]/90 whitespace-nowrap transition-colors duration-150 hover:border-[#e8cd8b] hover:bg-[#f5ebd7]/10 dark:hover:bg-[#2b251b]/10 hover:text-[#e8cd8b] cursor-pointer"
                 title="Open flashcards for this textbook"
               >
                 <Layers className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -871,19 +871,19 @@ export function LumenAssistantPanel({
 
       {/* Collapsible Chat History Panel */}
       {showHistory && (
-        <div className="animate-rise max-h-56 shrink-0 overflow-y-auto border-b border-[#e2d4bf] bg-[#f5ebd7]/65 p-3.5 sm:px-5">
-          <div className="mb-2.5 flex items-center justify-between text-xs font-semibold text-[#641c32]">
+        <div className="animate-rise max-h-56 shrink-0 overflow-y-auto border-b border-[#e2d4bf] bg-[#f5ebd7]/65 dark:bg-[#231f17]/65 p-3.5 sm:px-5">
+          <div className="mb-2.5 flex items-center justify-between text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
             <span>Saved Chat Threads</span>
             <button
               type="button"
               onClick={() => setShowHistory(false)}
-              className="rounded-md px-2 py-0.5 text-[11px] font-medium text-[#685258] transition-colors hover:bg-[#fffdfa] hover:text-[#641c32] cursor-pointer"
+              className="rounded-md px-2 py-0.5 text-[11px] font-medium text-[#685258] dark:text-[#cbb9be] transition-colors hover:bg-[#fffdfa] hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
             >
               Close
             </button>
           </div>
           {sessions.length === 0 ? (
-            <p className="text-xs text-[#685258]">No chat threads yet.</p>
+            <p className="text-xs text-[#685258] dark:text-[#cbb9be]">No chat threads yet.</p>
           ) : (
             <ul className="space-y-1.5">
               {sessions.map((s) => {
@@ -893,8 +893,8 @@ export function LumenAssistantPanel({
                     key={s.id}
                     className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition-colors ${
                       isActive
-                        ? 'border-[#641c32]/45 bg-[#fffdfa] font-semibold text-[#641c32] shadow-xs'
-                        : 'border-[#e2d9ce] bg-[#fffdfa]/75 text-[#2a161d] hover:border-[#d4af61]/70 hover:bg-[#fffdfa]'
+                        ? 'border-[#641c32]/45 dark:border-[#d9708e]/45 bg-[#fffdfa] dark:bg-[#131823] font-semibold text-[#641c32] dark:text-[#f4a4b8] shadow-xs'
+                        : 'border-[#e2d9ce] bg-[#fffdfa]/75 dark:bg-[#131823]/75 text-[#2a161d] dark:text-[#f3e7ea] hover:border-[#d4af61]/70 hover:bg-[#fffdfa]'
                     }`}
                   >
                     <button
@@ -907,7 +907,7 @@ export function LumenAssistantPanel({
                       className="min-w-0 flex-1 text-left cursor-pointer"
                     >
                       <p className="truncate">{s.title}</p>
-                      <p className="mt-0.5 text-[10px] font-normal text-[#685258] tabular-nums">
+                      <p className="mt-0.5 text-[10px] font-normal text-[#685258] dark:text-[#cbb9be] tabular-nums">
                         {s.mode === 'textbook' ? 'Textbook Mode' : 'General Mode'} · {s.messages.length} msgs ·{' '}
                         {LANGUAGE_MAP[s.language].label}
                       </p>
@@ -917,7 +917,7 @@ export function LumenAssistantPanel({
                         type="button"
                         onClick={() => onDeleteSession(s.id)}
                         aria-label={`Delete chat ${s.title}`}
-                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#685258] transition-colors hover:bg-coral-soft hover:text-coral-err cursor-pointer"
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#685258] dark:text-[#cbb9be] transition-colors hover:bg-coral-soft hover:text-coral-err cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -936,13 +936,13 @@ export function LumenAssistantPanel({
         className="ask-lumen-pattern min-h-0 flex-1 space-y-5 overflow-y-auto px-3.5 py-4 sm:px-6 sm:py-5"
       >
         {isMissingDocsInTextbookMode && (
-          <div className="animate-rise rounded-2xl border border-[#d4af61]/60 bg-[#f8efd6]/80 p-4 text-xs text-[#2a161d]">
+          <div className="animate-rise rounded-2xl border border-[#d4af61]/60 bg-[#f8efd6]/80 dark:bg-[#272013]/80 p-4 text-xs text-[#2a161d] dark:text-[#f3e7ea]">
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#fffdfa] text-[#641c32] border border-[#d4af61]/45">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#fffdfa] dark:bg-[#131823] text-[#641c32] dark:text-[#f4a4b8] border border-[#d4af61]/45">
                 <FileText className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="space-y-2">
-                <p className="font-display text-sm font-bold text-[#641c32]">
+                <p className="font-display text-sm font-bold text-[#641c32] dark:text-[#f4a4b8]">
                   No textbook document is loaded yet
                 </p>
                 <p className="leading-relaxed text-[#4f3840]">
@@ -967,14 +967,14 @@ export function LumenAssistantPanel({
                       onClose?.();
                       onOpenLibrary();
                     }}
-                    className="rounded-lg border border-[#dfd3c3] bg-[#fffdfa] px-3.5 py-1.5 text-[11px] font-semibold text-[#2a161d] transition-colors hover:border-[#641c32]/45 hover:text-[#641c32] cursor-pointer"
+                    className="rounded-lg border border-[#dfd3c3] bg-[#fffdfa] dark:bg-[#131823] px-3.5 py-1.5 text-[11px] font-semibold text-[#2a161d] dark:text-[#f3e7ea] transition-colors hover:border-[#641c32]/45 dark:hover:border-[#e68ea6]/45 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                   >
                     Open Library
                   </button>
                   <button
                     type="button"
                     onClick={() => onUpdateSession((prev) => ({ ...prev, mode: 'general' }))}
-                    className="rounded-lg border border-[#d4af61] bg-[#fffdfa] px-3.5 py-1.5 text-[11px] font-semibold text-[#641c32] transition-colors hover:bg-[#f5ebd7] cursor-pointer"
+                    className="rounded-lg border border-[#d4af61] bg-[#fffdfa] dark:bg-[#131823] px-3.5 py-1.5 text-[11px] font-semibold text-[#641c32] dark:text-[#f4a4b8] transition-colors hover:bg-[#f5ebd7] dark:hover:bg-[#2b251b] cursor-pointer"
                   >
                     Switch to General Mode
                   </button>
@@ -996,7 +996,7 @@ export function LumenAssistantPanel({
               </div>
             </div>
 
-            <h3 className="font-display mt-5 text-2xl font-bold tracking-tight text-[#2a161d] sm:text-3xl">
+            <h3 className="font-display mt-5 text-2xl font-bold tracking-tight text-[#2a161d] dark:text-[#f3e7ea] sm:text-3xl">
               Ask Lumen
             </h3>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#5c434b] sm:text-[15px]">
@@ -1012,16 +1012,16 @@ export function LumenAssistantPanel({
                     type="button"
                     disabled={isSending}
                     onClick={() => void sendMessage(card.prompt)}
-                    className="group flex items-start gap-3.5 rounded-2xl border border-[#d4af61]/55 bg-gradient-to-br from-[#fffdfa] to-[#f8efe0] p-4 text-left shadow-[0_6px_18px_-12px_rgba(72,18,36,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#641c32]/55 hover:from-[#fffdfa] hover:to-[#f4e6cc] hover:shadow-[0_12px_24px_-14px_rgba(72,18,36,0.3)] disabled:opacity-50 cursor-pointer"
+                    className="group flex items-start gap-3.5 rounded-2xl border border-[#d4af61]/55 bg-gradient-to-br from-[#fffdfa] dark:from-[#161c2a] to-[#f8efe0] p-4 text-left shadow-[0_6px_18px_-12px_rgba(72,18,36,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#641c32]/55 dark:hover:border-[#e68ea6]/55 hover:from-[#fffdfa] hover:to-[#f4e6cc] hover:shadow-[0_12px_24px_-14px_rgba(72,18,36,0.3)] disabled:opacity-50 cursor-pointer"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d4af61]/55 bg-[#641c32] text-[#e8cd8b] shadow-xs transition-transform duration-200 group-hover:scale-105">
                       <CardIcon className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-display text-sm font-bold text-[#2a161d] transition-colors group-hover:text-[#641c32]">
+                      <p className="font-display text-sm font-bold text-[#2a161d] dark:text-[#f3e7ea] transition-colors group-hover:text-[#641c32]">
                         {card.title}
                       </p>
-                      <p className="mt-0.5 text-xs leading-snug text-[#685258]">
+                      <p className="mt-0.5 text-xs leading-snug text-[#685258] dark:text-[#cbb9be]">
                         {card.subtitle}
                       </p>
                     </div>
@@ -1040,7 +1040,7 @@ export function LumenAssistantPanel({
             >
               {msg.role === 'assistant' && (
                 <div
-                  className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#d4af61]/60 bg-gradient-to-br from-[#faf2e3] to-[#f1e2c6] text-[#641c32] shadow-xs"
+                  className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#d4af61]/60 bg-gradient-to-br from-[#faf2e3] dark:from-[#1e1b15] to-[#f1e2c6] text-[#641c32] dark:text-[#f4a4b8] shadow-xs"
                   aria-hidden="true"
                 >
                   <AskLumenMark className="h-4 w-4" />
@@ -1051,13 +1051,13 @@ export function LumenAssistantPanel({
                 className={`max-w-[88%] px-4 py-3.5 sm:max-w-[82%] sm:px-5 ${
                   msg.role === 'user'
                     ? 'rounded-2xl rounded-tr-sm bg-gradient-to-br from-[#641c32] via-[#57172b] to-[#451121] text-sm leading-relaxed text-[#fbf5ea] shadow-[0_10px_24px_-12px_rgba(72,18,36,0.55)]'
-                    : 'rounded-2xl rounded-tl-sm border border-[#d4af61]/55 bg-gradient-to-br from-[#faf2e3] to-[#f4e8d2] text-[#2a161d] shadow-[0_8px_22px_-14px_rgba(72,18,36,0.24)]'
+                    : 'rounded-2xl rounded-tl-sm border border-[#d4af61]/55 bg-gradient-to-br from-[#faf2e3] dark:from-[#1e1b15] to-[#f4e8d2] text-[#2a161d] dark:text-[#f3e7ea] shadow-[0_8px_22px_-14px_rgba(72,18,36,0.24)]'
                 }`}
               >
                 {msg.role === 'assistant' &&
                   msg.mode === 'textbook' &&
                   msg.groundedInDocument === false && (
-                    <div className="mb-3 flex items-center gap-2 rounded-xl border border-amber-400/60 bg-amber-50/90 px-3 py-2 text-[11px] font-semibold text-amber-900">
+                    <div className="mb-3 flex items-center gap-2 rounded-xl border border-amber-400/60 bg-amber-50/90 dark:bg-[#2b2110]/90 px-3 py-2 text-[11px] font-semibold text-amber-900 dark:text-amber-200">
                       <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>Not directly covered in the selected textbook excerpt</span>
                     </div>
@@ -1070,12 +1070,12 @@ export function LumenAssistantPanel({
                 )}
 
                 {msg.role === 'assistant' && (
-                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#ece2d3] pt-2.5 text-[11px] text-[#685258]">
+                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#ece2d3] pt-2.5 text-[11px] text-[#685258] dark:text-[#cbb9be]">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="font-semibold text-[#641c32]">Ask Lumen</span>
+                      <span className="font-semibold text-[#641c32] dark:text-[#f4a4b8]">Ask Lumen</span>
                       <span aria-hidden="true">·</span>
                       {msg.pageReferences && msg.pageReferences.length > 0 ? (
-                        <span className="font-medium text-[#9c7426]">
+                        <span className="font-medium text-[#9c7426] dark:text-[#f0c96e]">
                           Ref: {msg.pageReferences.join(' · ')}
                         </span>
                       ) : (
@@ -1089,7 +1089,7 @@ export function LumenAssistantPanel({
                     <button
                       type="button"
                       onClick={() => void handleCopyAnswer(msg.id, msg.content)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2d9ce] bg-[#faf6ee] px-2.5 py-1 text-[11px] font-medium text-[#3b2029] transition-colors duration-150 hover:border-[#d4af61] hover:bg-[#f5ebd7]/70 hover:text-[#641c32] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2d9ce] bg-[#faf6ee] px-2.5 py-1 text-[11px] font-medium text-[#3b2029] transition-colors duration-150 hover:border-[#d4af61] hover:bg-[#f5ebd7]/70 dark:hover:bg-[#2b251b]/70 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                     >
                       {copiedMsgId === msg.id ? (
                         <>
@@ -1116,7 +1116,7 @@ export function LumenAssistantPanel({
                           type="button"
                           disabled={isSending}
                           onClick={() => void sendMessage(f)}
-                          className="rounded-lg border border-[#d4af61]/50 bg-[#f8efd6]/55 px-2.5 py-1 text-left text-[11px] font-medium text-[#641c32] transition-colors duration-150 hover:border-[#641c32]/40 hover:bg-[#f5ebd7] disabled:opacity-50 cursor-pointer"
+                          className="rounded-lg border border-[#d4af61]/50 bg-[#f8efd6]/55 dark:bg-[#272013]/55 px-2.5 py-1 text-left text-[11px] font-medium text-[#641c32] dark:text-[#f4a4b8] transition-colors duration-150 hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 hover:bg-[#f5ebd7] dark:hover:bg-[#2b251b] disabled:opacity-50 cursor-pointer"
                         >
                           {f}
                         </button>
@@ -1132,12 +1132,12 @@ export function LumenAssistantPanel({
         {isSending && (
           <div className="ask-lumen-msg-in flex items-start gap-2.5 sm:gap-3">
             <div
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#d4af61]/60 bg-gradient-to-br from-[#faf2e3] to-[#f1e2c6] text-[#641c32] shadow-xs"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#d4af61]/60 bg-gradient-to-br from-[#faf2e3] dark:from-[#1e1b15] to-[#f1e2c6] text-[#641c32] dark:text-[#f4a4b8] shadow-xs"
               aria-hidden="true"
             >
               <AskLumenMark className="h-4 w-4" animated />
             </div>
-            <div className="inline-flex items-center gap-2.5 rounded-2xl rounded-tl-sm border border-[#d4af61]/55 bg-gradient-to-br from-[#faf2e3] to-[#f4e8d2] px-4 py-3 text-xs font-medium text-[#641c32] shadow-[0_8px_22px_-14px_rgba(72,18,36,0.24)]">
+            <div className="inline-flex items-center gap-2.5 rounded-2xl rounded-tl-sm border border-[#d4af61]/55 bg-gradient-to-br from-[#faf2e3] dark:from-[#1e1b15] to-[#f4e8d2] px-4 py-3 text-xs font-medium text-[#641c32] dark:text-[#f4a4b8] shadow-[0_8px_22px_-14px_rgba(72,18,36,0.24)]">
               <span className="flex items-center gap-1" aria-hidden="true">
                 <span className="assistant-typing-dot h-1.5 w-1.5 rounded-full bg-[#641c32]" />
                 <span
@@ -1168,7 +1168,7 @@ export function LumenAssistantPanel({
               <button
                 type="button"
                 onClick={() => void sendMessage(lastFailedMessage, { retryExisting: true })}
-                className="inline-flex items-center gap-1 rounded-lg border border-coral-err/35 bg-white px-2.5 py-1 text-[11px] font-semibold text-coral-err transition-colors hover:bg-coral-soft cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border border-coral-err/35 bg-sheet px-2.5 py-1 text-[11px] font-semibold text-coral-err transition-colors hover:bg-coral-soft cursor-pointer"
               >
                 <RefreshCw className="h-3 w-3" aria-hidden="true" />
                 <span>Retry</span>
@@ -1182,14 +1182,14 @@ export function LumenAssistantPanel({
 
       {/* Quick Suggested Chips strip when conversation is active */}
       {session.messages.length > 0 && (
-        <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-t border-[#e8dccb] bg-[#f5ebd7]/45 px-3.5 py-2 sm:px-5">
+        <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-t border-[#e8dccb] dark:border-[#2e374b] bg-[#f5ebd7]/45 dark:bg-[#231f17]/45 px-3.5 py-2 sm:px-5">
           {suggestions.map((q) => (
             <button
               key={q}
               type="button"
               disabled={isSending}
               onClick={() => void sendMessage(q)}
-              className="shrink-0 rounded-lg border border-[#d4af61]/45 bg-[#fffdfa] px-3 py-1.5 text-[11px] font-medium text-[#3b2029] whitespace-nowrap transition-colors duration-150 hover:border-[#641c32]/60 hover:bg-[#f8efd6]/65 hover:text-[#641c32] disabled:opacity-50 cursor-pointer"
+              className="shrink-0 rounded-lg border border-[#d4af61]/45 bg-[#fffdfa] dark:bg-[#131823] px-3 py-1.5 text-[11px] font-medium text-[#3b2029] whitespace-nowrap transition-colors duration-150 hover:border-[#641c32]/60 dark:hover:border-[#e68ea6]/60 hover:bg-[#f8efd6]/65 dark:hover:bg-[#2d2415]/65 hover:text-[#641c32] dark:hover:text-[#f4a4b8] disabled:opacity-50 cursor-pointer"
             >
               {q}
             </button>
@@ -1203,7 +1203,7 @@ export function LumenAssistantPanel({
           e.preventDefault();
           void sendMessage(input);
         }}
-        className="shrink-0 border-t border-[#e5d9c8] bg-[#fffdfa] p-3 sm:px-5 sm:py-3.5"
+        className="shrink-0 border-t border-[#e5d9c8] bg-[#fffdfa] dark:bg-[#131823] p-3 sm:px-5 sm:py-3.5"
       >
         <div className="flex items-end gap-2 rounded-2xl border border-[#dfd2c0] bg-[#faf6ee] p-1.5 transition-all duration-150 focus-within:border-[#641c32] focus-within:bg-[#fffdfa] focus-within:shadow-[0_0_0_3px_rgba(100,28,50,0.08)]">
           <button
@@ -1215,7 +1215,7 @@ export function LumenAssistantPanel({
             className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-150 cursor-pointer ${
               isRecording
                 ? 'border-coral-err bg-coral-soft text-coral-err'
-                : 'border-transparent bg-transparent text-[#641c32] hover:border-[#d4af61]/55 hover:bg-[#f5ebd7]/75'
+                : 'border-transparent bg-transparent text-[#641c32] dark:text-[#f4a4b8] hover:border-[#d4af61]/55 hover:bg-[#f5ebd7]/75 dark:hover:bg-[#2b251b]/75'
             }`}
           >
             {isTranscribing ? (
@@ -1240,7 +1240,7 @@ export function LumenAssistantPanel({
             }}
             disabled={isSending}
             placeholder={`Ask Lumen in ${activeLang.label}...`}
-            className="max-h-28 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-snug text-[#2a161d] placeholder:text-[#8d767d] focus:outline-none"
+            className="max-h-28 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-snug text-[#2a161d] dark:text-[#f3e7ea] placeholder:text-[#8d767d] focus:outline-none"
           />
 
           <button

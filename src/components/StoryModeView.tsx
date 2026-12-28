@@ -422,7 +422,7 @@ export function StoryModeView({
             onGenerate();
           }}
           disabled={isGenerating}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#d4af61]/45 bg-[#f5ebd7]/10 px-3.5 py-1.5 text-xs font-semibold text-[#f5ebd7] transition-colors hover:bg-[#f5ebd7]/20 disabled:opacity-55 whitespace-nowrap cursor-pointer"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#d4af61]/45 bg-[#f5ebd7]/10 px-3.5 py-1.5 text-xs font-semibold text-[#f5ebd7] transition-colors hover:bg-[#f5ebd7]/20 dark:hover:bg-[#2b251b]/20 disabled:opacity-55 whitespace-nowrap cursor-pointer"
         >
           {isGenerating ? (
             <>
@@ -497,7 +497,7 @@ export function StoryModeView({
                   }}
                   disabled={sceneIndex === 0}
                   aria-label="Previous scene"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#d4af61]/35 bg-[#f5ebd7]/10 text-[#f5ebd7] hover:bg-[#f5ebd7]/20 disabled:opacity-35 cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#d4af61]/35 bg-[#f5ebd7]/10 text-[#f5ebd7] hover:bg-[#f5ebd7]/20 dark:hover:bg-[#2b251b]/20 disabled:opacity-35 cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -536,7 +536,7 @@ export function StoryModeView({
                   onClick={() => void playFromScene(0)}
                   aria-label="Replay story from beginning"
                   title="Replay from scene 1"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#d4af61]/35 bg-[#f5ebd7]/10 text-[#f5ebd7] hover:bg-[#f5ebd7]/20 cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#d4af61]/35 bg-[#f5ebd7]/10 text-[#f5ebd7] hover:bg-[#f5ebd7]/20 dark:hover:bg-[#2b251b]/20 cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -549,7 +549,7 @@ export function StoryModeView({
                   }}
                   disabled={sceneIndex === story.scenes.length - 1}
                   aria-label="Next scene"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#d4af61]/35 bg-[#f5ebd7]/10 text-[#f5ebd7] hover:bg-[#f5ebd7]/20 disabled:opacity-35 cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#d4af61]/35 bg-[#f5ebd7]/10 text-[#f5ebd7] hover:bg-[#f5ebd7]/20 dark:hover:bg-[#2b251b]/20 disabled:opacity-35 cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -590,7 +590,7 @@ export function StoryModeView({
             className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
               idx === sceneIndex
                 ? 'bg-[#641c32] text-[#f5ebd7] border border-[#d4af61]/55'
-                : 'text-[#f5ebd7]/65 hover:text-[#f5ebd7] hover:bg-[#f5ebd7]/10 border border-transparent'
+                : 'text-[#f5ebd7]/65 hover:text-[#f5ebd7] hover:bg-[#f5ebd7]/10 dark:hover:bg-[#2b251b]/10 border border-transparent'
             }`}
           >
             {idx + 1}. {scene.title}
@@ -599,14 +599,14 @@ export function StoryModeView({
       </div>
 
       {/* Concept Explanation Wrap-up */}
-      <div className="border-t border-[#d4af61]/30 bg-[#f5ebd7] px-5 py-5 text-[#202b43] sm:px-7">
+      <div className="border-t border-[#d4af61]/30 bg-[#f5ebd7] dark:bg-[#231f17] px-5 py-5 text-[#202b43] dark:text-[#f3f0e8] sm:px-7">
         <div className="flex items-start gap-3">
-          <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-[#641c32]" aria-hidden="true" />
+          <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
           <div>
-            <p className="text-xs font-semibold text-[#641c32]">
+            <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
               The Academic Concept Behind the Story
             </p>
-            <p className="mt-1 text-sm leading-relaxed text-[#202b43]/90">
+            <p className="mt-1 text-sm leading-relaxed text-[#202b43]/90 dark:text-[#eef0f6]">
               {story.conceptExplanation}
             </p>
           </div>

@@ -99,14 +99,14 @@ export function DashboardHub({
       label: 'Ask Lumen',
       desc: 'Chat & math help',
       icon: Sparkles,
-      color: 'text-[#641c32]',
+      color: 'text-[#641c32] dark:text-[#f4a4b8]',
       action: onOpenAssistant,
     },
     {
       label: 'Story Mode',
       desc: continueSet ? 'Open 60s narrative' : 'Create & watch story',
       icon: Sparkles,
-      color: 'text-[#9c7426]',
+      color: 'text-[#9c7426] dark:text-[#f0c96e]',
       action: () =>
         onOpenQuickTool
           ? onOpenQuickTool('story')
@@ -118,7 +118,7 @@ export function DashboardHub({
       label: 'Flashcards',
       desc: continueSet ? 'Open 3D active recall' : 'Create & flip cards',
       icon: Layers,
-      color: 'text-[#9c7426]',
+      color: 'text-[#9c7426] dark:text-[#f0c96e]',
       action: () =>
         onOpenQuickTool
           ? onOpenQuickTool('flashcards')
@@ -130,7 +130,7 @@ export function DashboardHub({
       label: 'Mind Map',
       desc: continueSet ? 'Open concept web' : 'Create & explore map',
       icon: GitFork,
-      color: 'text-[#202b43]',
+      color: 'text-[#202b43] dark:text-[#f3f0e8]',
       action: () =>
         onOpenQuickTool
           ? onOpenQuickTool('mindmap')
@@ -149,49 +149,49 @@ export function DashboardHub({
       label: 'My Progress',
       desc: 'Mastery & weak areas',
       icon: Activity,
-      color: 'text-[#641c32]',
+      color: 'text-[#641c32] dark:text-[#f4a4b8]',
       action: () => onNavigateView('weakness'),
     },
     {
       label: 'Smart Scanner',
       desc: 'OCR & math',
       icon: Camera,
-      color: 'text-[#202b43]',
+      color: 'text-[#202b43] dark:text-[#f3f0e8]',
       action: onOpenScanner,
     },
     {
       label: 'Bookshelf',
       desc: `${savedSets.length} saved`,
       icon: Library,
-      color: 'text-[#9c7426]',
+      color: 'text-[#9c7426] dark:text-[#f0c96e]',
       action: () => onNavigateView('library'),
     },
     {
       label: 'Mock Exam',
       desc: 'Timed test & analysis',
       icon: Timer,
-      color: 'text-[#641c32]',
+      color: 'text-[#641c32] dark:text-[#f4a4b8]',
       action: () => onNavigateView('exam'),
     },
     {
       label: 'Exam Planner',
       desc: 'Countdowns & checklist',
       icon: CalendarDays,
-      color: 'text-[#9c7426]',
+      color: 'text-[#9c7426] dark:text-[#f0c96e]',
       action: () => onNavigateView('planner'),
     },
     {
       label: 'Periodic & Formulas',
       desc: '118 elements & sheets',
       icon: BookMarked,
-      color: 'text-[#202b43]',
+      color: 'text-[#202b43] dark:text-[#f3f0e8]',
       action: () => (onOpenReference ? onOpenReference() : onNavigateView('visuals')),
     },
     {
       label: 'Textbook Diagrams',
       desc: '20 labeled diagrams',
       icon: ImageIcon,
-      color: 'text-[#641c32]',
+      color: 'text-[#641c32] dark:text-[#f4a4b8]',
       action: () => (onOpenDiagrams ? onOpenDiagrams() : onNavigateView('visuals')),
     },
   ];
@@ -201,21 +201,21 @@ export function DashboardHub({
       label: 'Literature & Grammar',
       desc: 'Poetry, prose, grammar exercises & writing',
       icon: Feather,
-      color: 'text-[#641c32]',
+      color: 'text-[#641c32] dark:text-[#f4a4b8]',
       action: () => onOpenLiterature(),
     },
     {
       label: 'History & Geography',
       desc: 'Timelines, causes, comparisons & climographs',
       icon: Landmark,
-      color: 'text-[#9c7426]',
+      color: 'text-[#9c7426] dark:text-[#f0c96e]',
       action: () => onNavigateView('humanities'),
     },
     {
       label: 'Commerce & Economics',
       desc: 'Journal entries, accounting ratios & demand curves',
       icon: TrendingUp,
-      color: 'text-[#202b43]',
+      color: 'text-[#202b43] dark:text-[#f3f0e8]',
       action: () => onNavigateView('commerce'),
     },
   ];
@@ -262,7 +262,7 @@ export function DashboardHub({
               <button
                 type="button"
                 onClick={onOpenScanner}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#d4af61]/55 bg-[#f5ebd7]/10 px-4 py-2 text-xs font-semibold text-[#f5ebd7] hover:bg-[#f5ebd7]/20 cursor-pointer"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#d4af61]/55 bg-[#f5ebd7]/10 px-4 py-2 text-xs font-semibold text-[#f5ebd7] hover:bg-[#f5ebd7]/20 dark:hover:bg-[#2b251b]/20 cursor-pointer"
               >
                 <Camera className="h-4 w-4 text-[#d4af61]" aria-hidden="true" />
                 <span>Scan Textbook Pages</span>
@@ -275,7 +275,7 @@ export function DashboardHub({
               type="button"
               onClick={() => onNavigateView('weakness')}
               aria-label="Open My Progress to view study streak"
-              className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 text-left backdrop-blur-xs transition-colors hover:border-[#d4af61]/70 hover:bg-[#f5ebd7]/20 cursor-pointer"
+              className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 text-left backdrop-blur-xs transition-colors hover:border-[#d4af61]/70 hover:bg-[#f5ebd7]/20 dark:hover:bg-[#2b251b]/20 cursor-pointer"
             >
               <div className="flex items-center gap-1.5 text-xs text-[#d4af61]">
                 <Flame className="h-4 w-4" aria-hidden="true" />
@@ -289,7 +289,7 @@ export function DashboardHub({
               type="button"
               onClick={() => onNavigateView('library')}
               aria-label="Open Study Notes library"
-              className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 text-left backdrop-blur-xs transition-colors hover:border-[#d4af61]/70 hover:bg-[#f5ebd7]/20 cursor-pointer"
+              className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 text-left backdrop-blur-xs transition-colors hover:border-[#d4af61]/70 hover:bg-[#f5ebd7]/20 dark:hover:bg-[#2b251b]/20 cursor-pointer"
             >
               <div className="flex items-center gap-1.5 text-xs text-[#d4af61]">
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
@@ -303,7 +303,7 @@ export function DashboardHub({
               type="button"
               onClick={() => onNavigateView('weakness')}
               aria-label="Open My Progress to view quizzes taken"
-              className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 text-left backdrop-blur-xs transition-colors hover:border-[#d4af61]/70 hover:bg-[#f5ebd7]/20 cursor-pointer"
+              className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 text-left backdrop-blur-xs transition-colors hover:border-[#d4af61]/70 hover:bg-[#f5ebd7]/20 dark:hover:bg-[#2b251b]/20 cursor-pointer"
             >
               <p className="text-xs text-[#d4af61]">Quizzes Taken</p>
               <p className="font-mono mt-1 text-2xl font-bold text-[#f5ebd7] tabular-nums">
@@ -314,7 +314,7 @@ export function DashboardHub({
               type="button"
               onClick={() => onNavigateView('weakness')}
               aria-label="Open My Progress to view cards reviewed"
-              className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 text-left backdrop-blur-xs transition-colors hover:border-[#d4af61]/70 hover:bg-[#f5ebd7]/20 cursor-pointer"
+              className="rounded-xl border border-[#d4af61]/30 bg-[#f5ebd7]/10 p-4 text-left backdrop-blur-xs transition-colors hover:border-[#d4af61]/70 hover:bg-[#f5ebd7]/20 dark:hover:bg-[#2b251b]/20 cursor-pointer"
             >
               <p className="text-xs text-[#d4af61]">Cards Reviewed</p>
               <p className="font-mono mt-1 text-2xl font-bold text-[#f5ebd7] tabular-nums">
@@ -327,7 +327,7 @@ export function DashboardHub({
 
       {/* Quick-Access Tools */}
       <div>
-        <h2 className="font-display text-lg font-bold text-[#202b43]">Quick-Access Study Tools</h2>
+        <h2 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">Quick-Access Study Tools</h2>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {quickTools.map((tool) => {
             const Icon = tool.icon;
@@ -339,7 +339,7 @@ export function DashboardHub({
                 className="group flex flex-col items-start rounded-xl border border-rule bg-sheet p-3.5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[#d4af61] hover:shadow-md cursor-pointer"
               >
                 <Icon className={`h-5 w-5 ${tool.color}`} aria-hidden="true" />
-                <span className="mt-2.5 text-xs font-bold text-[#202b43] group-hover:text-[#641c32]">
+                <span className="mt-2.5 text-xs font-bold text-[#202b43] dark:text-[#f3f0e8] group-hover:text-[#641c32]">
                   {tool.label}
                 </span>
                 <span className="mt-0.5 text-[11px] text-ink-muted">{tool.desc}</span>
@@ -359,10 +359,10 @@ export function DashboardHub({
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-[#641c32] uppercase">
+            <p className="text-[11px] font-semibold tracking-[0.16em] text-[#641c32] dark:text-[#f4a4b8] uppercase">
               Dedicated Subject Workspaces
             </p>
-            <h2 className="font-display mt-0.5 text-lg font-bold text-[#202b43]">
+            <h2 className="font-display mt-0.5 text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
               Subject Desks
             </h2>
           </div>
@@ -379,16 +379,16 @@ export function DashboardHub({
                 key={desk.label}
                 type="button"
                 onClick={desk.action}
-                className="group flex flex-col justify-between rounded-xl border border-[#d4af61]/55 bg-sheet p-4 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[#641c32] hover:shadow-md cursor-pointer"
+                className="group flex flex-col justify-between rounded-xl border border-[#d4af61]/55 bg-sheet p-4 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[#641c32] dark:hover:border-[#e68ea6] hover:shadow-md cursor-pointer"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <Icon className={`h-5 w-5 ${desk.color}`} aria-hidden="true" />
-                    <span className="text-[11px] font-semibold text-[#641c32] opacity-80 group-hover:opacity-100">
+                    <span className="text-[11px] font-semibold text-[#641c32] dark:text-[#f4a4b8] opacity-80 group-hover:opacity-100">
                       Open →
                     </span>
                   </div>
-                  <h3 className="font-display mt-3 text-sm font-bold text-[#202b43] group-hover:text-[#641c32]">
+                  <h3 className="font-display mt-3 text-sm font-bold text-[#202b43] dark:text-[#f3f0e8] group-hover:text-[#641c32]">
                     {desk.label}
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-ink-muted">{desk.desc}</p>
@@ -400,13 +400,13 @@ export function DashboardHub({
       </div>
 
       {/* Direct link to merged My Progress & Weakness Analysis */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#d4af61]/45 bg-[#f5ebd7]/50 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#d4af61]/45 bg-[#f5ebd7]/50 dark:bg-[#231f17]/50 p-5">
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-[#641c32]">Mastery, Heatmap &amp; Drills</p>
-          <p className="font-display mt-0.5 text-base font-bold text-[#202b43]">
+          <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">Mastery, Heatmap &amp; Drills</p>
+          <p className="font-display mt-0.5 text-base font-bold text-[#202b43] dark:text-[#f3f0e8]">
             Track your progress and weak areas in My Progress
           </p>
-          <p className="mt-0.5 text-xs text-[#202b43]/75">
+          <p className="mt-0.5 text-xs text-[#202b43]/75 dark:text-[#d5dbe7]">
             View your chapter mastery ring, daily challenge, quiz accuracy trend, and targeted
             revision plans.
           </p>
@@ -424,12 +424,12 @@ export function DashboardHub({
       {/* Recent Textbooks */}
       <div>
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-[#202b43]">Recent Textbooks</h2>
+          <h2 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">Recent Textbooks</h2>
           {savedSets.length > 0 && (
             <button
               type="button"
               onClick={() => onNavigateView('library')}
-              className="text-xs font-semibold text-[#641c32] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:underline cursor-pointer"
             >
               Open Full Bookshelf →
             </button>
@@ -455,10 +455,10 @@ export function DashboardHub({
                   className="flex flex-col justify-between rounded-xl border border-rule bg-sheet p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#d4af61] hover:shadow-md cursor-pointer"
                 >
                   <div>
-                    <p className="text-[11px] font-medium text-[#641c32]">
+                    <p className="text-[11px] font-medium text-[#641c32] dark:text-[#f4a4b8]">
                       {formatSubjectLabel(set.subject)}
                     </p>
-                    <p className="font-display mt-1 line-clamp-2 text-sm font-bold text-[#202b43]">
+                    <p className="font-display mt-1 line-clamp-2 text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
                       {set.topic || set.rapLines[0]}
                     </p>
                   </div>
@@ -467,7 +467,7 @@ export function DashboardHub({
                       <span>Progress</span>
                       <span className="font-mono font-semibold tabular-nums">{mastery}%</span>
                     </div>
-                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#f5ebd7]">
+                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#f5ebd7] dark:bg-[#231f17]">
                       <div
                         className="h-full rounded-full bg-[#641c32]"
                         style={{ width: `${mastery}%` }}

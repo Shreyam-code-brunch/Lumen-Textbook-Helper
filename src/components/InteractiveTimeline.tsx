@@ -43,7 +43,7 @@ export function InteractiveTimeline({ title, events, compact = false }: Interact
     <div className={compact ? 'space-y-2.5' : 'space-y-4'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs text-ink-muted">
-          {title && <span className="font-semibold text-[#202b43]">{title}</span>}
+          {title && <span className="font-semibold text-[#202b43] dark:text-[#f3f0e8]">{title}</span>}
           {title && <span aria-hidden="true">·</span>}
           <span className="font-mono tabular-nums">
             Step {clampedIndex + 1} / {safeEvents.length}
@@ -59,7 +59,7 @@ export function InteractiveTimeline({ title, events, compact = false }: Interact
             }}
             disabled={clampedIndex === 0}
             aria-label="Previous milestone"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/40 disabled:opacity-40 cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 disabled:opacity-40 cursor-pointer"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -97,7 +97,7 @@ export function InteractiveTimeline({ title, events, compact = false }: Interact
             }}
             disabled={clampedIndex >= safeEvents.length - 1}
             aria-label="Next milestone"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/40 disabled:opacity-40 cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 disabled:opacity-40 cursor-pointer"
           >
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -110,7 +110,7 @@ export function InteractiveTimeline({ title, events, compact = false }: Interact
                 setActiveIndex(0);
               }}
               aria-label="Restart timeline"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-ink-muted hover:text-[#641c32] cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-ink-muted hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -153,24 +153,24 @@ export function InteractiveTimeline({ title, events, compact = false }: Interact
                   <span
                     className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 font-mono text-[10px] font-bold transition-all tabular-nums ${
                       isActive
-                        ? 'scale-110 border-[#641c32] bg-[#641c32] text-[#f5ebd7] shadow-[0_0_0_4px_rgba(212,175,97,0.28)]'
+                        ? 'scale-110 border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7] shadow-[0_0_0_4px_rgba(212,175,97,0.28)]'
                         : isReached
-                          ? 'border-[#d4af61] bg-[#f8efd6] text-[#641c32]'
-                          : 'border-[#d6cab9] bg-sheet text-ink-muted group-hover:border-[#641c32]/50'
+                          ? 'border-[#d4af61] bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]'
+                          : 'border-[#d6cab9] dark:border-[#2e374b] bg-sheet text-ink-muted group-hover:border-[#641c32]/50'
                     }`}
                   >
                     {idx + 1}
                   </span>
                   <span
                     className={`mt-1.5 font-mono text-[10.5px] font-semibold leading-tight tabular-nums ${
-                      isActive ? 'text-[#641c32]' : 'text-ink-muted'
+                      isActive ? 'text-[#641c32] dark:text-[#f4a4b8]' : 'text-ink-muted'
                     }`}
                   >
                     {ev.dateOrStep}
                   </span>
                   <span
                     className={`mt-0.5 line-clamp-2 text-[11px] leading-snug ${
-                      isActive ? 'font-bold text-[#202b43]' : 'font-medium text-ink-muted'
+                      isActive ? 'font-bold text-[#202b43] dark:text-[#f3f0e8]' : 'font-medium text-ink-muted'
                     }`}
                   >
                     {ev.title}
@@ -183,8 +183,8 @@ export function InteractiveTimeline({ title, events, compact = false }: Interact
       </div>
 
       {/* Selected Milestone Detail */}
-      <div className="rounded-xl border border-[#d4af61]/45 bg-[#fffdf9] px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#641c32]">
+      <div className="rounded-xl border border-[#d4af61]/45 bg-[#fffdf9] dark:bg-[#131823] px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#641c32] dark:text-[#f4a4b8]">
           <span className="font-mono font-bold tabular-nums">{current.dateOrStep}</span>
           {current.eraOrPhase && (
             <>
@@ -193,11 +193,11 @@ export function InteractiveTimeline({ title, events, compact = false }: Interact
             </>
           )}
         </div>
-        <h4 className="font-display mt-1 text-sm font-bold text-[#202b43] sm:text-base">
+        <h4 className="font-display mt-1 text-sm font-bold text-[#202b43] dark:text-[#f3f0e8] sm:text-base">
           {current.title}
         </h4>
         {current.detail && (
-          <p className="mt-1 text-xs leading-relaxed text-[#202b43]/80 sm:text-sm">
+          <p className="mt-1 text-xs leading-relaxed text-[#202b43]/80 dark:text-[#d5dbe7] sm:text-sm">
             {current.detail}
           </p>
         )}

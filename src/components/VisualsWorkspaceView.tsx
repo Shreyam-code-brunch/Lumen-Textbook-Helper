@@ -55,7 +55,7 @@ const ReferenceLab = lazy(() =>
 function LabLoadingFallback({ label }: { label: string }) {
   return (
     <div className="flex min-h-[260px] flex-col items-center justify-center rounded-2xl border border-rule bg-sheet p-8 text-center">
-      <Loader2 className="h-6 w-6 animate-spin text-[#641c32]" aria-hidden="true" />
+      <Loader2 className="h-6 w-6 animate-spin text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
       <p className="mt-2.5 text-xs font-semibold text-ink-muted">Loading {label}...</p>
     </div>
   );
@@ -547,10 +547,10 @@ export function VisualsWorkspaceView({
       {/* Studio Workspace Header & Mode Switcher */}
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-5">
         <div>
-          <p className="text-xs font-semibold tracking-wide text-[#641c32] uppercase">
+          <p className="text-xs font-semibold tracking-wide text-[#641c32] dark:text-[#f4a4b8] uppercase">
             Study Labs, Diagrams, Graphs & Calculators
           </p>
-          <h1 className="font-display mt-1 text-2xl font-bold text-[#202b43] sm:text-3xl">
+          <h1 className="font-display mt-1 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8] sm:text-3xl">
             Visual Labs, Calculators & Question Solver
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-muted">
@@ -586,7 +586,7 @@ export function VisualsWorkspaceView({
                 className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#641c32] text-[#f5ebd7] shadow-xs'
-                    : 'text-ink-muted hover:bg-paper hover:text-[#202b43]'
+                    : 'text-ink-muted hover:bg-paper hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -602,27 +602,27 @@ export function VisualsWorkspaceView({
         <section className="stagger-rise space-y-5 rounded-2xl border border-rule bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-rule/80 pb-4">
             <div>
-              <p className="text-xs font-semibold text-[#641c32]">Interactive Visual Samples</p>
-              <h2 className="font-display mt-0.5 text-2xl font-bold text-[#202b43]">
+              <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">Interactive Visual Samples</p>
+              <h2 className="font-display mt-0.5 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 {activeSampleEntry?.label || 'Scientific Simulation'}
               </h2>
-              <p className="mt-1 text-sm text-[#202b43]/75">{activeSampleEntry?.subtitle}</p>
+              <p className="mt-1 text-sm text-[#202b43]/75 dark:text-[#d5dbe7]">{activeSampleEntry?.subtitle}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setMode('diagrams')}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper/70 px-3 py-1.5 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper/70 px-3 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 cursor-pointer"
               >
-                <ImageIcon className="h-3.5 w-3.5 text-[#641c32]" />
+                <ImageIcon className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" />
                 <span>Textbook Diagrams</span>
               </button>
               <button
                 type="button"
                 onClick={() => setMode('graphs')}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper/70 px-3 py-1.5 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper/70 px-3 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 cursor-pointer"
               >
-                <LineChart className="h-3.5 w-3.5 text-[#641c32]" />
+                <LineChart className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" />
                 <span>Coordinate Graphs</span>
               </button>
               <button
@@ -651,7 +651,7 @@ export function VisualsWorkspaceView({
                       if (first) setSelectedSample(first.kind);
                     }}
                     className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
-                      active ? 'bg-sheet text-[#641c32] shadow-xs' : 'text-ink-muted hover:text-[#202b43]'
+                      active ? 'bg-sheet text-[#641c32] dark:text-[#f4a4b8] shadow-xs' : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -671,8 +671,8 @@ export function VisualsWorkspaceView({
                     onClick={() => setSelectedSample(sim.kind)}
                     className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                       active
-                        ? 'border-[#641c32] bg-[#f8efd6] text-[#641c32]'
-                        : 'border-rule bg-sheet text-[#202b43] hover:border-[#d4af61]'
+                        ? 'border-[#641c32] dark:border-[#d9708e] bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]'
+                        : 'border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                     }`}
                   >
                     {sim.label}
@@ -710,10 +710,10 @@ export function VisualsWorkspaceView({
           <div className="rounded-2xl border border-rule bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule/80 pb-4">
               <div>
-                <p className="text-xs font-semibold text-[#641c32]">
+                <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
                   All-Subject Graphs & Diagrams (Study Topics Only) · {LANGUAGE_MAP[language].shortLabel}
                 </p>
-                <h2 className="font-display mt-0.5 text-xl font-bold text-[#202b43]">
+                <h2 className="font-display mt-0.5 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
                   Plot Graphs & Diagrams for Any Academic Subject
                 </h2>
               </div>
@@ -726,7 +726,7 @@ export function VisualsWorkspaceView({
                       setActiveBundle(p.build());
                       setGraphError(null);
                     }}
-                    className="min-h-[32px] rounded-lg border border-rule bg-paper/70 px-3 py-1 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/45 hover:text-[#641c32] cursor-pointer"
+                    className="min-h-[32px] rounded-lg border border-rule bg-paper/70 px-3 py-1 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/45 dark:hover:border-[#e68ea6]/45 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                   >
                     {p.label}
                   </button>
@@ -735,25 +735,25 @@ export function VisualsWorkspaceView({
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-12">
-              <label className="md:col-span-5 text-xs font-semibold text-[#202b43]">
+              <label className="md:col-span-5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                 <span>Topic or Phenomenon</span>
                 <input
                   type="text"
                   value={customTopic}
                   onChange={(e) => setCustomTopic(e.target.value)}
                   placeholder="e.g. Demand & Supply, Enzyme vs pH, Demographic Transition, Big-O O(n log n), Projectile"
-                  className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] px-3 py-2 text-sm font-normal text-[#202b43] focus:border-[#641c32] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] dark:bg-[#131823] px-3 py-2 text-sm font-normal text-[#202b43] dark:text-[#f3f0e8] focus:border-[#641c32] focus:outline-none"
                 />
               </label>
 
-              <label className="md:col-span-5 text-xs font-semibold text-[#202b43]">
+              <label className="md:col-span-5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                 <span>Equation, Data, or Study Parameters (Optional)</span>
                 <input
                   type="text"
                   value={customCondition}
                   onChange={(e) => setCustomCondition(e.target.value)}
                   placeholder="e.g. Break-even FC=5000, P=50, VC=30 or y = x^2 - 4x + 3"
-                  className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] px-3 py-2 text-sm font-normal text-[#202b43] focus:border-[#641c32] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] dark:bg-[#131823] px-3 py-2 text-sm font-normal text-[#202b43] dark:text-[#f3f0e8] focus:border-[#641c32] focus:outline-none"
                 />
               </label>
 
@@ -809,7 +809,7 @@ export function VisualsWorkspaceView({
               </div>
             ) : (
               graphError && (
-                <div className="mt-3 flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-900">
+                <div className="mt-3 flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 dark:bg-[#311418] px-3 py-2 text-xs text-red-900 dark:text-red-200">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   <span>{graphError}</span>
                 </div>
@@ -820,16 +820,16 @@ export function VisualsWorkspaceView({
           {/* Side-by-Side Graph + Scientific Diagram */}
           <section className="space-y-4 rounded-2xl border border-rule bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-6">
             <div className="border-b border-rule/80 pb-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#641c32]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
                 <Activity className="h-3.5 w-3.5" />
                 <span>{activeBundle.subject}</span>
               </div>
-              <h3 className="font-display mt-0.5 text-2xl font-bold text-[#202b43]">
+              <h3 className="font-display mt-0.5 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 {activeBundle.title}
               </h3>
-              <p className="mt-1 text-sm text-[#202b43]/75">{activeBundle.summary}</p>
+              <p className="mt-1 text-sm text-[#202b43]/75 dark:text-[#d5dbe7]">{activeBundle.summary}</p>
               {activeBundle.formula && (
-                <p className="mt-1.5 font-mono text-xs font-semibold text-[#641c32]">
+                <p className="mt-1.5 font-mono text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
                   {activeBundle.formula}
                 </p>
               )}

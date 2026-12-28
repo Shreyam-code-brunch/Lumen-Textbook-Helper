@@ -203,10 +203,10 @@ export function DiagramRenderer({ spec, compact = false, large = false }: Diagra
               key={idx}
               onClick={() => setActiveCurveIdx(idx)}
               className={`flex items-start gap-1.5 rounded-md px-1.5 py-0.5 transition-colors cursor-pointer ${
-                activeCurveIdx === idx ? 'bg-[#f8efd6]/75' : 'hover:bg-sheet/70'
+                activeCurveIdx === idx ? 'bg-[#f8efd6]/75 dark:bg-[#272013]/75' : 'hover:bg-sheet/70'
               }`}
             >
-              <span className="font-mono text-[11px] font-bold text-amber-700 shrink-0 tabular-nums">
+              <span className="font-mono text-[11px] font-bold text-amber-700 dark:text-amber-300 shrink-0 tabular-nums">
                 {idx + 1}.
               </span>
               <span className="min-w-0 break-words">
@@ -286,7 +286,7 @@ export function DiagramRenderer({ spec, compact = false, large = false }: Diagra
         >
           <p
             className={`break-words text-xs font-bold leading-snug ${
-              idx === 0 ? 'text-cobalt' : 'text-amber-800'
+              idx === 0 ? 'text-cobalt' : 'text-amber-800 dark:text-amber-300'
             }`}
           >
             {item.label}
@@ -323,7 +323,7 @@ export function DiagramRenderer({ spec, compact = false, large = false }: Diagra
         <ul className="grid grid-cols-1 gap-1 text-xs text-ink">
           {items.slice(0, 4).map((item, idx) => (
             <li key={idx} className="flex items-start gap-1.5">
-              <span className="font-mono text-[11px] font-bold text-[#641c32] shrink-0 tabular-nums">
+              <span className="font-mono text-[11px] font-bold text-[#641c32] dark:text-[#f4a4b8] shrink-0 tabular-nums">
                 {idx + 1}.
               </span>
               <span className="min-w-0 break-words">

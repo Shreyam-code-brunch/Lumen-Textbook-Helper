@@ -54,6 +54,7 @@ import {
   deleteCloudStudySet,
   ensureCloudUserProfile,
   fetchCloudAssistantSessions,
+  fetchCloudAudioSettings,
   fetchCloudCustomDiagrams,
   fetchCloudDiagramScores,
   fetchCloudExamPlanner,
@@ -63,6 +64,7 @@ import {
   fetchCloudStudySets,
   fetchCloudTelemetry,
   saveCloudAssistantSession,
+  saveCloudAudioSettings,
   saveCloudCustomDiagram,
   saveCloudDiagramScores,
   saveCloudExamPlanner,
@@ -73,6 +75,14 @@ import {
   saveCloudTelemetry,
   updateCloudUserProfileName,
 } from './lib/cloudSync';
+import { AudioSettingsModal } from './components/AudioSettingsPanel';
+import {
+  loadAudioSettings,
+  normalizeAudioSettings,
+  playAudioCue,
+  saveAudioSettings,
+  subscribeAudioSettings,
+} from './lib/audioCues';
 import { downloadStudyShareCardPng, shareStudySetNativeOrCopy } from './lib/shareCard';
 import {
   applySpacedRepetition,
@@ -153,7 +163,7 @@ const ExamPlannerView = lazy(() =>
 function ViewLoadingFallback({ label }: { label: string }) {
   return (
     <div className="mx-auto flex min-h-[320px] max-w-6xl flex-col items-center justify-center px-4 py-16 text-center">
-      <Loader2 className="h-7 w-7 animate-spin text-[#641c32]" aria-hidden="true" />
+      <Loader2 className="h-7 w-7 animate-spin text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
       <p className="mt-3 text-xs font-semibold text-ink-muted">Loading {label}...</p>
     </div>
   );
@@ -319,7 +329,10 @@ export default function App() {
   const [cloudFormulaBookmarksJson, setCloudFormulaBookmarksJson] = useState<string | null>(null);
   const [cloudCustomDiagrams, setCloudCustomDiagrams] = useState<TextbookDiagramData[]>([]);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup' | null>(null);
+  const [isAudioSettingsOpen, setIsAudioSettingsOpen] = useState(false);
   const [isAssistantDrawerOpen, setIsAssistantDrawerOpen] = useState(false);
+  const audioCloudTimerRef = useRef<number | null>(null);
+  const skipNextAudioCloudPushRef = useRef(false);
   const [pendingAssistantLaunch, setPendingAssistantLaunch] =
     useState<PendingAssistantLaunch | null>(null);
 
@@ -400,6 +413,7 @@ export default function App() {
           cloudResolved,
           cloudBookmarks,
           cloudCustomDiags,
+          cloudAudioJson,
         ] = await Promise.all([
           fetchCloudStudySets(user.uid),
           fetchCloudTelemetry(user.uid),
@@ -410,6 +424,7 @@ export default function App() {
           fetchCloudResolvedMistakes(user.uid),
           fetchCloudFormulaBookmarks(user.uid),
           fetchCloudCustomDiagrams(user.uid),
+          fetchCloudAudioSettings(user.uid),
         ]);
 
         // Merge study sets (keep newer timestamp by id; push local-only sets up)
@@ -545,6 +560,19 @@ export default function App() {
           // ignore localStorage read failure
         }
 
+        if (cloudAudioJson !== null) {
+          try {
+            const normalized = normalizeAudioSettings(JSON.parse(cloudAudioJson));
+            skipNextAudioCloudPushRef.current = true;
+            saveAudioSettings(normalized, true);
+          } catch {
+            // ignore malformed cloud audio settings
+          }
+        } else {
+          const localAudio = loadAudioSettings();
+          void saveCloudAudioSettings(user.uid, JSON.stringify(localAudio)).catch(() => {});
+        }
+
         setLastSyncedAt(new Date().toISOString());
         if (showBanner) {
           showToast('ok', 'Synced your library, notes, and progress with the cloud.');
@@ -672,6 +700,32 @@ export default function App() {
       }
     };
   }, [syncWithCloud]);
+
+  // Persist local audio settings changes to cloud when signed in (debounced, echo-safe)
+  useEffect(() => {
+    const unsubscribe = subscribeAudioSettings((nextSettings) => {
+      if (skipNextAudioCloudPushRef.current) {
+        skipNextAudioCloudPushRef.current = false;
+        return;
+      }
+      const user = firebaseUserRef.current;
+      if (!canWriteToCloud(user) || !user) return;
+      if (audioCloudTimerRef.current !== null) {
+        window.clearTimeout(audioCloudTimerRef.current);
+      }
+      audioCloudTimerRef.current = window.setTimeout(() => {
+        void saveCloudAudioSettings(user.uid, JSON.stringify(nextSettings))
+          .then(() => setLastSyncedAt(new Date().toISOString()))
+          .catch(() => {});
+      }, 400);
+    });
+    return () => {
+      unsubscribe();
+      if (audioCloudTimerRef.current !== null) {
+        window.clearTimeout(audioCloudTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     setSavedSets(loadSavedSets());
@@ -1556,6 +1610,7 @@ export default function App() {
           isCorrect: next[q.id] === q.correctOption,
         }));
         const score = results.filter((r) => r.isCorrect).length;
+        playAudioCue(score === currentSet.quiz.length ? 'quiz_perfect' : 'quiz_complete');
         const attempt: QuizAttemptRecord = {
           id: `qa-${Date.now()}`,
           setId: currentSet.id,
@@ -1579,6 +1634,11 @@ export default function App() {
           return nextTel;
         });
         pushSetToCloud(updated);
+      } else if (currentSet) {
+        const answeredQ = currentSet.quiz.find((q) => q.id === questionId);
+        if (answeredQ && option === answeredQ.correctOption) {
+          playAudioCue('quiz_correct');
+        }
       }
     },
     [quizSelections, currentSet, pushSetToCloud, pushTelemetryToCloud]
@@ -2459,6 +2519,7 @@ export default function App() {
         }}
         onOpenSaved={() => setIsSavedDrawerOpen(true)}
         onOpenAuth={(mode) => setAuthModalMode(mode)}
+        onOpenAudioSettings={() => setIsAudioSettingsOpen(true)}
       />
 
       <main key={activeView} className="lumen-view-enter relative z-[1] min-w-0 flex-1 pb-16">
@@ -2681,6 +2742,7 @@ export default function App() {
                   setActiveView('visuals');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
+                onOpenAudioSettings={() => setIsAudioSettingsOpen(true)}
                 onNotify={showToast}
               />
             </Suspense>
@@ -2781,13 +2843,13 @@ export default function App() {
             ) : (
               <div className="mx-auto max-w-md px-4 py-20 text-center">
                 <div className="rounded-3xl border border-rule bg-sheet p-8 shadow-sm">
-                  <h2 className="font-display text-xl font-bold text-[#202b43]">Account Sign In Required</h2>
+                  <h2 className="font-display text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">Account Sign In Required</h2>
                   <p className="mt-2 text-xs text-ink-muted">Please sign in with Google to view your profile and enable cloud sync across devices.</p>
                   <div className="mt-6 flex justify-center gap-3">
                     <button
                       type="button"
                       onClick={() => setAuthModalMode('login')}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-4 py-2 text-xs font-semibold text-[#202b43] hover:border-[#641c32] cursor-pointer"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-4 py-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32] dark:hover:border-[#e68ea6] cursor-pointer"
                     >
                       Sign In
                     </button>
@@ -2818,9 +2880,9 @@ export default function App() {
 
             {pendingToolTab && !currentSet && (
               <div className="no-print mx-auto max-w-6xl px-4 pt-2 sm:px-6 lg:px-8">
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d4af61]/60 bg-[#f8efd6]/80 px-4 py-2.5 text-xs text-[#481224]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d4af61]/60 bg-[#f8efd6]/80 dark:bg-[#272013]/80 px-4 py-2.5 text-xs text-[#481224] dark:text-[#f8c4d1]">
                   <span className="flex items-center gap-2 font-medium">
-                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#9c7426]" aria-hidden="true" />
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#9c7426] dark:text-[#f0c96e]" aria-hidden="true" />
                     <span>
                       Paste a chapter or pick a quick demo below and tap <strong>Generate</strong> to open{' '}
                       <strong>
@@ -2836,7 +2898,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setPendingToolTab(null)}
-                    className="font-semibold text-[#641c32] underline-offset-2 hover:underline cursor-pointer"
+                    className="font-semibold text-[#641c32] dark:text-[#f4a4b8] underline-offset-2 hover:underline cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -2888,17 +2950,17 @@ export default function App() {
                 className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-6 sm:px-6 lg:px-8"
               >
                 {/* Print-only sheet header */}
-                <div className="print-only mb-5 border-b border-slate-300 pb-3">
+                <div className="print-only mb-5 border-b border-slate-300 dark:border-[#3c465e] pb-3">
                   <h1 className="font-display text-2xl font-bold text-ink">
                     Lumen Textbook Helper — Revision Sheet
                   </h1>
-                  <p className="mt-1 text-xs text-slate-600">
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                     Detected Subject: {formatSubjectLabel(currentSet.subject)}
                     {currentSet.topic ? ` · Topic: ${currentSet.topic}` : ''} · Language:{' '}
                     {LANGUAGE_MAP[currentSet.language || 'en'].label} ·{' '}
                     {new Date(currentSet.createdAt).toLocaleDateString()}
                   </p>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-700">
+                  <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
                     <strong>Source Excerpt:</strong>{' '}
                     {currentSet.sourceText.length > 420
                       ? `${currentSet.sourceText.slice(0, 420).trim()}...`
@@ -2909,7 +2971,7 @@ export default function App() {
                 {/* Study workspace toolbar */}
                 <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-ink-muted">
-                    <span className="font-semibold text-[#641c32]">
+                    <span className="font-semibold text-[#641c32] dark:text-[#f4a4b8]">
                       {formatSubjectLabel(currentSet.subject)}
                     </span>
                     {currentSet.topic && (
@@ -2937,9 +2999,9 @@ export default function App() {
                           )
                           .catch(() => showToast('error', 'Could not share study set.'));
                       }}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rule bg-sheet px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/55 hover:text-[#641c32] whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rule bg-sheet px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/55 dark:hover:bg-[#2d2415]/55 hover:text-[#641c32] dark:hover:text-[#f4a4b8] whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      <Share2 className="h-3.5 w-3.5 text-[#641c32] shrink-0" aria-hidden="true" />
+                      <Share2 className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8] shrink-0" aria-hidden="true" />
                       <span>Share</span>
                     </button>
                     <button
@@ -2949,17 +3011,17 @@ export default function App() {
                           .then((filename) => showToast('ok', `Saved ${filename}`))
                           .catch(() => showToast('error', 'Could not generate share card image.'));
                       }}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rule bg-sheet px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/55 hover:text-[#641c32] whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rule bg-sheet px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/55 dark:hover:bg-[#2d2415]/55 hover:text-[#641c32] dark:hover:text-[#f4a4b8] whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      <ImageDown className="h-3.5 w-3.5 text-[#641c32] shrink-0" aria-hidden="true" />
+                      <ImageDown className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8] shrink-0" aria-hidden="true" />
                       <span>Card PNG</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleDownloadPdf}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rule bg-sheet px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/55 hover:text-[#641c32] whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-rule bg-sheet px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/55 dark:hover:bg-[#2d2415]/55 hover:text-[#641c32] dark:hover:text-[#f4a4b8] whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      <FileDown className="h-3.5 w-3.5 text-[#641c32] shrink-0" aria-hidden="true" />
+                      <FileDown className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8] shrink-0" aria-hidden="true" />
                       <span>Download PDF Report</span>
                     </button>
                   </div>
@@ -2992,7 +3054,7 @@ export default function App() {
                         className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                           active
                             ? 'bg-[#641c32] text-[#f5ebd7] shadow-xs'
-                            : 'text-ink-muted hover:bg-paper hover:text-[#202b43]'
+                            : 'text-ink-muted hover:bg-paper hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                         }`}
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -3039,6 +3101,7 @@ export default function App() {
                       onSelectOption={handleSelectOption}
                       onRetake={handleRetakeQuiz}
                       onPrint={handleDownloadPdf}
+                      onOpenAudioSettings={() => setIsAudioSettingsOpen(true)}
                     />
                   </div>
                 )}
@@ -3270,6 +3333,14 @@ export default function App() {
 
       <PomodoroWidget
         defaultTaskLabel={currentSet?.topic || ''}
+        onOpenAudioSettings={() => setIsAudioSettingsOpen(true)}
+        onNotify={showToast}
+      />
+
+      <AudioSettingsModal
+        open={isAudioSettingsOpen}
+        cloudSynced={canWriteToCloud(firebaseUser)}
+        onClose={() => setIsAudioSettingsOpen(false)}
         onNotify={showToast}
       />
 

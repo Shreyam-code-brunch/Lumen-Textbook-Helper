@@ -722,7 +722,7 @@ export function ScientificGraphCanvas({ graph }: ScientificGraphCanvasProps) {
           onClick={() => zoomBy(0.75)}
           title="Zoom in"
           aria-label="Zoom in"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 cursor-pointer"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 cursor-pointer"
         >
           <ZoomIn className="h-3.5 w-3.5" />
         </button>
@@ -734,23 +734,23 @@ export function ScientificGraphCanvas({ graph }: ScientificGraphCanvasProps) {
           onClick={() => zoomBy(1.33)}
           title="Zoom out"
           aria-label="Zoom out"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 cursor-pointer"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 cursor-pointer"
         >
           <ZoomOut className="h-3.5 w-3.5" />
         </button>
 
         <span className="mx-1 h-4 w-px bg-rule" aria-hidden="true" />
 
-        <button type="button" onClick={() => panBy(-0.2, 0)} aria-label="Pan left" className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 cursor-pointer">
+        <button type="button" onClick={() => panBy(-0.2, 0)} aria-label="Pan left" className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 cursor-pointer">
           <ArrowLeft className="h-3.5 w-3.5" />
         </button>
-        <button type="button" onClick={() => panBy(0, 0.2)} aria-label="Pan up" className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 cursor-pointer">
+        <button type="button" onClick={() => panBy(0, 0.2)} aria-label="Pan up" className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 cursor-pointer">
           <ArrowUp className="h-3.5 w-3.5" />
         </button>
-        <button type="button" onClick={() => panBy(0, -0.2)} aria-label="Pan down" className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 cursor-pointer">
+        <button type="button" onClick={() => panBy(0, -0.2)} aria-label="Pan down" className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 cursor-pointer">
           <ArrowDown className="h-3.5 w-3.5" />
         </button>
-        <button type="button" onClick={() => panBy(0.2, 0)} aria-label="Pan right" className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rule bg-sheet text-[#202b43] hover:border-[#641c32]/50 cursor-pointer">
+        <button type="button" onClick={() => panBy(0.2, 0)} aria-label="Pan right" className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 cursor-pointer">
           <ArrowRight className="h-3.5 w-3.5" />
         </button>
 
@@ -776,7 +776,7 @@ export function ScientificGraphCanvas({ graph }: ScientificGraphCanvasProps) {
           onClick={handleDownloadPng}
           title="Download PNG"
           aria-label="Download graph as PNG"
-          className="inline-flex h-7 items-center gap-1 rounded-md border border-rule bg-sheet px-2 font-semibold text-[#202b43] hover:border-[#641c32]/50 cursor-pointer"
+          className="inline-flex h-7 items-center gap-1 rounded-md border border-rule bg-sheet px-2 font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 cursor-pointer"
         >
           <Download className="h-3 w-3 text-[#641c32]" />
           <span>PNG</span>
@@ -799,7 +799,7 @@ export function ScientificGraphCanvas({ graph }: ScientificGraphCanvasProps) {
 
   const renderInspector = () => (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rule/80 bg-paper/65 px-3 py-2 text-xs">
-      <label className="flex min-w-[180px] flex-1 items-center gap-2.5 font-medium text-[#202b43]">
+      <label className="flex min-w-[180px] flex-1 items-center gap-2.5 font-medium text-[#202b43] dark:text-[#f3f0e8]">
         <span className="shrink-0">Inspect Coordinate</span>
         <input
           type="range"
@@ -812,7 +812,7 @@ export function ScientificGraphCanvas({ graph }: ScientificGraphCanvasProps) {
         />
       </label>
       <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] tabular-nums">
-        <span className="font-bold text-[#202b43]">
+        <span className="font-bold text-[#202b43] dark:text-[#f3f0e8]">
           x = {formatTick(probeX)}
           {graph.xUnit ? ` ${graph.xUnit}` : ''}
         </span>
@@ -833,14 +833,14 @@ export function ScientificGraphCanvas({ graph }: ScientificGraphCanvasProps) {
 
   return (
     <>
-      <div className="space-y-2.5 rounded-xl border border-rule bg-[#fffdf9] p-4">
+      <div className="space-y-2.5 rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h4 className="font-display text-base font-bold text-[#202b43]">{graph.title}</h4>
+          <h4 className="font-display text-base font-bold text-[#202b43] dark:text-[#f3f0e8]">{graph.title}</h4>
           <div className="flex flex-wrap items-center gap-3 text-xs">
             {graph.series.map((s, idx) => {
               const color = s.color || DEFAULT_SERIES_COLORS[idx % DEFAULT_SERIES_COLORS.length];
               return (
-                <span key={s.id || idx} className="inline-flex items-center gap-1.5 font-medium text-[#202b43]">
+                <span key={s.id || idx} className="inline-flex items-center gap-1.5 font-medium text-[#202b43] dark:text-[#f3f0e8]">
                   <span
                     className="inline-block h-2.5 w-2.5 rounded-full"
                     style={{ backgroundColor: color }}
@@ -881,12 +881,12 @@ export function ScientificGraphCanvas({ graph }: ScientificGraphCanvasProps) {
           onClick={() => setIsExpanded(false)}
         >
           <div
-            className="w-full max-w-5xl space-y-3 rounded-2xl border border-rule bg-[#fffdf9] p-4 shadow-2xl sm:p-6 max-h-[95vh] overflow-y-auto"
+            className="w-full max-w-5xl space-y-3 rounded-2xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-4 shadow-2xl sm:p-6 max-h-[95vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="font-display text-lg font-bold text-[#202b43] sm:text-xl">
+                <h3 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8] sm:text-xl">
                   {graph.title}
                 </h3>
                 <p className="text-xs text-ink-muted">
@@ -897,7 +897,7 @@ export function ScientificGraphCanvas({ graph }: ScientificGraphCanvasProps) {
                 type="button"
                 onClick={() => setIsExpanded(false)}
                 aria-label="Close expanded graph"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rule bg-paper text-[#202b43] hover:border-[#641c32] cursor-pointer"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rule bg-paper text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -905,7 +905,7 @@ export function ScientificGraphCanvas({ graph }: ScientificGraphCanvasProps) {
 
             {renderControls()}
 
-            <div className="overflow-hidden rounded-xl border border-rule bg-[#fffdf9]">
+            <div className="overflow-hidden rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3]">
               <GraphViewportSvg
                 graph={graph}
                 viewBounds={viewBounds}
@@ -939,10 +939,10 @@ export function SchematicRenderer({ schematic }: SchematicRendererProps) {
   const svgHeight = isModularBoxFlow ? (visibleParts.length > 3 ? 236 : 196) : 185;
 
   return (
-    <div className="space-y-3 rounded-xl border border-rule bg-[#fffdf9] p-4">
+    <div className="space-y-3 rounded-xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] p-4">
       <div>
-        <h4 className="font-display text-base font-bold text-[#202b43]">{schematic.title}</h4>
-        <p className="mt-0.5 text-xs text-[#202b43]/75">{schematic.summary}</p>
+        <h4 className="font-display text-base font-bold text-[#202b43] dark:text-[#f3f0e8]">{schematic.title}</h4>
+        <p className="mt-0.5 text-xs text-[#202b43] dark:text-[#f3f0e8]/75">{schematic.summary}</p>
         {schematic.formula && (
           <p className="mt-1 font-mono text-xs font-semibold text-[#641c32]">{schematic.formula}</p>
         )}
@@ -1154,12 +1154,12 @@ export function SchematicRenderer({ schematic }: SchematicRendererProps) {
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {schematic.parts.map((part, idx) => (
             <div key={part.id || idx} className="rounded-lg border border-rule/80 bg-paper/55 px-3 py-2">
-              <p className="text-xs font-bold text-[#202b43] break-words">
+              <p className="text-xs font-bold text-[#202b43] dark:text-[#f3f0e8] break-words">
                 {part.badge ? `${part.badge} · ` : ''}
                 {part.label}
               </p>
               {part.detail && (
-                <p className="mt-0.5 text-[11px] leading-relaxed text-[#202b43]/75 break-words">{part.detail}</p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-[#202b43] dark:text-[#f3f0e8]/75 break-words">{part.detail}</p>
               )}
             </div>
           ))}

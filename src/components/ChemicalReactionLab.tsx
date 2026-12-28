@@ -324,11 +324,11 @@ export function ChemicalReactionLab({
       <section className="rounded-2xl border border-rule bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-rule/80 pb-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641c32]">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
               <FlaskConical className="h-4 w-4" aria-hidden="true" />
               <span>Chemical Reactions Lab</span>
             </p>
-            <h2 className="font-display mt-1 text-xl font-bold text-[#202b43] sm:text-2xl">
+            <h2 className="font-display mt-1 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8] sm:text-2xl">
               Combine Reactants or Write Any Equation
             </h2>
             <p className="mt-1 max-w-2xl text-sm text-ink-muted">
@@ -353,7 +353,7 @@ export function ChemicalReactionLab({
               className={`min-h-[34px] rounded-lg px-3 text-xs font-semibold whitespace-nowrap cursor-pointer ${
                 inputMode === 'reactants'
                   ? 'bg-[#641c32] text-[#f5ebd7]'
-                  : 'text-ink-muted hover:text-[#202b43]'
+                  : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
               }`}
             >
               Add Reactants
@@ -370,7 +370,7 @@ export function ChemicalReactionLab({
               className={`min-h-[34px] rounded-lg px-3 text-xs font-semibold whitespace-nowrap cursor-pointer ${
                 inputMode === 'text'
                   ? 'bg-[#641c32] text-[#f5ebd7]'
-                  : 'text-ink-muted hover:text-[#202b43]'
+                  : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
               }`}
             >
               Write in Text
@@ -388,7 +388,7 @@ export function ChemicalReactionLab({
               key={preset.id}
               type="button"
               onClick={() => handleApplyPreset(preset)}
-              className="rounded-lg border border-rule bg-paper px-2.5 py-1 text-[11px] font-medium text-[#202b43] transition-colors hover:border-[#d4af61] hover:bg-[#f5ebd7]/75 hover:text-[#641c32] whitespace-nowrap shrink-0 cursor-pointer"
+              className="rounded-lg border border-rule bg-paper px-2.5 py-1 text-[11px] font-medium text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#d4af61] hover:bg-[#f5ebd7]/75 dark:hover:bg-[#2b251b]/75 hover:text-[#641c32] dark:hover:text-[#f4a4b8] whitespace-nowrap shrink-0 cursor-pointer"
             >
               {preset.label}
             </button>
@@ -404,7 +404,7 @@ export function ChemicalReactionLab({
                   key={row.id}
                   className="flex flex-wrap items-center gap-2 sm:flex-nowrap"
                 >
-                  <span className="inline-flex h-9 w-8 items-center justify-center rounded-lg bg-paper font-mono text-xs font-bold text-[#641c32] border border-rule shrink-0">
+                  <span className="inline-flex h-9 w-8 items-center justify-center rounded-lg bg-paper font-mono text-xs font-bold text-[#641c32] dark:text-[#f4a4b8] border border-rule shrink-0">
                     {index === 0 ? `R${index + 1}` : '+'}
                   </span>
                   <input
@@ -413,13 +413,13 @@ export function ChemicalReactionLab({
                     onChange={(e) => handleUpdateRow(row.id, 'formula', e.target.value)}
                     placeholder={`Reactant ${index + 1} (e.g., H2SO4, Iron, Ethanol)`}
                     aria-label={`Reactant ${index + 1} formula or name`}
-                    className="min-h-[40px] flex-1 min-w-[180px] rounded-xl border border-rule bg-paper px-3.5 text-sm font-medium text-[#202b43] placeholder:text-slate-400 focus:border-[#641c32] focus:bg-sheet"
+                    className="min-h-[40px] flex-1 min-w-[180px] rounded-xl border border-rule bg-paper px-3.5 text-sm font-medium text-[#202b43] dark:text-[#f3f0e8] placeholder:text-slate-400 focus:border-[#641c32] focus:bg-sheet"
                   />
                   <select
                     value={row.state}
                     onChange={(e) => handleUpdateRow(row.id, 'state', e.target.value)}
                     aria-label={`Reactant ${index + 1} physical state`}
-                    className="min-h-[40px] rounded-xl border border-rule bg-paper px-3 text-xs font-semibold text-[#202b43] focus:border-[#641c32] shrink-0"
+                    className="min-h-[40px] rounded-xl border border-rule bg-paper px-3 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] focus:border-[#641c32] shrink-0"
                   >
                     <option value="auto">Auto state</option>
                     <option value="s">(s) Solid</option>
@@ -445,7 +445,7 @@ export function ChemicalReactionLab({
                 type="button"
                 onClick={() => handleAddRow()}
                 disabled={reactants.length >= 10}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-dashed border-[#641c32]/45 bg-[#f5ebd7]/45 px-3.5 py-1.5 text-xs font-semibold text-[#641c32] hover:bg-[#f5ebd7] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-dashed border-[#641c32]/45 dark:border-[#d9708e]/45 bg-[#f5ebd7]/45 dark:bg-[#231f17]/45 px-3.5 py-1.5 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:bg-[#f5ebd7] dark:hover:bg-[#2b251b] disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Add Another Reactant ({reactants.length}/10)</span>
@@ -458,7 +458,7 @@ export function ChemicalReactionLab({
                     key={chem}
                     type="button"
                     onClick={() => handleQuickChemical(chem)}
-                    className="rounded-md border border-rule bg-paper px-2 py-0.5 font-mono text-[11px] font-medium text-[#202b43] hover:border-[#641c32]/50 hover:text-[#641c32] cursor-pointer"
+                    className="rounded-md border border-rule bg-paper px-2 py-0.5 font-mono text-[11px] font-medium text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                   >
                     {chem}
                   </button>
@@ -473,7 +473,7 @@ export function ChemicalReactionLab({
                   key={chem}
                   type="button"
                   onClick={() => handleQuickChemical(chem)}
-                  className="rounded-md border border-rule bg-paper px-2 py-0.5 font-mono text-[11px] font-medium text-[#202b43] hover:border-[#641c32]/50 hover:text-[#641c32] cursor-pointer"
+                  className="rounded-md border border-rule bg-paper px-2 py-0.5 font-mono text-[11px] font-medium text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                 >
                   {chem}
                 </button>
@@ -503,7 +503,7 @@ export function ChemicalReactionLab({
               }}
               maxLength={3000}
               placeholder="Write reactants, an unbalanced equation, or a word problem — e.g. 'Fe + CuSO4', 'KMnO4 + FeSO4 + H2SO4', or 'Sodium carbonate reacts with dilute hydrochloric acid'."
-              className="w-full resize-y rounded-xl border border-rule bg-paper px-4 py-3 text-sm leading-relaxed text-[#202b43] placeholder:text-slate-400 focus:border-[#641c32] focus:bg-sheet"
+              className="w-full resize-y rounded-xl border border-rule bg-paper px-4 py-3 text-sm leading-relaxed text-[#202b43] dark:text-[#f3f0e8] placeholder:text-slate-400 focus:border-[#641c32] focus:bg-sheet"
             />
           </div>
         )}
@@ -517,7 +517,7 @@ export function ChemicalReactionLab({
               value={conditions}
               onChange={(e) => setConditions(e.target.value)}
               placeholder="e.g., Heat (Δ), Sunlight, Fe catalyst, conc. H2SO4, room temp"
-              className="mt-1.5 min-h-[40px] w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-[#202b43] placeholder:text-slate-400 focus:border-[#641c32] focus:bg-sheet"
+              className="mt-1.5 min-h-[40px] w-full rounded-xl border border-rule bg-paper px-3.5 text-sm text-[#202b43] dark:text-[#f3f0e8] placeholder:text-slate-400 focus:border-[#641c32] focus:bg-sheet"
             />
           </label>
 
@@ -526,7 +526,7 @@ export function ChemicalReactionLab({
               type="button"
               onClick={handleClear}
               disabled={isLoading}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-4 text-xs font-semibold text-ink-muted hover:text-[#202b43] disabled:opacity-50 whitespace-nowrap cursor-pointer"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-4 text-xs font-semibold text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb] disabled:opacity-50 whitespace-nowrap cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Clear</span>
@@ -580,7 +580,7 @@ export function ChemicalReactionLab({
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-rule pb-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                <span className="text-[#641c32]">{result.reactionType}</span>
+                <span className="text-[#641c32] dark:text-[#f4a4b8]">{result.reactionType}</span>
                 <span aria-hidden="true" className="text-rule">·</span>
                 <span
                   className={
@@ -598,7 +598,7 @@ export function ChemicalReactionLab({
                       : 'Thermally neutral / negligible'}
                 </span>
               </div>
-              <h3 className="font-display text-2xl font-bold text-[#202b43]">
+              <h3 className="font-display text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 {result.title}
               </h3>
               {result.enthalpyNote && (
@@ -610,7 +610,7 @@ export function ChemicalReactionLab({
               <button
                 type="button"
                 onClick={() => void handleCopyEquation()}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 text-xs font-semibold text-[#202b43] hover:border-[#d4af61] whitespace-nowrap cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61] whitespace-nowrap cursor-pointer"
               >
                 {copied ? <Check className="h-3.5 w-3.5 text-emerald-ok" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copied ? 'Copied' : 'Copy Equation'}</span>
@@ -634,10 +634,10 @@ export function ChemicalReactionLab({
 
           {/* Feasibility Alert */}
           {!result.feasible && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-marigold/45 bg-marigold-soft px-4 py-3 text-sm text-[#202b43]">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-marigold/45 bg-marigold-soft px-4 py-3 text-sm text-[#202b43] dark:text-[#f3f0e8]">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
               <div>
-                <p className="font-bold text-amber-900">No Spontaneous Reaction Under Stated Conditions</p>
+                <p className="font-bold text-amber-900 dark:text-amber-200">No Spontaneous Reaction Under Stated Conditions</p>
                 {result.feasibilityNote && (
                   <p className="mt-0.5 text-xs leading-relaxed text-amber-950/85">
                     {result.feasibilityNote}
@@ -648,23 +648,23 @@ export function ChemicalReactionLab({
           )}
 
           {/* Balanced Equation Display */}
-          <div className="rounded-2xl border border-[#d4af61]/55 bg-gradient-to-br from-[#f8efd6]/75 via-paper to-sheet p-5 text-center">
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-[#641c32] uppercase">
+          <div className="rounded-2xl border border-[#d4af61]/55 bg-gradient-to-br from-[#f8efd6]/75 dark:from-[#231e13]/75 via-paper to-sheet p-5 text-center">
+            <p className="text-[11px] font-semibold tracking-[0.16em] text-[#641c32] dark:text-[#f4a4b8] uppercase">
               Balanced Chemical Equation
             </p>
-            <p className="mt-2 font-mono text-lg font-bold tracking-tight text-[#202b43] sm:text-2xl break-words">
+            <p className="mt-2 font-mono text-lg font-bold tracking-tight text-[#202b43] dark:text-[#f3f0e8] sm:text-2xl break-words">
               {result.balancedEquation}
             </p>
             {result.unbalancedEquation && result.unbalancedEquation !== result.balancedEquation && (
               <p className="mt-2 text-xs text-ink-muted">
                 Unbalanced / skeleton:{' '}
-                <span className="font-mono text-[#202b43]/80">{result.unbalancedEquation}</span>
+                <span className="font-mono text-[#202b43]/80 dark:text-[#d5dbe7]">{result.unbalancedEquation}</span>
               </p>
             )}
             {result.netIonicEquation && (
               <p className="mt-1.5 text-xs text-ink-muted">
                 Net ionic:{' '}
-                <span className="font-mono font-semibold text-[#641c32]">
+                <span className="font-mono font-semibold text-[#641c32] dark:text-[#f4a4b8]">
                   {result.netIonicEquation}
                 </span>
               </p>
@@ -685,16 +685,16 @@ export function ChemicalReactionLab({
                     className="rounded-xl border border-rule bg-paper p-3"
                   >
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="font-mono text-sm font-bold text-[#202b43]">
+                      <p className="font-mono text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
                         {sp.coefficient && sp.coefficient !== '1' ? `${sp.coefficient} ` : ''}
                         {sp.formula}
                         {sp.state ? <span className="ml-0.5 text-xs font-medium text-ink-muted">{sp.state}</span> : null}
                       </p>
                       {sp.role && (
-                        <span className="text-[10px] font-semibold text-[#641c32]">{sp.role}</span>
+                        <span className="text-[10px] font-semibold text-[#641c32] dark:text-[#f4a4b8]">{sp.role}</span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-xs font-medium text-[#202b43]/80">{sp.name}</p>
+                    <p className="mt-0.5 text-xs font-medium text-[#202b43]/80 dark:text-[#d5dbe7]">{sp.name}</p>
                     {sp.appearance && (
                       <p className="mt-0.5 text-[11px] text-ink-muted">{sp.appearance}</p>
                     )}
@@ -705,9 +705,9 @@ export function ChemicalReactionLab({
 
             {/* Center Arrow & Conditions */}
             <div className="flex flex-col items-center justify-center gap-1.5 py-2 text-center lg:col-span-1">
-              <ArrowRight className="h-6 w-6 rotate-90 text-[#641c32] lg:rotate-0" aria-hidden="true" />
+              <ArrowRight className="h-6 w-6 rotate-90 text-[#641c32] dark:text-[#f4a4b8] lg:rotate-0" aria-hidden="true" />
               {conditionParts.length > 0 && (
-                <p className="max-w-[140px] text-[10px] font-semibold leading-snug text-[#641c32]">
+                <p className="max-w-[140px] text-[10px] font-semibold leading-snug text-[#641c32] dark:text-[#f4a4b8]">
                   {conditionParts.join(' · ')}
                 </p>
               )}
@@ -726,7 +726,7 @@ export function ChemicalReactionLab({
                       className="rounded-xl border border-emerald-ok/25 bg-emerald-soft/40 p-3"
                     >
                       <div className="flex items-baseline justify-between gap-2">
-                        <p className="font-mono text-sm font-bold text-[#202b43]">
+                        <p className="font-mono text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
                           {sp.coefficient && sp.coefficient !== '1' ? `${sp.coefficient} ` : ''}
                           {sp.formula}
                           {sp.state ? <span className="ml-0.5 text-xs font-medium text-ink-muted">{sp.state}</span> : null}
@@ -735,7 +735,7 @@ export function ChemicalReactionLab({
                           <span className="text-[10px] font-semibold text-emerald-ok">{sp.role}</span>
                         )}
                       </div>
-                      <p className="mt-0.5 text-xs font-medium text-[#202b43]/80">{sp.name}</p>
+                      <p className="mt-0.5 text-xs font-medium text-[#202b43]/80 dark:text-[#d5dbe7]">{sp.name}</p>
                       {sp.appearance && (
                         <p className="mt-0.5 text-[11px] text-ink-muted">{sp.appearance}</p>
                       )}
@@ -754,7 +754,7 @@ export function ChemicalReactionLab({
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {result.atomCheck.length > 0 && (
               <div className="rounded-xl border border-rule bg-paper p-4 lg:col-span-5">
-                <h4 className="font-display text-sm font-bold text-[#202b43]">
+                <h4 className="font-display text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
                   Atom-by-Atom Balance Check
                 </h4>
                 <div className="mt-3 overflow-x-auto">
@@ -770,9 +770,9 @@ export function ChemicalReactionLab({
                     <tbody className="divide-y divide-rule/70 font-mono tabular-nums">
                       {result.atomCheck.map((row) => (
                         <tr key={row.element}>
-                          <td className="py-1.5 font-bold text-[#202b43]">{row.element}</td>
-                          <td className="py-1.5 text-right text-[#202b43]">{row.leftCount}</td>
-                          <td className="py-1.5 text-right text-[#202b43]">{row.rightCount}</td>
+                          <td className="py-1.5 font-bold text-[#202b43] dark:text-[#f3f0e8]">{row.element}</td>
+                          <td className="py-1.5 text-right text-[#202b43] dark:text-[#f3f0e8]">{row.leftCount}</td>
+                          <td className="py-1.5 text-right text-[#202b43] dark:text-[#f3f0e8]">{row.rightCount}</td>
                           <td className="py-1.5 text-right font-sans">
                             {row.balanced ? (
                               <span className="inline-flex items-center gap-1 font-semibold text-emerald-ok">
@@ -792,13 +792,13 @@ export function ChemicalReactionLab({
             )}
 
             <div className={`rounded-xl border border-rule bg-paper p-4 ${result.atomCheck.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
-              <h4 className="font-display text-sm font-bold text-[#202b43]">
+              <h4 className="font-display text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 How to Balance (Step-by-Step)
               </h4>
-              <ol className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#202b43]/90">
+              <ol className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#202b43]/90 dark:text-[#eef0f6]">
                 {result.balancingSteps.map((step, i) => (
                   <li key={i} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-sheet border border-rule font-mono text-[10px] font-bold text-[#641c32]">
+                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-sheet border border-rule font-mono text-[10px] font-bold text-[#641c32] dark:text-[#f4a4b8]">
                       {i + 1}
                     </span>
                     <span>{step}</span>
@@ -812,10 +812,10 @@ export function ChemicalReactionLab({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {result.observations.length > 0 && (
               <div className="rounded-xl border border-rule bg-paper p-4">
-                <h4 className="font-display text-sm font-bold text-[#202b43]">
+                <h4 className="font-display text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
                   Lab Observations
                 </h4>
-                <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-[#202b43]/85">
+                <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-[#202b43]/85 dark:text-[#eef0f6]">
                   {result.observations.map((obs, i) => (
                     <li key={i}>{obs}</li>
                   ))}
@@ -825,10 +825,10 @@ export function ChemicalReactionLab({
 
             {result.examTips.length > 0 && (
               <div className="rounded-xl border border-rule bg-paper p-4">
-                <h4 className="font-display text-sm font-bold text-[#202b43]">
+                <h4 className="font-display text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
                   Exam Tips &amp; Key Points
                 </h4>
-                <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-[#202b43]/85">
+                <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-[#202b43]/85 dark:text-[#eef0f6]">
                   {result.examTips.map((tip, i) => (
                     <li key={i}>{tip}</li>
                   ))}
@@ -840,17 +840,17 @@ export function ChemicalReactionLab({
           {(result.realWorldUse || result.safetyNote) && (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {result.realWorldUse && (
-                <div className="rounded-xl border border-rule bg-sheet p-4 text-xs leading-relaxed text-[#202b43]/85">
-                  <p className="font-display text-sm font-bold text-[#202b43]">Real-World Application</p>
+                <div className="rounded-xl border border-rule bg-sheet p-4 text-xs leading-relaxed text-[#202b43]/85 dark:text-[#eef0f6]">
+                  <p className="font-display text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">Real-World Application</p>
                   <p className="mt-1">{result.realWorldUse}</p>
                 </div>
               )}
               {result.safetyNote && (
-                <div className="flex items-start gap-2.5 rounded-xl border border-coral-err/25 bg-coral-soft/55 p-4 text-xs leading-relaxed text-[#202b43]">
+                <div className="flex items-start gap-2.5 rounded-xl border border-coral-err/25 bg-coral-soft/55 p-4 text-xs leading-relaxed text-[#202b43] dark:text-[#f3f0e8]">
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-coral-err" aria-hidden="true" />
                   <div>
                     <p className="font-bold text-coral-err">Lab Safety Note</p>
-                    <p className="mt-0.5 text-[#202b43]/85">{result.safetyNote}</p>
+                    <p className="mt-0.5 text-[#202b43]/85 dark:text-[#eef0f6]">{result.safetyNote}</p>
                   </div>
                 </div>
               )}

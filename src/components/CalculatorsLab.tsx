@@ -735,10 +735,10 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
       {/* Header + 2-Calculator Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-rule bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-6">
         <div>
-          <p className="text-xs font-semibold text-[#641c32] uppercase tracking-wide">
+          <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] uppercase tracking-wide">
             Lumen Study Lab · Built-In Calculators
           </p>
-          <h2 className="font-display mt-0.5 text-xl font-bold text-[#202b43] sm:text-2xl">
+          <h2 className="font-display mt-0.5 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8] sm:text-2xl">
             {calcMode === 'scientific' ? 'Scientific Calculator' : 'Commercial Calculator'}
           </h2>
           <p className="mt-1 text-xs text-ink-muted">
@@ -761,7 +761,7 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
             className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               calcMode === 'scientific'
                 ? 'bg-[#641c32] text-[#f5ebd7] shadow-xs'
-                : 'text-ink-muted hover:text-[#202b43]'
+                : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
             }`}
           >
             <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
@@ -775,7 +775,7 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
             className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               calcMode === 'commercial'
                 ? 'bg-[#641c32] text-[#f5ebd7] shadow-xs'
-                : 'text-ink-muted hover:text-[#202b43]'
+                : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
             }`}
           >
             <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
@@ -885,22 +885,22 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
               <CalcKey label="+" tone="op" onClick={() => appendSci('+', true)} />
             </div>
             <p className="mt-3 text-[11px] text-ink-muted">
-              Tip: Click anywhere on this panel and type on your keyboard. Use <strong className="text-[#202b43]">2nd</strong> for inverse trig, cubes, 10ˣ, and eˣ.
+              Tip: Click anywhere on this panel and type on your keyboard. Use <strong className="text-[#202b43] dark:text-[#f3f0e8]">2nd</strong> for inverse trig, cubes, 10ˣ, and eˣ.
             </p>
           </div>
 
           {/* History Tape */}
           <aside className="flex flex-col rounded-2xl border border-rule bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] lg:col-span-4">
             <div className="flex items-center justify-between border-b border-rule/80 pb-3">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#202b43]">
-                <History className="h-4 w-4 text-[#641c32]" />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#202b43] dark:text-[#f3f0e8]">
+                <History className="h-4 w-4 text-[#641c32] dark:text-[#f4a4b8]" />
                 <span>Calculation History</span>
               </div>
               {sciHistory.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setSciHistory([])}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-muted hover:text-[#641c32] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-muted hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                 >
                   <Trash2 className="h-3 w-3" />
                   <span>Clear</span>
@@ -921,13 +921,13 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
                       appendSci(item.result);
                       onNotify?.('ok', `Inserted ${item.result}`);
                     }}
-                    className="w-full rounded-xl border border-rule bg-paper/55 px-3 py-2 text-right transition-colors hover:border-[#641c32]/45 cursor-pointer"
+                    className="w-full rounded-xl border border-rule bg-paper/55 px-3 py-2 text-right transition-colors hover:border-[#641c32]/45 dark:hover:border-[#e68ea6]/45 cursor-pointer"
                   >
                     <div className="flex items-center justify-between text-[10px] font-semibold text-ink-muted">
                       <span>{item.label}</span>
                       <span className="truncate max-w-[160px] font-mono">{item.expression}</span>
                     </div>
-                    <p className="mt-0.5 font-mono text-base font-bold text-[#202b43] tabular-nums">
+                    <p className="mt-0.5 font-mono text-base font-bold text-[#202b43] dark:text-[#f3f0e8] tabular-nums">
                       = {item.result}
                     </p>
                   </button>
@@ -976,7 +976,7 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
                     className={`rounded-lg px-2 py-1 text-[11px] font-bold cursor-pointer ${
                       gstRate === r
                         ? 'bg-[#641c32] text-[#f5ebd7]'
-                        : 'bg-sheet text-[#202b43] hover:bg-[#f8efd6]'
+                        : 'bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:bg-[#f8efd6] dark:hover:bg-[#2d2415]'
                     }`}
                   >
                     {r}%
@@ -994,7 +994,7 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
                 <button
                   type="button"
                   onClick={() => handleComGst(false)}
-                  className="rounded-lg border border-[#202b43]/30 bg-sheet px-2.5 py-1 text-[11px] font-bold text-[#202b43] hover:bg-[#f8efd6] cursor-pointer"
+                  className="rounded-lg border border-[#202b43]/30 bg-sheet px-2.5 py-1 text-[11px] font-bold text-[#202b43] dark:text-[#f3f0e8] hover:bg-[#f8efd6] dark:hover:bg-[#2d2415] cursor-pointer"
                 >
                   −GST
                 </button>
@@ -1086,22 +1086,22 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
             </div>
 
             <p className="mt-2.5 text-[10.5px] leading-relaxed text-ink-muted">
-              <strong className="text-[#202b43]">MU guide:</strong>{' '}
+              <strong className="text-[#202b43] dark:text-[#f3f0e8]">MU guide:</strong>{' '}
               Cost × Margin% MU = selling price · SP − CP MU = mark-up % on cost · Solo value MU = 20% margin.
             </p>
 
             {/* Paper Tape inside commercial column */}
             <div className="mt-4 border-t border-rule/80 pt-3">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#202b43]">
-                  <History className="h-3.5 w-3.5 text-[#641c32]" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#202b43] dark:text-[#f3f0e8]">
+                  <History className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" />
                   <span>Paper Tape</span>
                 </span>
                 {comTape.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setComTape([])}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-muted hover:text-[#641c32] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-muted hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                   >
                     <RotateCcw className="h-3 w-3" />
                     <span>Clear Tape</span>
@@ -1122,13 +1122,13 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
                         setComDisplay(entry.result);
                         setComFresh(true);
                       }}
-                      className="flex w-full items-center justify-between rounded-lg border border-rule bg-paper/50 px-2.5 py-1.5 text-left text-[11px] hover:border-[#641c32]/40 cursor-pointer"
+                      className="flex w-full items-center justify-between rounded-lg border border-rule bg-paper/50 px-2.5 py-1.5 text-left text-[11px] hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 cursor-pointer"
                     >
                       <span className="truncate pr-2 text-ink-muted">
-                        {entry.label ? <strong className="text-[#641c32] mr-1">[{entry.label}]</strong> : null}
+                        {entry.label ? <strong className="text-[#641c32] dark:text-[#f4a4b8] mr-1">[{entry.label}]</strong> : null}
                         {entry.expression}
                       </span>
-                      <span className="font-mono font-bold text-[#202b43] tabular-nums shrink-0">
+                      <span className="font-mono font-bold text-[#202b43] dark:text-[#f3f0e8] tabular-nums shrink-0">
                         {entry.result}
                       </span>
                     </button>
@@ -1141,8 +1141,8 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
           {/* Commerce & Accountancy Formula Suite */}
           <div className="rounded-2xl border border-rule bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-6 xl:col-span-7">
             <div className="border-b border-rule/80 pb-3">
-              <p className="text-xs font-semibold text-[#641c32]">Commerce, Accountancy & Finance Helpers</p>
-              <h3 className="font-display mt-0.5 text-lg font-bold text-[#202b43]">
+              <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">Commerce, Accountancy & Finance Helpers</p>
+              <h3 className="font-display mt-0.5 text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 Instant Formula Calculators
               </h3>
             </div>
@@ -1161,8 +1161,8 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
                   onClick={() => setComToolTab(tab.id)}
                   className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-semibold cursor-pointer ${
                     comToolTab === tab.id
-                      ? 'border-[#641c32] bg-[#f8efd6] text-[#641c32]'
-                      : 'border-rule bg-paper/60 text-[#202b43] hover:border-[#d4af61]'
+                      ? 'border-[#641c32] dark:border-[#d9708e] bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]'
+                      : 'border-rule bg-paper/60 text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                   }`}
                 >
                   {tab.label}
@@ -1176,12 +1176,12 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
                   <NumField label="Principal (P)" value={principal} onChange={setPrincipal} />
                   <NumField label="Annual Rate % (R)" value={rate} onChange={setRate} />
                   <NumField label="Time in Years (T)" value={timeYears} onChange={setTimeYears} />
-                  <label className="text-xs font-semibold text-[#202b43]">
+                  <label className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                     <span>Compounding Frequency</span>
                     <select
                       value={compFreq}
                       onChange={(e) => setCompFreq(e.target.value as '1' | '2' | '4' | '12')}
-                      className="mt-1 w-full rounded-xl border border-rule bg-[#fffdf9] px-3 py-2 text-sm font-normal focus:border-[#641c32] focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-rule bg-[#fffdf9] dark:bg-[#131823] px-3 py-2 text-sm font-normal focus:border-[#641c32] focus:outline-none"
                     >
                       <option value="1">Annually (n = 1)</option>
                       <option value="2">Half-Yearly (n = 2)</option>
@@ -1265,7 +1265,7 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
                 </div>
                 <div className="overflow-x-auto rounded-xl border border-rule">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-paper text-[#202b43]">
+                    <thead className="bg-paper text-[#202b43] dark:text-[#f3f0e8]">
                       <tr>
                         <th className="px-3 py-2 font-semibold">Year</th>
                         <th className="px-3 py-2 font-semibold text-right">SLM Book Value</th>
@@ -1275,7 +1275,7 @@ export function CalculatorsLab({ onNotify }: CalculatorsLabProps) {
                     <tbody className="divide-y divide-rule/70 font-mono tabular-nums">
                       {depStats.schedule.map((row) => (
                         <tr key={row.year}>
-                          <td className="px-3 py-2 font-sans font-semibold text-[#202b43]">Year {row.year}</td>
+                          <td className="px-3 py-2 font-sans font-semibold text-[#202b43] dark:text-[#f3f0e8]">Year {row.year}</td>
                           <td className="px-3 py-2 text-right">{formatMoney(row.slmBook)}</td>
                           <td className="px-3 py-2 text-right">{formatMoney(row.wdvBook)}</td>
                         </tr>
@@ -1306,15 +1306,15 @@ function CalcKey({
   icon?: React.ReactNode;
 }) {
   const styles: Record<string, string> = {
-    num: 'border-rule bg-[#fffdf9] text-[#202b43] hover:bg-[#f6efe2] font-bold',
-    op: 'border-[#d4af61]/55 bg-[#faf2e3] text-[#641c32] hover:bg-[#f2e2c4] font-bold text-base',
-    fn: 'border-rule bg-paper text-[#202b43] hover:bg-[#eae0cf] font-semibold text-xs',
-    muted: 'border-rule/70 bg-paper/60 text-ink-muted hover:text-[#202b43] font-semibold text-xs',
-    danger: 'border-red-200 bg-red-50 text-red-800 hover:bg-red-100 font-bold text-xs',
-    equals: 'border-[#641c32] bg-[#641c32] text-[#f5ebd7] hover:bg-[#481224] font-bold text-base',
+    num: 'border-rule bg-[#fffdf9] dark:bg-[#131823] text-[#202b43] dark:text-[#f3f0e8] hover:bg-[#f6efe2] font-bold',
+    op: 'border-[#d4af61]/55 bg-[#faf2e3] dark:bg-[#1e1b15] text-[#641c32] dark:text-[#f4a4b8] hover:bg-[#f2e2c4] font-bold text-base',
+    fn: 'border-rule bg-paper text-[#202b43] dark:text-[#f3f0e8] hover:bg-[#eae0cf] font-semibold text-xs',
+    muted: 'border-rule/70 bg-paper/60 text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb] font-semibold text-xs',
+    danger: 'border-red-200 bg-red-50 dark:bg-[#311418] text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-[#471b20] font-bold text-xs',
+    equals: 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7] hover:bg-[#481224] font-bold text-base',
     accent: active
-      ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7] font-bold text-xs'
-      : 'border-[#d4af61]/60 bg-[#f8efd6] text-[#641c32] hover:bg-[#f0e0ba] font-bold text-xs',
+      ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7] font-bold text-xs'
+      : 'border-[#d4af61]/60 bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8] hover:bg-[#f0e0ba] font-bold text-xs',
   };
   return (
     <button
@@ -1338,14 +1338,14 @@ function NumField({
   onChange: (v: string) => void;
 }) {
   return (
-    <label className="text-xs font-semibold text-[#202b43]">
+    <label className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
       <span>{label}</span>
       <input
         type="number"
         inputMode="decimal"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1 w-full rounded-xl border border-rule bg-[#fffdf9] px-3 py-2 font-mono text-sm font-normal text-[#202b43] tabular-nums focus:border-[#641c32] focus:outline-none"
+        className="mt-1 w-full rounded-xl border border-rule bg-[#fffdf9] dark:bg-[#131823] px-3 py-2 font-mono text-sm font-normal text-[#202b43] dark:text-[#f3f0e8] tabular-nums focus:border-[#641c32] focus:outline-none"
       />
     </label>
   );
@@ -1366,12 +1366,12 @@ function ResultCard({
     <div
       className={`rounded-xl border px-4 py-3 ${
         accent
-          ? 'border-[#641c32]/35 bg-[#faf2e3]'
+          ? 'border-[#641c32]/35 dark:border-[#d9708e]/35 bg-[#faf2e3] dark:bg-[#1e1b15]'
           : 'border-rule bg-paper/55'
       }`}
     >
       <p className="text-[11px] font-semibold text-ink-muted">{title}</p>
-      <p className={`mt-1 font-mono text-xl font-bold tabular-nums ${accent ? 'text-[#641c32]' : 'text-[#202b43]'}`}>
+      <p className={`mt-1 font-mono text-xl font-bold tabular-nums ${accent ? 'text-[#641c32] dark:text-[#f4a4b8]' : 'text-[#202b43] dark:text-[#f3f0e8]'}`}>
         {value}
       </p>
       {sub && <p className="mt-0.5 text-[11px] text-ink-muted">{sub}</p>}

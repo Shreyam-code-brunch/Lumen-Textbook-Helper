@@ -1,6 +1,7 @@
 import { type CSSProperties } from 'react';
-import { CheckCircle2, XCircle, RotateCcw, FileDown, Award } from 'lucide-react';
+import { CheckCircle2, XCircle, RotateCcw, FileDown, Award, Volume2, VolumeX, SlidersHorizontal } from 'lucide-react';
 import { OPTION_KEYS, OptionKey, QuizQuestion } from '../types/study';
+import { playAudioCue, useAudioSettings } from '../lib/audioCues';
 
 interface QuizSectionProps {
   questions: [QuizQuestion, QuizQuestion, QuizQuestion];
@@ -8,6 +9,7 @@ interface QuizSectionProps {
   onSelectOption: (questionId: string, option: OptionKey) => void;
   onRetake: () => void;
   onPrint: () => void;
+  onOpenAudioSettings?: () => void;
 }
 
 const CONFETTI_PIECES = [
@@ -35,7 +37,10 @@ export function QuizSection({
   onSelectOption,
   onRetake,
   onPrint,
+  onOpenAudioSettings,
 }: QuizSectionProps) {
+  const [audioSettings, updateAudioSettings] = useAudioSettings();
+  const isQuizAudioOn = audioSettings.quizEnabled && !audioSettings.masterMuted;
   const answeredCount = questions.filter((q) => Boolean(selections[q.id])).length;
   const correctCount = questions.filter((q) => selections[q.id] === q.correctOption).length;
   const allAnswered = answeredCount === questions.length;
@@ -96,6 +101,50 @@ export function QuizSection({
               </button>
             </>
           )}
+          <div className="ml-1 inline-flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !isQuizAudioOn;
+                updateAudioSettings(
+                  next
+                    ? { masterMuted: false, quizEnabled: true }
+                    : { quizEnabled: false }
+                );
+                if (next) {
+                  playAudioCue('quiz_correct', {
+                    force: true,
+                    settings: { ...audioSettings, masterMuted: false, quizEnabled: true },
+                  });
+                }
+              }}
+              aria-label={isQuizAudioOn ? 'Mute quiz sound cues' : 'Enable quiz sound cues'}
+              aria-pressed={isQuizAudioOn}
+              title={isQuizAudioOn ? 'Quiz cues on' : 'Quiz cues muted'}
+              className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+                isQuizAudioOn
+                  ? 'border-[#d4af61]/70 bg-[#faf2e3] dark:bg-[#1e1b15] text-[#641c32] dark:text-[#f4a4b8]'
+                  : 'border-rule bg-paper text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
+              }`}
+            >
+              {isQuizAudioOn ? (
+                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
+            {onOpenAudioSettings && (
+              <button
+                type="button"
+                onClick={onOpenAudioSettings}
+                aria-label="Open audio settings"
+                title="Customize sound cues"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-rule bg-paper text-ink-muted hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -169,12 +218,12 @@ export function QuizSection({
 
                   if (isAnswered) {
                     if (isRightOption) {
-                      stateClasses = `border-emerald-ok/60 bg-emerald-soft text-emerald-950 ${
+                      stateClasses = `border-emerald-ok/60 bg-emerald-soft text-emerald-950 dark:text-emerald-200 ${
                         isPickedOption ? 'quiz-pop-correct' : ''
                       }`;
                       keyBadgeClasses = 'bg-emerald-ok text-white border-emerald-ok';
                     } else if (isPickedOption && !isRightOption) {
-                      stateClasses = 'border-coral-err/55 bg-coral-soft text-red-950 quiz-nudge-wrong';
+                      stateClasses = 'border-coral-err/55 bg-coral-soft text-red-950 dark:text-red-200 quiz-nudge-wrong';
                       keyBadgeClasses = 'bg-coral-err text-white border-coral-err';
                     } else {
                       stateClasses = 'border-rule/70 bg-sheet/60 text-ink-muted';
@@ -215,8 +264,8 @@ export function QuizSection({
                     <div
                       className={`rounded-lg border px-3.5 py-2.5 text-sm leading-relaxed ${
                         isCorrect
-                          ? 'border-emerald-ok/25 bg-emerald-soft/70 text-emerald-950'
-                          : 'border-coral-err/25 bg-coral-soft/70 text-red-950'
+                          ? 'border-emerald-ok/25 bg-emerald-soft/70 text-emerald-950 dark:text-emerald-200'
+                          : 'border-coral-err/25 bg-coral-soft/70 text-red-950 dark:text-red-200'
                       }`}
                     >
                       <span className="font-semibold">
@@ -302,7 +351,7 @@ export function QuizSection({
       {/* Shown only in print output so printed revision sheets include the answer key */}
       <div className="print-answer-key">
         <h4 className="font-display text-sm font-bold text-ink">Answer Key</h4>
-        <ol className="mt-2 space-y-1 text-xs text-slate-700">
+        <ol className="mt-2 space-y-1 text-xs text-slate-700 dark:text-slate-300">
           {questions.map((q, idx) => (
             <li key={q.id}>
               <strong>

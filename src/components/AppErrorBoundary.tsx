@@ -46,19 +46,19 @@ export class AppErrorBoundary extends Component<
     }
 
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f7f3ee] p-6 text-[#182230]">
-        <div className="w-full max-w-md rounded-2xl border border-[#d4af61]/60 bg-[#fffdfa] p-6 shadow-xl">
+      <div className="flex min-h-screen items-center justify-center bg-[#f7f3ee] dark:bg-[#0b0e14] p-6 text-[#182230] dark:text-[#f5f2eb]">
+        <div className="w-full max-w-md rounded-2xl border border-[#d4af61]/60 bg-[#fffdfa] dark:bg-[#131823] p-6 shadow-xl">
           <div className="flex items-center gap-2.5">
             <img
               src="/pwa-192x192.png"
               alt="Lumen logo"
               className="h-8 w-8 rounded-lg object-cover shadow-xs"
             />
-            <p className="text-xs font-bold tracking-[0.16em] text-[#641c32] uppercase">
+            <p className="text-xs font-bold tracking-[0.16em] text-[#641c32] dark:text-[#f4a4b8] uppercase">
               Lumen Textbook Helper
             </p>
           </div>
-          <h1 className="font-display mt-2 text-xl font-bold text-[#202b43]">
+          <h1 className="font-display mt-2 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
             Unable to display this view
           </h1>
           <p className="mt-2 text-sm text-[#555960]">
@@ -75,7 +75,7 @@ export class AppErrorBoundary extends Component<
             <button
               type="button"
               onClick={this.handleResetAndReload}
-              className="rounded-xl border border-[#e2d9ce] bg-[#f7f3ee] px-4 py-2 text-xs font-semibold text-[#202b43] hover:border-[#d4af61] cursor-pointer"
+              className="rounded-xl border border-[#e2d9ce] bg-[#f7f3ee] dark:bg-[#0b0e14] px-4 py-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61] cursor-pointer"
             >
               Reset Local Cache &amp; Reload
             </button>

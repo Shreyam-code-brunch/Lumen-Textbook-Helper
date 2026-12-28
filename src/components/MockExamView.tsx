@@ -370,10 +370,10 @@ export function MockExamView({
       {/* Page Header */}
       <div className="no-print flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-5">
         <div>
-          <p className="text-xs font-semibold tracking-wide text-[#641c32] uppercase">
+          <p className="text-xs font-semibold tracking-wide text-[#641c32] dark:text-[#f4a4b8] uppercase">
             Exam Simulation Mode
           </p>
-          <h1 className="font-display mt-1 text-2xl font-bold text-[#202b43] sm:text-3xl">
+          <h1 className="font-display mt-1 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8] sm:text-3xl">
             Timed Mock Exam
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-muted">
@@ -387,7 +387,7 @@ export function MockExamView({
               className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 font-mono text-sm font-bold tabular-nums ${
                 secondsLeft <= 60
                   ? 'border-coral-err bg-coral-soft text-coral-err animate-pulse'
-                  : 'border-[#d4af61]/60 bg-[#f8efd6] text-[#641c32]'
+                  : 'border-[#d4af61]/60 bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]'
               }`}
               aria-live="polite"
             >
@@ -411,7 +411,7 @@ export function MockExamView({
           {/* Chapter Selection */}
           <div className="lg:col-span-7 rounded-2xl border border-rule bg-sheet p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-lg font-bold text-[#202b43]">
+              <h2 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 1. Choose Chapters ({selectedSetIds.length} selected)
               </h2>
               {savedSets.length > 0 && (
@@ -419,7 +419,7 @@ export function MockExamView({
                   <button
                     type="button"
                     onClick={() => setSelectedSetIds(savedSets.map((s) => s.id))}
-                    className="font-semibold text-[#641c32] hover:underline cursor-pointer"
+                    className="font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:underline cursor-pointer"
                   >
                     Select All
                   </button>
@@ -427,7 +427,7 @@ export function MockExamView({
                   <button
                     type="button"
                     onClick={() => setSelectedSetIds([])}
-                    className="text-ink-muted hover:text-[#202b43] cursor-pointer"
+                    className="text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb] cursor-pointer"
                   >
                     Clear
                   </button>
@@ -438,14 +438,14 @@ export function MockExamView({
             {savedSets.length === 0 ? (
               <div className="rounded-xl border border-dashed border-rule bg-paper/60 p-6 text-center">
                 <BookOpen className="mx-auto h-7 w-7 text-ink-muted/60" aria-hidden="true" />
-                <p className="mt-2 text-sm font-semibold text-[#202b43]">No saved chapters yet</p>
+                <p className="mt-2 text-sm font-semibold text-[#202b43] dark:text-[#f3f0e8]">No saved chapters yet</p>
                 <p className="mt-1 text-xs text-ink-muted">
                   The multi-subject Starter Pack is enabled below so you can practice immediately, or open your Bookshelf to add textbook chapters.
                 </p>
                 <button
                   type="button"
                   onClick={onNavigateLibrary}
-                  className="mt-3 text-xs font-semibold text-[#641c32] hover:underline cursor-pointer"
+                  className="mt-3 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:underline cursor-pointer"
                 >
                   Open Bookshelf →
                 </button>
@@ -459,7 +459,7 @@ export function MockExamView({
                       key={set.id}
                       className={`flex items-start gap-3 rounded-xl border p-3 transition-colors cursor-pointer ${
                         checked
-                          ? 'border-[#641c32] bg-[#f8efd6]/65'
+                          ? 'border-[#641c32] dark:border-[#d9708e] bg-[#f8efd6]/65 dark:bg-[#272013]/65'
                           : 'border-rule bg-paper/50 hover:border-[#d4af61]'
                       }`}
                     >
@@ -470,7 +470,7 @@ export function MockExamView({
                         className="mt-0.5 h-4 w-4 accent-[#641c32] cursor-pointer"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-[#202b43]">
+                        <p className="text-xs font-bold text-[#202b43] dark:text-[#f3f0e8]">
                           {set.topic || formatSubjectLabel(set.subject)}
                         </p>
                         <p className="text-[11px] text-ink-muted">
@@ -483,7 +483,7 @@ export function MockExamView({
               </div>
             )}
 
-            <label className="flex items-start gap-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] p-3.5 cursor-pointer">
+            <label className="flex items-start gap-3 rounded-xl border border-[#d4af61]/55 bg-[#faf2e3] dark:bg-[#1e1b15] p-3.5 cursor-pointer">
               <input
                 type="checkbox"
                 checked={includeStarterPack}
@@ -491,10 +491,10 @@ export function MockExamView({
                 className="mt-0.5 h-4 w-4 accent-[#641c32] cursor-pointer"
               />
               <div>
-                <p className="text-xs font-bold text-[#641c32]">
+                <p className="text-xs font-bold text-[#641c32] dark:text-[#f4a4b8]">
                   Include Multi-Subject Starter Pack (+{STARTER_PACK_QUESTIONS.length} questions)
                 </p>
-                <p className="text-[11px] text-[#202b43]/75">
+                <p className="text-[11px] text-[#202b43]/75 dark:text-[#d5dbe7]">
                   Covers Physics, Chemistry, Biology, Mathematics, Economics &amp; Geography.
                 </p>
               </div>
@@ -504,12 +504,12 @@ export function MockExamView({
           {/* Exam Settings */}
           <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-rule bg-sheet p-5 shadow-xs space-y-5">
             <div className="space-y-5">
-              <h2 className="font-display text-lg font-bold text-[#202b43]">
+              <h2 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 2. Configure Rules
               </h2>
 
               <div>
-                <p className="text-xs font-semibold text-[#202b43]">Duration</p>
+                <p className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">Duration</p>
                 <div className="mt-2 grid grid-cols-4 gap-2">
                   {DURATION_OPTIONS.map((mins) => (
                     <button
@@ -518,8 +518,8 @@ export function MockExamView({
                       onClick={() => setDurationMinutes(mins)}
                       className={`min-h-[38px] rounded-xl border text-xs font-bold cursor-pointer ${
                         durationMinutes === mins
-                          ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
-                          : 'border-rule bg-paper text-[#202b43] hover:border-[#d4af61]'
+                          ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7]'
+                          : 'border-rule bg-paper text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                       }`}
                     >
                       {mins} min
@@ -529,9 +529,9 @@ export function MockExamView({
               </div>
 
               <div>
-                <div className="flex items-center justify-between text-xs font-semibold text-[#202b43]">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                   <span>Question Limit</span>
-                  <span className="font-mono text-[#641c32] tabular-nums">
+                  <span className="font-mono text-[#641c32] dark:text-[#f4a4b8] tabular-nums">
                     {Math.min(maxQuestions, availablePool.length)} / {availablePool.length} available
                   </span>
                 </div>
@@ -547,7 +547,7 @@ export function MockExamView({
               </div>
 
               <div>
-                <p className="text-xs font-semibold text-[#202b43]">Negative Marking</p>
+                <p className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">Negative Marking</p>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {PENALTY_OPTIONS.map((opt) => (
                     <button
@@ -556,8 +556,8 @@ export function MockExamView({
                       onClick={() => setPenaltyPerWrong(opt.value)}
                       className={`min-h-[38px] rounded-xl border px-2 text-xs font-semibold cursor-pointer ${
                         penaltyPerWrong === opt.value
-                          ? 'border-[#641c32] bg-[#f8efd6] text-[#641c32]'
-                          : 'border-rule bg-paper text-ink-muted hover:text-[#202b43]'
+                          ? 'border-[#641c32] dark:border-[#d9708e] bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]'
+                          : 'border-rule bg-paper text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                       }`}
                     >
                       {opt.label}
@@ -588,10 +588,10 @@ export function MockExamView({
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule/80 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono rounded-lg bg-[#f8efd6] px-2.5 py-1 text-xs font-bold text-[#641c32] tabular-nums">
+                  <span className="font-mono rounded-lg bg-[#f8efd6] dark:bg-[#272013] px-2.5 py-1 text-xs font-bold text-[#641c32] dark:text-[#f4a4b8] tabular-nums">
                     Q{currentIndex + 1} / {questions.length}
                   </span>
-                  <span className="text-xs font-semibold text-[#202b43]">
+                  <span className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                     {currentQuestion.subject}
                   </span>
                 </div>
@@ -602,8 +602,8 @@ export function MockExamView({
                   }
                   className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-semibold cursor-pointer ${
                     flagged[currentQuestion.id]
-                      ? 'border-amber-500 bg-amber-50 text-amber-800'
-                      : 'border-rule bg-paper text-ink-muted hover:text-[#202b43]'
+                      ? 'border-amber-500 bg-amber-50 dark:bg-[#2b2110] text-amber-800 dark:text-amber-300'
+                      : 'border-rule bg-paper text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                   }`}
                 >
                   <Flag className="h-3.5 w-3.5" aria-hidden="true" />
@@ -611,7 +611,7 @@ export function MockExamView({
                 </button>
               </div>
 
-              <p className="mt-5 font-display text-lg font-semibold leading-relaxed text-[#202b43]">
+              <p className="mt-5 font-display text-lg font-semibold leading-relaxed text-[#202b43] dark:text-[#f3f0e8]">
                 {currentQuestion.question}
               </p>
 
@@ -628,13 +628,13 @@ export function MockExamView({
                       }
                       className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left text-sm transition-colors cursor-pointer ${
                         selected
-                          ? 'border-[#641c32] bg-[#f8efd6] font-semibold text-[#481224]'
-                          : 'border-rule bg-paper/55 text-[#202b43] hover:border-[#d4af61] hover:bg-paper'
+                          ? 'border-[#641c32] dark:border-[#d9708e] bg-[#f8efd6] dark:bg-[#272013] font-semibold text-[#481224] dark:text-[#f8c4d1]'
+                          : 'border-rule bg-paper/55 text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61] hover:bg-paper'
                       }`}
                     >
                       <span
                         className={`font-mono inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
-                          selected ? 'bg-[#641c32] text-[#f5ebd7]' : 'bg-sheet border border-rule text-[#202b43]'
+                          selected ? 'bg-[#641c32] text-[#f5ebd7]' : 'bg-sheet border border-rule text-[#202b43] dark:text-[#f3f0e8]'
                         }`}
                       >
                         {key}
@@ -657,7 +657,7 @@ export function MockExamView({
                   })
                 }
                 disabled={!answers[currentQuestion.id]}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-[#202b43] disabled:opacity-40 cursor-pointer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb] disabled:opacity-40 cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Clear Response</span>
@@ -668,7 +668,7 @@ export function MockExamView({
                   type="button"
                   disabled={currentIndex === 0}
                   onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-rule bg-paper px-3.5 py-1.5 text-xs font-semibold text-[#202b43] disabled:opacity-40 cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-rule bg-paper px-3.5 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] disabled:opacity-40 cursor-pointer"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Prev</span>
@@ -697,14 +697,14 @@ export function MockExamView({
 
           {/* Question Palette */}
           <aside className="lg:col-span-4 rounded-2xl border border-rule bg-sheet p-5 shadow-xs space-y-4">
-            <h2 className="font-display text-base font-bold text-[#202b43]">Question Palette</h2>
+            <h2 className="font-display text-base font-bold text-[#202b43] dark:text-[#f3f0e8]">Question Palette</h2>
             <div className="grid grid-cols-5 gap-2">
               {questions.map((q, idx) => {
                 const isCurrent = idx === currentIndex;
                 const isAnswered = Boolean(answers[q.id]);
                 const isFlagged = Boolean(flagged[q.id]);
                 let cls = 'border-rule bg-paper text-ink-muted';
-                if (isFlagged) cls = 'border-amber-500 bg-amber-100 text-amber-900';
+                if (isFlagged) cls = 'border-amber-500 bg-amber-100 text-amber-900 dark:text-amber-200';
                 else if (isAnswered) cls = 'border-emerald-ok/50 bg-emerald-soft text-emerald-ok';
                 if (isCurrent) cls = `${cls} ring-2 ring-[#641c32] ring-offset-1`;
                 return (
@@ -722,9 +722,9 @@ export function MockExamView({
 
             <div className="grid grid-cols-2 gap-2 border-t border-rule/80 pt-3 text-[11px] text-ink-muted">
               <span>Answered: <strong className="text-emerald-ok">{answeredCount}</strong></span>
-              <span>Remaining: <strong className="text-[#202b43]">{questions.length - answeredCount}</strong></span>
-              <span>Flagged: <strong className="text-amber-700">{flaggedCount}</strong></span>
-              <span>Penalty: <strong className="text-[#641c32]">{penaltyPerWrong === 0 ? 'Off' : `-${penaltyPerWrong}`}</strong></span>
+              <span>Remaining: <strong className="text-[#202b43] dark:text-[#f3f0e8]">{questions.length - answeredCount}</strong></span>
+              <span>Flagged: <strong className="text-amber-700 dark:text-amber-300">{flaggedCount}</strong></span>
+              <span>Penalty: <strong className="text-[#641c32] dark:text-[#f4a4b8]">{penaltyPerWrong === 0 ? 'Off' : `-${penaltyPerWrong}`}</strong></span>
             </div>
           </aside>
         </div>
@@ -752,7 +752,7 @@ export function MockExamView({
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#d4af61]/55 bg-[#f5ebd7]/10 px-4 py-2 text-xs font-semibold text-[#f5ebd7] hover:bg-[#f5ebd7]/20 cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#d4af61]/55 bg-[#f5ebd7]/10 px-4 py-2 text-xs font-semibold text-[#f5ebd7] hover:bg-[#f5ebd7]/20 dark:hover:bg-[#2b251b]/20 cursor-pointer"
                 >
                   <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Print / Save PDF</span>
@@ -790,19 +790,19 @@ export function MockExamView({
 
           {/* Subject Breakdown */}
           <div className="rounded-2xl border border-rule bg-sheet p-5 shadow-xs">
-            <h3 className="font-display text-lg font-bold text-[#202b43]">Subject Breakdown</h3>
+            <h3 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">Subject Breakdown</h3>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {resultsStats.subjects.map((sub) => {
                 const pct = sub.total > 0 ? Math.round((sub.correct / sub.total) * 100) : 0;
                 return (
                   <div key={sub.subject} className="rounded-xl border border-rule bg-paper/55 p-3.5">
-                    <div className="flex items-center justify-between text-xs font-bold text-[#202b43]">
+                    <div className="flex items-center justify-between text-xs font-bold text-[#202b43] dark:text-[#f3f0e8]">
                       <span>{sub.subject}</span>
-                      <span className="font-mono text-[#641c32] tabular-nums">
+                      <span className="font-mono text-[#641c32] dark:text-[#f4a4b8] tabular-nums">
                         {sub.correct}/{sub.total} ({pct}%)
                       </span>
                     </div>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#f5ebd7]">
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#f5ebd7] dark:bg-[#231f17]">
                       <div className="h-full rounded-full bg-[#641c32]" style={{ width: `${pct}%` }} />
                     </div>
                     {sub.wrong > 0 && (
@@ -816,7 +816,7 @@ export function MockExamView({
 
           {/* Detailed Question Review */}
           <div className="space-y-3">
-            <h3 className="font-display text-lg font-bold text-[#202b43]">Answer Review &amp; Explanations</h3>
+            <h3 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">Answer Review &amp; Explanations</h3>
             {questions.map((q, idx) => {
               const picked = answers[q.id];
               const isCorrect = picked === q.correctOption;
@@ -826,8 +826,8 @@ export function MockExamView({
                   className="rounded-2xl border border-rule bg-sheet p-4 shadow-xs sm:p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <p className="text-sm font-bold text-[#202b43]">
-                      <span className="font-mono mr-2 text-[#641c32]">Q{idx + 1}.</span>
+                    <p className="text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
+                      <span className="font-mono mr-2 text-[#641c32] dark:text-[#f4a4b8]">Q{idx + 1}.</span>
                       {q.question}
                     </p>
                     {!picked ? (
@@ -860,7 +860,7 @@ export function MockExamView({
                       </strong>
                     </p>
                   </div>
-                  <p className="mt-2.5 rounded-xl border border-[#d4af61]/40 bg-[#faf2e3] p-3 text-xs leading-relaxed text-[#202b43]">
+                  <p className="mt-2.5 rounded-xl border border-[#d4af61]/40 bg-[#faf2e3] dark:bg-[#1e1b15] p-3 text-xs leading-relaxed text-[#202b43] dark:text-[#f3f0e8]">
                     <strong>Explanation:</strong> {q.explanation}
                   </p>
                 </article>
@@ -884,9 +884,9 @@ export function MockExamView({
             aria-hidden="true"
           />
           <div className="modal-pop relative z-10 w-full max-w-sm rounded-2xl border border-rule bg-sheet p-5 shadow-2xl">
-            <div className="flex items-center gap-2 text-[#641c32]">
+            <div className="flex items-center gap-2 text-[#641c32] dark:text-[#f4a4b8]">
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-              <h3 className="font-display text-lg font-bold text-[#202b43]">Submit Mock Exam?</h3>
+              <h3 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">Submit Mock Exam?</h3>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-ink-muted">
               You have answered <strong className="text-ink">{answeredCount}</strong> of{' '}

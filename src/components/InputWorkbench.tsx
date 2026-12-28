@@ -292,7 +292,7 @@ export function InputWorkbench({
                 type="button"
                 onClick={() => onSelectDemoSample(demo.index)}
                 disabled={isBusy || isRecording}
-                className="inline-flex min-h-[28px] items-center rounded-lg border border-rule bg-paper px-2.5 py-1 text-[11px] font-medium text-[#202b43] transition-colors hover:border-[#d4af61] hover:bg-[#f5ebd7]/70 hover:text-[#641c32] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex min-h-[28px] items-center rounded-lg border border-rule bg-paper px-2.5 py-1 text-[11px] font-medium text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#d4af61] hover:bg-[#f5ebd7]/70 dark:hover:bg-[#2b251b]/70 hover:text-[#641c32] dark:hover:text-[#f4a4b8] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {demo.label}
               </button>

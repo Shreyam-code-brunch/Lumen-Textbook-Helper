@@ -465,7 +465,7 @@ export function ExactDiagramCanvas({ diagram }: ExactDiagramCanvasProps) {
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-rule bg-[#fffdf9] shadow-[0_10px_28px_-18px_rgba(32,43,67,0.18)]">
+    <div className="overflow-hidden rounded-2xl border border-rule dark:border-[#3d475b] bg-[#fffdf9] dark:bg-[#e8e1d3] shadow-[0_10px_28px_-18px_rgba(32,43,67,0.18)]">
       {/* Diagram Header */}
       <div className="border-b border-rule/80 bg-paper/70 px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -478,7 +478,7 @@ export function ExactDiagramCanvas({ diagram }: ExactDiagramCanvasProps) {
             </span>
           )}
         </div>
-        <h4 className="font-display mt-1.5 text-base font-bold leading-snug text-[#202b43]">
+        <h4 className="font-display mt-1.5 text-base font-bold leading-snug text-[#202b43] dark:text-[#f3f0e8]">
           {diagram.title}
         </h4>
         {diagram.subtitle && (
@@ -734,7 +734,7 @@ export function ExactDiagramCanvas({ diagram }: ExactDiagramCanvasProps) {
               {legendItems.map((item, idx) => (
                 <span
                   key={`${item.label}-${idx}`}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-rule bg-sheet px-2 py-1 text-[11px] font-medium text-[#202b43]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-rule bg-sheet px-2 py-1 text-[11px] font-medium text-[#202b43] dark:text-[#f3f0e8]"
                 >
                   <span
                     className="h-2.5 w-2.5 shrink-0 rounded-full"

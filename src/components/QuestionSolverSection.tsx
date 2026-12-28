@@ -305,13 +305,13 @@ export function QuestionSolverSection({
       <div className="rounded-2xl border border-rule bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule/80 pb-4">
           <div>
-            <p className="text-xs font-semibold text-[#641c32]">
+            <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
               Guided Question & Condition Solver · {LANGUAGE_MAP[language].shortLabel}
             </p>
-            <h3 className="font-display mt-0.5 text-xl font-bold text-[#202b43]">
+            <h3 className="font-display mt-0.5 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
               Enter Problem Gist, Given Values & Extra Conditions
             </h3>
-            <p className="mt-1 text-xs text-[#202b43]/75">
+            <p className="mt-1 text-xs text-[#202b43]/75 dark:text-[#d5dbe7]">
               Provide whatever you have (given time, incline angle, speed, comments, or partial notes). If key numbers are missing, Lumen asks for the exact values required.
             </p>
           </div>
@@ -322,7 +322,7 @@ export function QuestionSolverSection({
                 key={preset.id}
                 type="button"
                 onClick={() => applyPreset(preset)}
-                className="min-h-[32px] rounded-lg border border-rule bg-paper/70 px-2.5 py-1 text-[11px] font-semibold text-[#202b43] hover:border-[#641c32]/45 hover:text-[#641c32] cursor-pointer"
+                className="min-h-[32px] rounded-lg border border-rule bg-paper/70 px-2.5 py-1 text-[11px] font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/45 dark:hover:border-[#e68ea6]/45 hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
               >
                 {preset.label}
               </button>
@@ -333,7 +333,7 @@ export function QuestionSolverSection({
         <div className="mt-4 space-y-4">
           {/* Topic chips */}
           <div>
-            <label className="block text-xs font-semibold text-[#202b43]">Topic / Subject Domain</label>
+            <label className="block text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">Topic / Subject Domain</label>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {SOLVER_TOPICS.map((t) => (
                 <button
@@ -342,8 +342,8 @@ export function QuestionSolverSection({
                   onClick={() => setTopic(t)}
                   className={`min-h-[32px] rounded-lg border px-2.5 py-1 text-xs font-medium cursor-pointer ${
                     topic === t
-                      ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
-                      : 'border-rule bg-paper/55 text-[#202b43] hover:border-[#d4af61]'
+                      ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7]'
+                      : 'border-rule bg-paper/55 text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                   }`}
                 >
                   {t}
@@ -375,37 +375,37 @@ export function QuestionSolverSection({
 
           {/* Problem Gist + Comments */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <label className="block text-xs font-semibold text-[#202b43]">
+            <label className="block text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
               <span>Question / Problem Gist</span>
               <textarea
                 rows={4}
                 value={gist}
                 onChange={(e) => setGist(e.target.value)}
                 placeholder="e.g. A ball is launched up an inclined plane of 20 deg at 28 m/s. Or: Time t = 4s is given, find final velocity and displacement..."
-                className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] p-3 text-sm font-normal text-[#202b43] focus:border-[#641c32] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] dark:bg-[#131823] p-3 text-sm font-normal text-[#202b43] dark:text-[#f3f0e8] focus:border-[#641c32] focus:outline-none"
               />
             </label>
 
             <div className="space-y-3">
-              <label className="block text-xs font-semibold text-[#202b43]">
+              <label className="block text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                 <span>Conditions & Comments (assumptions, constraints, direction)</span>
                 <textarea
                   rows={2}
                   value={comments}
                   onChange={(e) => setComments(e.target.value)}
                   placeholder="e.g. g = 9.81 m/s², neglect air resistance, shooting down the incline, find value at t = 2s..."
-                  className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] p-2.5 text-sm font-normal text-[#202b43] focus:border-[#641c32] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] dark:bg-[#131823] p-2.5 text-sm font-normal text-[#202b43] dark:text-[#f3f0e8] focus:border-[#641c32] focus:outline-none"
                 />
               </label>
 
-              <label className="block text-xs font-semibold text-[#202b43]">
+              <label className="block text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                 <span>What Do You Specifically Require?</span>
                 <input
                   type="text"
                   value={wantWhat}
                   onChange={(e) => setWantWhat(e.target.value)}
                   placeholder="e.g. Find range along slope, flight time, and plot y vs x graph"
-                  className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] px-3 py-2 text-sm font-normal text-[#202b43] focus:border-[#641c32] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-rule bg-[#fffdf9] dark:bg-[#131823] px-3 py-2 text-sm font-normal text-[#202b43] dark:text-[#f3f0e8] focus:border-[#641c32] focus:outline-none"
                 />
               </label>
             </div>
@@ -414,7 +414,7 @@ export function QuestionSolverSection({
           {/* Structured Given Values */}
           <div className="rounded-xl border border-rule bg-paper/55 p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#202b43]">
+              <span className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                 Given Values & Known Variables
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -423,7 +423,7 @@ export function QuestionSolverSection({
                     key={qg.symbol}
                     type="button"
                     onClick={() => addGivenRow(qg.symbol, qg.unit)}
-                    className="rounded-md border border-rule bg-sheet px-2 py-0.5 font-mono text-[11px] font-semibold text-[#641c32] hover:border-[#641c32]/40 cursor-pointer"
+                    className="rounded-md border border-rule bg-sheet px-2 py-0.5 font-mono text-[11px] font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 cursor-pointer"
                   >
                     +{qg.symbol}
                   </button>
@@ -431,7 +431,7 @@ export function QuestionSolverSection({
                 <button
                   type="button"
                   onClick={() => addGivenRow('', '')}
-                  className="inline-flex items-center gap-1 rounded-md border border-[#641c32]/40 bg-[#f8efd6] px-2.5 py-0.5 text-[11px] font-semibold text-[#641c32] cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#641c32]/40 dark:border-[#d9708e]/40 bg-[#f8efd6] dark:bg-[#272013] px-2.5 py-0.5 text-[11px] font-semibold text-[#641c32] dark:text-[#f4a4b8] cursor-pointer"
                 >
                   <Plus className="h-3 w-3" />
                   <span>Add Field</span>
@@ -452,7 +452,7 @@ export function QuestionSolverSection({
                       onChange={(e) => updateGivenRow(row.id, 'symbol', e.target.value)}
                       placeholder="Sym (t)"
                       aria-label="Variable symbol"
-                      className="w-16 sm:w-20 min-w-0 rounded-md bg-paper/60 px-2 py-1 font-mono text-xs font-semibold text-[#202b43] focus:outline-none"
+                      className="w-16 sm:w-20 min-w-0 rounded-md bg-paper/60 px-2 py-1 font-mono text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] focus:outline-none"
                     />
                     <span className="text-xs font-bold text-ink-muted">=</span>
                     <input
@@ -461,7 +461,7 @@ export function QuestionSolverSection({
                       onChange={(e) => updateGivenRow(row.id, 'value', e.target.value)}
                       placeholder="Value"
                       aria-label="Variable value"
-                      className="min-w-0 flex-1 rounded-md bg-paper/60 px-2 py-1 font-mono text-xs text-[#202b43] focus:outline-none"
+                      className="min-w-0 flex-1 rounded-md bg-paper/60 px-2 py-1 font-mono text-xs text-[#202b43] dark:text-[#f3f0e8] focus:outline-none"
                     />
                     <input
                       type="text"
@@ -475,7 +475,7 @@ export function QuestionSolverSection({
                       type="button"
                       onClick={() => removeGivenRow(row.id)}
                       aria-label="Remove variable"
-                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-ink-muted hover:text-[#641c32] cursor-pointer"
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-ink-muted hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -487,7 +487,7 @@ export function QuestionSolverSection({
 
           {/* Output options + Solve CTA */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-[#202b43]">
+            <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-[#202b43] dark:text-[#f3f0e8]">
               <label className="inline-flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="checkbox"
@@ -531,7 +531,7 @@ export function QuestionSolverSection({
                 type="button"
                 onClick={handleClearForm}
                 disabled={isSolving}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-rule bg-paper/70 px-3.5 py-2 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/40 disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-rule bg-paper/70 px-3.5 py-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 disabled:opacity-60 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Clear</span>
@@ -569,7 +569,7 @@ export function QuestionSolverSection({
             />
           ) : (
             error && (
-              <div className="flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-900">
+              <div className="flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 dark:bg-[#311418] px-3.5 py-2.5 text-xs text-red-900 dark:text-red-200">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -583,8 +583,8 @@ export function QuestionSolverSection({
         <div className="stagger-rise space-y-5 rounded-2xl border border-rule bg-sheet p-5 shadow-[0_12px_36px_-18px_rgba(32,43,67,0.2)] sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule/80 pb-4">
             <div>
-              <p className="text-xs font-semibold text-[#641c32]">{solution.detectedTopic}</p>
-              <h3 className="font-display mt-0.5 text-2xl font-bold text-[#202b43]">
+              <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">{solution.detectedTopic}</p>
+              <h3 className="font-display mt-0.5 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 {solution.title}
               </h3>
             </div>
@@ -592,7 +592,7 @@ export function QuestionSolverSection({
               <button
                 type="button"
                 onClick={() => onLaunchSimulator(solution.suggestedScienceVisual!)}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#d4af61] bg-[#f8efd6] px-3 py-1.5 text-xs font-semibold text-[#641c32] hover:bg-[#f1e1b5] cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#d4af61] bg-[#f8efd6] dark:bg-[#272013] px-3 py-1.5 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:bg-[#f1e1b5] cursor-pointer"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Open Interactive Simulator</span>
@@ -604,13 +604,13 @@ export function QuestionSolverSection({
           {solution.needsMoreInfo && solution.missingRequirements.length > 0 && (
             <div className="rounded-xl border border-[#d4af61] bg-[#fdf6e7] p-4">
               <div className="flex items-start gap-2.5">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#9c7426]" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#9c7426] dark:text-[#f0c96e]" />
                 <div className="flex-1 space-y-3">
                   <div>
-                    <h4 className="text-sm font-bold text-[#202b43]">
+                    <h4 className="text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
                       Additional Values Needed for Exact Numeric Output
                     </h4>
-                    <p className="mt-0.5 text-xs text-[#202b43]/80">
+                    <p className="mt-0.5 text-xs text-[#202b43]/80 dark:text-[#d5dbe7]">
                       {solution.clarifyingQuestion ||
                         'Please enter the missing parameters below to calculate exact values and update the graph:'}
                     </p>
@@ -622,10 +622,10 @@ export function QuestionSolverSection({
                         key={reqItem.key}
                         className="rounded-lg border border-[#d4af61]/60 bg-sheet p-2.5 text-xs"
                       >
-                        <div className="flex items-center justify-between font-semibold text-[#202b43]">
+                        <div className="flex items-center justify-between font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                           <span>{reqItem.label}</span>
                           {reqItem.unit && (
-                            <span className="font-mono text-[11px] text-[#641c32]">
+                            <span className="font-mono text-[11px] text-[#641c32] dark:text-[#f4a4b8]">
                               {reqItem.unit}
                             </span>
                           )}
@@ -641,7 +641,7 @@ export function QuestionSolverSection({
                             }))
                           }
                           placeholder={reqItem.example || `Enter ${reqItem.label}`}
-                          className="mt-2 w-full rounded-md border border-rule bg-paper/70 px-2.5 py-1.5 font-mono text-xs text-[#202b43] focus:border-[#641c32] focus:outline-none"
+                          className="mt-2 w-full rounded-md border border-rule bg-paper/70 px-2.5 py-1.5 font-mono text-xs text-[#202b43] dark:text-[#f3f0e8] focus:border-[#641c32] focus:outline-none"
                         />
                       </label>
                     ))}
@@ -673,11 +673,11 @@ export function QuestionSolverSection({
                 {/* Left Column: Final Output, Computed Results, Equations & Steps */}
                 <div className={`space-y-4 ${hasVisuals ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
                   {/* Direct Final Answer */}
-                  <div className="rounded-xl border border-[#641c32]/25 bg-[#f8efd6]/55 px-4 py-3.5">
-                    <p className="text-[11px] font-bold tracking-wide text-[#641c32] uppercase">
+                  <div className="rounded-xl border border-[#641c32]/25 dark:border-[#d9708e]/25 bg-[#f8efd6]/55 dark:bg-[#272013]/55 px-4 py-3.5">
+                    <p className="text-[11px] font-bold tracking-wide text-[#641c32] dark:text-[#f4a4b8] uppercase">
                       Final Output
                     </p>
-                    <p className="mt-1 text-sm font-medium leading-relaxed text-[#202b43]">
+                    <p className="mt-1 text-sm font-medium leading-relaxed text-[#202b43] dark:text-[#f3f0e8]">
                       {solution.summaryAnswer}
                     </p>
                   </div>
@@ -692,12 +692,12 @@ export function QuestionSolverSection({
                       {solution.results.map((r, idx) => (
                         <div key={idx} className="rounded-xl border border-rule bg-paper/65 px-3.5 py-2.5">
                           <p className="text-[11px] text-ink-muted">{r.label}</p>
-                          <p className="mt-0.5 font-mono text-base font-bold text-[#202b43] tabular-nums">
+                          <p className="mt-0.5 font-mono text-base font-bold text-[#202b43] dark:text-[#f3f0e8] tabular-nums">
                             {r.value}
                             {r.unit ? ` ${r.unit}` : ''}
                           </p>
                           {r.formula && (
-                            <p className="mt-0.5 font-mono text-[10.5px] text-[#641c32]">{r.formula}</p>
+                            <p className="mt-0.5 font-mono text-[10.5px] text-[#641c32] dark:text-[#f4a4b8]">{r.formula}</p>
                           )}
                         </div>
                       ))}
@@ -707,11 +707,11 @@ export function QuestionSolverSection({
                   {/* Formulas & Step-by-Step Solution */}
                   {solution.formulasUsed.length > 0 && (
                     <div className="flex flex-wrap items-center gap-2 border-t border-rule/80 pt-4 text-xs">
-                      <span className="font-semibold text-[#202b43]">Key Equations:</span>
+                      <span className="font-semibold text-[#202b43] dark:text-[#f3f0e8]">Key Equations:</span>
                       {solution.formulasUsed.map((eq, idx) => (
                         <span
                           key={idx}
-                          className="rounded-md border border-rule bg-paper/70 px-2.5 py-1 font-mono text-[11px] text-[#641c32]"
+                          className="rounded-md border border-rule bg-paper/70 px-2.5 py-1 font-mono text-[11px] text-[#641c32] dark:text-[#f4a4b8]"
                         >
                           {eq}
                         </span>
@@ -721,7 +721,7 @@ export function QuestionSolverSection({
 
                   {solution.steps.length > 0 && (
                     <div className="space-y-2.5">
-                      <h4 className="font-display text-base font-bold text-[#202b43]">
+                      <h4 className="font-display text-base font-bold text-[#202b43] dark:text-[#f3f0e8]">
                         Step-by-Step Derivation
                       </h4>
                       <div className="space-y-2">
@@ -730,15 +730,15 @@ export function QuestionSolverSection({
                             key={idx}
                             className="rounded-xl border border-rule bg-paper/45 px-4 py-3 text-sm"
                           >
-                            <p className="text-xs font-bold text-[#641c32]">
+                            <p className="text-xs font-bold text-[#641c32] dark:text-[#f4a4b8]">
                               Step {st.stepNumber || idx + 1} · {st.title}
                             </p>
                             {st.expression && (
-                              <p className="mt-1 font-mono text-xs font-semibold text-[#202b43]">
+                              <p className="mt-1 font-mono text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                                 {st.expression}
                               </p>
                             )}
-                            <p className="mt-1 text-xs leading-relaxed text-[#202b43]/85">
+                            <p className="mt-1 text-xs leading-relaxed text-[#202b43]/85 dark:text-[#eef0f6]">
                               {st.explanation}
                             </p>
                           </div>

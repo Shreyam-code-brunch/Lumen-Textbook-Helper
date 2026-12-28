@@ -49,7 +49,7 @@ export function RapCard({
       >
         <span
           className={`font-mono text-xs font-semibold tabular-nums shrink-0 ${
-            isActiveLine ? 'text-amber-800' : 'text-cobalt/80'
+            isActiveLine ? 'text-amber-800 dark:text-amber-300' : 'text-cobalt/80'
           }`}
         >
           0{index + 1}
@@ -95,7 +95,7 @@ export function RapCard({
           }
           className={`no-print inline-flex min-h-[38px] items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer ${
             isSpeaking || isLoadingAudio
-              ? 'border-marigold bg-marigold-soft text-amber-900 shadow-[0_4px_12px_-6px_rgba(245,158,11,0.5)]'
+              ? 'border-marigold bg-marigold-soft text-amber-900 dark:text-amber-200 shadow-[0_4px_12px_-6px_rgba(245,158,11,0.5)]'
               : 'border-rule bg-paper text-ink hover:border-marigold/60 hover:bg-marigold-soft/60'
           }`}
         >

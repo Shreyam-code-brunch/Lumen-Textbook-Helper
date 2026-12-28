@@ -255,8 +255,8 @@ export function MediaInputToolbar({
           aria-label={isRecording ? 'Stop voice recording' : 'Record voice input'}
           className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 ${
             isRecording
-              ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
-              : 'border-rule bg-paper text-[#202b43] hover:border-[#d4af61] hover:text-[#641c32]'
+              ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7]'
+              : 'border-rule bg-paper text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8]'
           }`}
         >
           {isExtracting === 'voice' ? (
@@ -264,7 +264,7 @@ export function MediaInputToolbar({
           ) : isRecording ? (
             <Square className="h-3 w-3 fill-current" aria-hidden="true" />
           ) : (
-            <Mic className="h-3.5 w-3.5 text-[#641c32]" aria-hidden="true" />
+            <Mic className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
           )}
           <span className="tabular-nums">
             {isExtracting === 'voice'
@@ -279,12 +279,12 @@ export function MediaInputToolbar({
           type="button"
           disabled={busy || isRecording}
           onClick={() => setCameraOpen(true)}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] transition-colors hover:border-[#d4af61] hover:text-[#641c32] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
         >
           {isExtracting === 'image' ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           ) : (
-            <Camera className="h-3.5 w-3.5 text-[#641c32]" aria-hidden="true" />
+            <Camera className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
           )}
           <span>{isExtracting === 'image' ? 'Reading…' : 'Camera'}</span>
         </button>
@@ -293,9 +293,9 @@ export function MediaInputToolbar({
           type="button"
           disabled={busy || isRecording}
           onClick={() => photoInputRef.current?.click()}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] transition-colors hover:border-[#d4af61] hover:text-[#641c32] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
         >
-          <ImagePlus className="h-3.5 w-3.5 text-[#202b43]" aria-hidden="true" />
+          <ImagePlus className="h-3.5 w-3.5 text-[#202b43] dark:text-[#f3f0e8]" aria-hidden="true" />
           <span>Photo</span>
         </button>
 
@@ -303,12 +303,12 @@ export function MediaInputToolbar({
           type="button"
           disabled={busy || isRecording}
           onClick={() => pdfInputRef.current?.click()}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] transition-colors hover:border-[#d4af61] hover:text-[#641c32] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
         >
           {isExtracting === 'pdf' ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           ) : (
-            <FileUp className="h-3.5 w-3.5 text-[#641c32]" aria-hidden="true" />
+            <FileUp className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
           )}
           <span>{isExtracting === 'pdf' ? 'Extracting PDF…' : 'Upload PDF'}</span>
         </button>

@@ -160,7 +160,7 @@ export function AnalogClockSetter({
           className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
             selectedHand === 'hour'
               ? 'bg-[#202b43] text-[#f5ebd7]'
-              : 'text-ink-muted hover:text-[#202b43]'
+              : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
           }`}
         >
           <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />
@@ -172,7 +172,7 @@ export function AnalogClockSetter({
           className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
             selectedHand === 'minute'
               ? 'bg-[#641c32] text-[#f5ebd7]'
-              : 'text-ink-muted hover:text-[#202b43]'
+              : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
           }`}
         >
           <span className="h-2 w-2 rounded-full bg-[#d4af61]" aria-hidden="true" />
@@ -341,18 +341,18 @@ export function AnalogClockSetter({
             type="button"
             onClick={() => adjustHours(-1)}
             aria-label="Subtract 1 hour"
-            className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-sheet text-[#202b43] hover:text-[#641c32] cursor-pointer"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
           >
             <Minus className="h-3 w-3" aria-hidden="true" />
           </button>
-          <span className="font-mono text-[11px] font-bold text-[#202b43] tabular-nums">
+          <span className="font-mono text-[11px] font-bold text-[#202b43] dark:text-[#f3f0e8] tabular-nums">
             {hours} hr{hours === 1 ? '' : 's'}
           </span>
           <button
             type="button"
             onClick={() => adjustHours(1)}
             aria-label="Add 1 hour"
-            className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-sheet text-[#202b43] hover:text-[#641c32] cursor-pointer"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
           >
             <Plus className="h-3 w-3" aria-hidden="true" />
           </button>
@@ -363,18 +363,18 @@ export function AnalogClockSetter({
             type="button"
             onClick={() => adjustMinutes(-5)}
             aria-label="Subtract 5 minutes"
-            className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-sheet text-[#202b43] hover:text-[#641c32] cursor-pointer"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
           >
             <Minus className="h-3 w-3" aria-hidden="true" />
           </button>
-          <span className="font-mono text-[11px] font-bold text-[#641c32] tabular-nums">
+          <span className="font-mono text-[11px] font-bold text-[#641c32] dark:text-[#f4a4b8] tabular-nums">
             {String(minutes).padStart(2, '0')} min
           </span>
           <button
             type="button"
             onClick={() => adjustMinutes(5)}
             aria-label="Add 5 minutes"
-            className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-sheet text-[#202b43] hover:text-[#641c32] cursor-pointer"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
           >
             <Plus className="h-3 w-3" aria-hidden="true" />
           </button>

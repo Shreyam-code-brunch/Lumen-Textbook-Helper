@@ -147,7 +147,7 @@ export function GrammarSolverPanel({
       <div className="rounded-2xl border border-rule bg-sheet p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
-            <h3 className="font-display text-xl font-bold text-[#202b43]">
+            <h3 className="font-display text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
               Grammar Question Solver &amp; Checker
             </h3>
             <p className="mt-1 text-sm leading-relaxed text-ink-muted">
@@ -164,9 +164,9 @@ export function GrammarSolverPanel({
                 setInputText(sourceText.trim());
                 setTopicHint('auto');
               }}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3.5 py-2 text-xs font-semibold text-[#202b43] transition-colors hover:border-[#d4af61] hover:text-[#641c32] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3.5 py-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <ClipboardCheck className="h-3.5 w-3.5 text-[#641c32]" aria-hidden="true" />
+              <ClipboardCheck className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
               <span>Load Active Chapter Text</span>
             </button>
           )}
@@ -182,7 +182,7 @@ export function GrammarSolverPanel({
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 topicHint === opt.id
                   ? 'bg-[#202b43] text-[#f5ebd7]'
-                  : 'border border-rule bg-paper text-ink-muted hover:border-[#d4af61] hover:text-[#202b43]'
+                  : 'border border-rule bg-paper text-ink-muted hover:border-[#d4af61] hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
               }`}
             >
               {opt.label}
@@ -234,7 +234,7 @@ export function GrammarSolverPanel({
                 <button
                   type="button"
                   onClick={() => setInputText('')}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3.5 py-2 text-xs font-semibold text-ink-muted transition-colors hover:text-[#202b43] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3.5 py-2 text-xs font-semibold text-ink-muted transition-colors hover:text-[#202b43] dark:hover:text-[#f5f2eb] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Clear</span>
@@ -266,7 +266,7 @@ export function GrammarSolverPanel({
               type="button"
               disabled={isGenerating}
               onClick={() => handleLoadPreset(preset)}
-              className="rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/65 hover:text-[#641c32] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+              className="rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/65 dark:hover:bg-[#2d2415]/65 hover:text-[#641c32] dark:hover:text-[#f4a4b8] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
             >
               {preset.label}
             </button>
@@ -277,8 +277,8 @@ export function GrammarSolverPanel({
       {/* Empty State */}
       {!data && !isGenerating && (
         <div className="rounded-2xl border border-dashed border-rule bg-sheet/75 p-8 text-center">
-          <BookMarked className="mx-auto h-8 w-8 text-[#641c32]" aria-hidden="true" />
-          <h4 className="font-display mt-3 text-lg font-bold text-[#202b43]">
+          <BookMarked className="mx-auto h-8 w-8 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
+          <h4 className="font-display mt-3 text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
             Ready to Solve Grammar Exercises
           </h4>
           <p className="mx-auto mt-1.5 max-w-lg text-sm text-ink-muted">
@@ -291,8 +291,8 @@ export function GrammarSolverPanel({
       {/* Loading State */}
       {isGenerating && (
         <div className="rounded-2xl border border-rule bg-sheet p-8 text-center">
-          <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#641c32]" aria-hidden="true" />
-          <p className="mt-3 text-sm font-semibold text-[#202b43]">
+          <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
+          <p className="mt-3 text-sm font-semibold text-[#202b43] dark:text-[#f3f0e8]">
             Checking syntax, spotting errors, and applying grammar rules…
           </p>
           <p className="mt-1 text-xs text-ink-muted">
@@ -305,17 +305,17 @@ export function GrammarSolverPanel({
       {data && !isGenerating && (
         <div className="space-y-5">
           {/* Overview Strip */}
-          <div className="rounded-2xl border border-[#d4af61]/55 bg-gradient-to-br from-[#fffdf9] via-[#fbf6ec] to-[#f7efdf] p-5 sm:p-6">
+          <div className="rounded-2xl border border-[#d4af61]/55 bg-gradient-to-br from-[#fffdf9] dark:from-[#161c2a] via-[#fbf6ec] dark:via-[#121722] to-[#f7efdf] dark:to-[#0f141e] p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="max-w-2xl">
-                <p className="text-xs font-medium text-[#641c32]">
+                <p className="text-xs font-medium text-[#641c32] dark:text-[#f4a4b8]">
                   {data.detectedTopic}
                   <span aria-hidden="true"> · </span>
                   <span className="tabular-nums">
                     {data.items.length} {data.items.length === 1 ? 'question solved' : 'questions solved'}
                   </span>
                 </p>
-                <h4 className="font-display mt-1 text-2xl font-bold text-[#202b43]">
+                <h4 className="font-display mt-1 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
                   {data.title}
                 </h4>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{data.summary}</p>
@@ -324,12 +324,12 @@ export function GrammarSolverPanel({
                 <button
                   type="button"
                   onClick={() => void handleCopySolutions()}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs font-semibold text-[#202b43] transition-colors hover:border-[#d4af61] hover:text-[#641c32] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {copied ? (
                     <Check className="h-3.5 w-3.5 text-emerald-ok" aria-hidden="true" />
                   ) : (
-                    <Copy className="h-3.5 w-3.5 text-[#641c32]" aria-hidden="true" />
+                    <Copy className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
                   )}
                   <span>{copied ? 'Copied' : 'Copy Solutions'}</span>
                 </button>
@@ -341,7 +341,7 @@ export function GrammarSolverPanel({
                         `Give me 5 fresh practice questions (with answers hidden at the bottom) on "${data.detectedTopic}" at board-exam level.`
                       )
                     }
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#641c32]/30 bg-sheet px-3.5 py-2 text-xs font-semibold text-[#641c32] transition-colors hover:bg-[#641c32] hover:text-[#f5ebd7] whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#641c32]/30 dark:border-[#d9708e]/30 bg-sheet px-3.5 py-2 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] transition-colors hover:bg-[#641c32] hover:text-[#f5ebd7] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>More Practice Questions</span>
@@ -359,25 +359,25 @@ export function GrammarSolverPanel({
                 className="rounded-2xl border border-rule bg-sheet p-5 transition-colors hover:border-[#d4af61]"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-                  <span className="font-mono font-semibold text-[#202b43] tabular-nums">
+                  <span className="font-mono font-semibold text-[#202b43] dark:text-[#f3f0e8] tabular-nums">
                     Question {idx + 1}
                   </span>
                   <span className="text-ink-muted">
                     {item.topic}
                     <span aria-hidden="true"> · </span>
-                    <span className="font-semibold text-[#641c32]">{item.ruleName}</span>
+                    <span className="font-semibold text-[#641c32] dark:text-[#f4a4b8]">{item.ruleName}</span>
                   </span>
                 </div>
 
                 <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
                   <div className="rounded-xl border border-rule bg-paper/75 p-3.5">
                     <p className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
-                      <AlertCircle className="h-3.5 w-3.5 text-[#641c32]" aria-hidden="true" />
+                      <AlertCircle className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
                       <span>Original Prompt</span>
                     </p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#202b43]">{item.original}</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#202b43] dark:text-[#f3f0e8]">{item.original}</p>
                     {item.errorNote && (
-                      <p className="mt-2 text-xs leading-relaxed text-[#641c32]">
+                      <p className="mt-2 text-xs leading-relaxed text-[#641c32] dark:text-[#f4a4b8]">
                         Issue spotted: {item.errorNote}
                       </p>
                     )}
@@ -388,7 +388,7 @@ export function GrammarSolverPanel({
                       <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Correct Answer</span>
                     </p>
-                    <p className="mt-1.5 text-sm font-semibold leading-relaxed text-[#202b43]">
+                    <p className="mt-1.5 text-sm font-semibold leading-relaxed text-[#202b43] dark:text-[#f3f0e8]">
                       {item.answer}
                     </p>
                   </div>
@@ -396,14 +396,14 @@ export function GrammarSolverPanel({
 
                 <div className="mt-3.5 border-t border-rule/70 pt-3">
                   <p className="text-sm leading-relaxed text-ink">
-                    <span className="font-semibold text-[#202b43]">Why: </span>
+                    <span className="font-semibold text-[#202b43] dark:text-[#f3f0e8]">Why: </span>
                     {item.explanation}
                   </p>
                   {item.steps && item.steps.length > 0 && (
                     <ol className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-ink-muted">
                       {item.steps.map((step, sIdx) => (
                         <li key={sIdx} className="flex gap-2">
-                          <span className="font-mono font-semibold text-[#641c32] tabular-nums shrink-0">
+                          <span className="font-mono font-semibold text-[#641c32] dark:text-[#f4a4b8] tabular-nums shrink-0">
                             {sIdx + 1}.
                           </span>
                           <span>{step}</span>
@@ -419,7 +419,7 @@ export function GrammarSolverPanel({
           {/* Exam Memory Tips */}
           {data.quickTips.length > 0 && (
             <div className="rounded-2xl border border-rule bg-sheet p-5">
-              <h4 className="font-display text-base font-bold text-[#202b43]">
+              <h4 className="font-display text-base font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 Quick Exam Rules to Remember
               </h4>
               <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">

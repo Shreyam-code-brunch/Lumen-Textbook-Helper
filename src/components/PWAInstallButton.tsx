@@ -32,9 +32,9 @@ export function PWAInstallButton({ variant = 'header', onAction }: PWAInstallBut
         <button
           type="button"
           onClick={handleClick}
-          className="flex w-full items-center gap-3 rounded-xl border border-[#d4af61]/50 bg-[#faf2e3] px-4 py-3 text-sm font-semibold text-[#641c32] transition-colors hover:bg-[#f5ebd7] cursor-pointer"
+          className="flex w-full items-center gap-3 rounded-xl border border-[#d4af61]/50 bg-[#faf2e3] dark:bg-[#1e1b15] px-4 py-3 text-sm font-semibold text-[#641c32] dark:text-[#f4a4b8] transition-colors hover:bg-[#f5ebd7] dark:hover:bg-[#2b251b] cursor-pointer"
         >
-          <Download className="h-4 w-4 shrink-0 text-[#641c32]" aria-hidden="true" />
+          <Download className="h-4 w-4 shrink-0 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
           <span>{isInstallable ? 'Install App' : 'Install on iPhone / iPad'}</span>
         </button>
       ) : (
@@ -43,7 +43,7 @@ export function PWAInstallButton({ variant = 'header', onAction }: PWAInstallBut
           onClick={handleClick}
           aria-label={isInstallable ? 'Install Lumen app' : 'Install Lumen on iOS'}
           title={isInstallable ? 'Install Lumen app' : 'Install Lumen on iPhone or iPad'}
-          className="hidden sm:inline-flex min-h-[36px] sm:min-h-[40px] items-center gap-1.5 rounded-xl border border-[#d4af61]/60 bg-[#faf2e3] px-3 py-1.5 sm:py-2 text-xs font-semibold text-[#641c32] transition-colors hover:border-[#641c32] hover:bg-[#f5ebd7] whitespace-nowrap cursor-pointer"
+          className="hidden sm:inline-flex min-h-[36px] sm:min-h-[40px] items-center gap-1.5 rounded-xl border border-[#d4af61]/60 bg-[#faf2e3] dark:bg-[#1e1b15] px-3 py-1.5 sm:py-2 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] transition-colors hover:border-[#641c32] dark:hover:border-[#e68ea6] hover:bg-[#f5ebd7] dark:hover:bg-[#2b251b] whitespace-nowrap cursor-pointer"
         >
           <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Install</span>
@@ -59,7 +59,7 @@ export function PWAInstallButton({ variant = 'header', onAction }: PWAInstallBut
         >
           <div className="modal-pop w-full max-w-sm rounded-2xl border border-[#d4af61]/60 bg-sheet p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
-              <h3 className="font-display text-lg font-bold text-[#641c32]">
+              <h3 className="font-display text-lg font-bold text-[#641c32] dark:text-[#f4a4b8]">
                 Install Lumen on iOS
               </h3>
               <button
@@ -74,22 +74,22 @@ export function PWAInstallButton({ variant = 'header', onAction }: PWAInstallBut
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <ol className="mt-3 space-y-2 text-sm leading-relaxed text-[#202b43]">
+            <ol className="mt-3 space-y-2 text-sm leading-relaxed text-[#202b43] dark:text-[#f3f0e8]">
               <li className="flex items-start gap-2">
-                <span className="font-mono text-xs font-bold text-[#641c32] pt-0.5">1.</span>
+                <span className="font-mono text-xs font-bold text-[#641c32] dark:text-[#f4a4b8] pt-0.5">1.</span>
                 <span>
-                  Tap the <Share className="inline h-3.5 w-3.5 -mt-0.5 text-[#641c32]" />{' '}
+                  Tap the <Share className="inline h-3.5 w-3.5 -mt-0.5 text-[#641c32] dark:text-[#f4a4b8]" />{' '}
                   <strong>Share</strong> button in Safari&apos;s toolbar.
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="font-mono text-xs font-bold text-[#641c32] pt-0.5">2.</span>
+                <span className="font-mono text-xs font-bold text-[#641c32] dark:text-[#f4a4b8] pt-0.5">2.</span>
                 <span>
                   Scroll down and tap <strong>Add to Home Screen</strong>.
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="font-mono text-xs font-bold text-[#641c32] pt-0.5">3.</span>
+                <span className="font-mono text-xs font-bold text-[#641c32] dark:text-[#f4a4b8] pt-0.5">3.</span>
                 <span>
                   Tap <strong>Add</strong> to launch Lumen like an app.
                 </span>

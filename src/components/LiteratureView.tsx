@@ -198,11 +198,11 @@ export function LiteratureView({
       <div className="rounded-2xl border border-rule bg-sheet p-5 shadow-xs sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-[#641c32] uppercase">
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-[#641c32] dark:text-[#f4a4b8] uppercase">
               <Feather className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Literature, Grammar &amp; Language Desk</span>
             </div>
-            <h2 className="font-display mt-1 text-2xl font-bold text-[#202b43]">
+            <h2 className="font-display mt-1 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
               {sectionTab === 'literature'
                 ? 'Figures of Speech & Deeper Meaning'
                 : sectionTab === 'grammar'
@@ -246,8 +246,8 @@ export function LiteratureView({
                 onClick={() => setUseCustomPassage((prev) => !prev)}
                 className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   useCustomPassage
-                    ? 'border-[#641c32] bg-[#f8efd6]/75 text-[#641c32]'
-                    : 'border-rule bg-paper text-[#202b43] hover:border-[#d4af61]'
+                    ? 'border-[#641c32] dark:border-[#d9708e] bg-[#f8efd6]/75 dark:bg-[#272013]/75 text-[#641c32] dark:text-[#f4a4b8]'
+                    : 'border-rule bg-paper text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                 }`}
               >
                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -276,7 +276,7 @@ export function LiteratureView({
                 className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-[#641c32] text-[#f5ebd7]'
-                    : 'text-ink-muted hover:text-[#202b43]'
+                    : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -296,7 +296,7 @@ export function LiteratureView({
                 type="button"
                 disabled={isGenerating}
                 onClick={() => handleLoadPreset(preset)}
-                className="rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/65 hover:text-[#641c32] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+                className="rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/65 dark:hover:bg-[#2d2415]/65 hover:text-[#641c32] dark:hover:text-[#f4a4b8] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {preset.label}
               </button>
@@ -308,7 +308,7 @@ export function LiteratureView({
         {sectionTab === 'literature' && useCustomPassage && (
           <div className="mt-4 rounded-xl border border-rule bg-paper/75 p-4">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#202b43]">
+              <span className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                 Paste any poem stanza, short story excerpt, or dialogue
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -320,7 +320,7 @@ export function LiteratureView({
                     className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       genreHint === g
                         ? 'bg-[#202b43] text-[#f5ebd7]'
-                        : 'border border-rule bg-sheet text-ink-muted hover:text-[#202b43]'
+                        : 'border border-rule bg-sheet text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                     }`}
                   >
                     {GENRE_LABELS[g]}
@@ -426,8 +426,8 @@ export function LiteratureView({
       {/* Empty State Prompt (Literature tab) */}
       {sectionTab === 'literature' && !analysis && !isGenerating && (
         <div className="rounded-2xl border border-dashed border-rule bg-sheet/75 p-8 text-center">
-          <Feather className="mx-auto h-8 w-8 text-[#641c32]" aria-hidden="true" />
-          <h3 className="font-display mt-3 text-lg font-bold text-[#202b43]">
+          <Feather className="mx-auto h-8 w-8 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
+          <h3 className="font-display mt-3 text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
             Ready to Decode Poetry &amp; Stories
           </h3>
           <p className="mx-auto mt-1.5 max-w-lg text-sm text-ink-muted">
@@ -440,8 +440,8 @@ export function LiteratureView({
       {/* Loading State */}
       {sectionTab === 'literature' && isGenerating && (
         <div className="rounded-2xl border border-rule bg-sheet p-8 text-center">
-          <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#641c32]" aria-hidden="true" />
-          <p className="mt-3 text-sm font-semibold text-[#202b43]">
+          <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
+          <p className="mt-3 text-sm font-semibold text-[#202b43] dark:text-[#f3f0e8]">
             Identifying figures of speech, tone, symbols, and deeper meanings…
           </p>
           <p className="mt-1 text-xs text-ink-muted">
@@ -454,14 +454,14 @@ export function LiteratureView({
       {sectionTab === 'literature' && analysis && !isGenerating && (
         <div className="space-y-6">
           {/* Literary Overview Card */}
-          <div className="rounded-2xl border border-[#d4af61]/55 bg-gradient-to-br from-[#fffdf9] via-[#fbf6ec] to-[#f7efdf] p-5 sm:p-6">
+          <div className="rounded-2xl border border-[#d4af61]/55 bg-gradient-to-br from-[#fffdf9] dark:from-[#161c2a] via-[#fbf6ec] dark:via-[#121722] to-[#f7efdf] dark:to-[#0f141e] p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-[#641c32]">
+                <p className="text-xs font-medium text-[#641c32] dark:text-[#f4a4b8]">
                   {GENRE_LABELS[analysis.genre]}
                   {analysis.rhymeAndMeter ? ` · ${analysis.rhymeAndMeter}` : ''}
                 </p>
-                <h3 className="font-display mt-1 text-2xl font-bold text-[#202b43]">
+                <h3 className="font-display mt-1 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
                   {analysis.title}
                 </h3>
               </div>
@@ -469,12 +469,12 @@ export function LiteratureView({
                 <button
                   type="button"
                   onClick={() => void handleCopyLiteraryNotes()}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-rule bg-sheet px-3 py-1.5 text-xs font-semibold text-[#202b43] hover:border-[#d4af61] hover:text-[#641c32] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-rule bg-sheet px-3 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {copiedNotes ? (
                     <Check className="h-3.5 w-3.5 text-emerald-ok" aria-hidden="true" />
                   ) : (
-                    <Copy className="h-3.5 w-3.5 text-[#641c32]" aria-hidden="true" />
+                    <Copy className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
                   )}
                   <span>{copiedNotes ? 'Copied' : 'Copy Notes'}</span>
                 </button>
@@ -486,7 +486,7 @@ export function LiteratureView({
                         `Explain the major figures of speech, tone, and deeper meaning in "${analysis.title}" with exam-ready points.`
                       )
                     }
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#641c32]/30 bg-sheet px-3.5 py-1.5 text-xs font-semibold text-[#641c32] hover:bg-[#641c32] hover:text-[#f5ebd7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#641c32]/30 dark:border-[#d9708e]/30 bg-sheet px-3.5 py-1.5 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:bg-[#641c32] hover:text-[#f5ebd7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Ask Lumen About This Text</span>
@@ -497,15 +497,15 @@ export function LiteratureView({
 
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
               <div className="rounded-xl border border-rule bg-sheet p-4 md:col-span-2">
-                <p className="text-xs font-semibold tracking-wide text-[#641c32] uppercase">
+                <p className="text-xs font-semibold tracking-wide text-[#641c32] dark:text-[#f4a4b8] uppercase">
                   Central Theme &amp; Idea
                 </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#202b43]">
+                <p className="mt-1.5 text-sm leading-relaxed text-[#202b43] dark:text-[#f3f0e8]">
                   {analysis.centralTheme}
                 </p>
               </div>
               <div className="rounded-xl border border-rule bg-sheet p-4">
-                <p className="text-xs font-semibold tracking-wide text-[#202b43] uppercase">
+                <p className="text-xs font-semibold tracking-wide text-[#202b43] dark:text-[#f3f0e8] uppercase">
                   Tone &amp; Mood
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
@@ -519,8 +519,8 @@ export function LiteratureView({
           <div className="rounded-2xl border border-rule bg-sheet p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Quote className="h-4 w-4 text-[#641c32]" aria-hidden="true" />
-                <h3 className="font-display text-lg font-bold text-[#202b43]">
+                <Quote className="h-4 w-4 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
+                <h3 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
                   Figures of Speech ({filteredFigures.length})
                 </h3>
               </div>
@@ -533,7 +533,7 @@ export function LiteratureView({
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       activeDeviceFilter === 'ALL'
                         ? 'bg-[#641c32] text-[#f5ebd7]'
-                        : 'border border-rule bg-paper text-ink-muted hover:text-[#202b43]'
+                        : 'border border-rule bg-paper text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                     }`}
                   >
                     All Devices ({analysis.figuresOfSpeech.length})
@@ -546,7 +546,7 @@ export function LiteratureView({
                       className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         activeDeviceFilter === dev
                           ? 'bg-[#641c32] text-[#f5ebd7]'
-                          : 'border border-rule bg-paper text-ink-muted hover:text-[#202b43]'
+                          : 'border border-rule bg-paper text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                       }`}
                     >
                       {dev}
@@ -564,14 +564,14 @@ export function LiteratureView({
                 >
                   <div>
                     <div className="flex items-baseline justify-between gap-2 text-xs">
-                      <span className="font-bold text-[#641c32]">{item.device}</span>
+                      <span className="font-bold text-[#641c32] dark:text-[#f4a4b8]">{item.device}</span>
                       {item.lineOrStanza && (
                         <span className="font-mono text-[11px] text-ink-muted">
                           {item.lineOrStanza}
                         </span>
                       )}
                     </div>
-                    <blockquote className="font-display mt-2 rounded-lg border border-rule/80 bg-sheet px-3 py-2 text-sm italic text-[#202b43]">
+                    <blockquote className="font-display mt-2 rounded-lg border border-rule/80 bg-sheet px-3 py-2 text-sm italic text-[#202b43] dark:text-[#f3f0e8]">
                       &ldquo;{item.excerpt}&rdquo;
                     </blockquote>
                     <p className="mt-2.5 text-sm leading-relaxed text-ink">
@@ -588,8 +588,8 @@ export function LiteratureView({
             <div className="rounded-2xl border border-rule bg-sheet p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Layers className="h-4 w-4 text-[#641c32]" aria-hidden="true" />
-                  <h3 className="font-display text-lg font-bold text-[#202b43]">
+                  <Layers className="h-4 w-4 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
+                  <h3 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
                     Literal vs. Deeper Meaning
                   </h3>
                 </div>
@@ -609,7 +609,7 @@ export function LiteratureView({
                       className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         meaningMode === mode.id
                           ? 'bg-[#202b43] text-[#f5ebd7]'
-                          : 'text-ink-muted hover:text-[#202b43]'
+                          : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                       }`}
                     >
                       {mode.label}
@@ -629,7 +629,7 @@ export function LiteratureView({
                         Section {idx + 1}
                       </span>
                     </div>
-                    <p className="font-display mt-1 text-sm font-semibold italic text-[#202b43]">
+                    <p className="font-display mt-1 text-sm font-semibold italic text-[#202b43] dark:text-[#f3f0e8]">
                       &ldquo;{row.excerpt}&rdquo;
                     </p>
 
@@ -640,7 +640,7 @@ export function LiteratureView({
                     >
                       {meaningMode !== 'deeper' && (
                         <div className="rounded-lg border border-rule bg-sheet p-3">
-                          <p className="text-[11px] font-semibold tracking-wide text-[#202b43] uppercase">
+                          <p className="text-[11px] font-semibold tracking-wide text-[#202b43] dark:text-[#f3f0e8] uppercase">
                             Literal Surface Meaning
                           </p>
                           <p className="mt-1 text-sm leading-relaxed text-ink">
@@ -650,10 +650,10 @@ export function LiteratureView({
                       )}
                       {meaningMode !== 'literal' && (
                         <div className="rounded-lg border border-[#d4af61]/55 bg-[#fbf6ea] p-3">
-                          <p className="text-[11px] font-semibold tracking-wide text-[#641c32] uppercase">
+                          <p className="text-[11px] font-semibold tracking-wide text-[#641c32] dark:text-[#f4a4b8] uppercase">
                             Deeper Symbolic &amp; Emotional Meaning
                           </p>
-                          <p className="mt-1 text-sm leading-relaxed text-[#202b43]">
+                          <p className="mt-1 text-sm leading-relaxed text-[#202b43] dark:text-[#f3f0e8]">
                             {row.deeperMeaning}
                           </p>
                         </div>
@@ -670,15 +670,15 @@ export function LiteratureView({
             {analysis.themesAndSymbols.length > 0 && (
               <div className="rounded-2xl border border-rule bg-sheet p-5">
                 <div className="flex items-center gap-2">
-                  <Compass className="h-4 w-4 text-[#641c32]" aria-hidden="true" />
-                  <h3 className="font-display text-base font-bold text-[#202b43]">
+                  <Compass className="h-4 w-4 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
+                  <h3 className="font-display text-base font-bold text-[#202b43] dark:text-[#f3f0e8]">
                     Themes, Symbols &amp; Motifs
                   </h3>
                 </div>
                 <dl className="mt-3.5 space-y-3">
                   {analysis.themesAndSymbols.map((sym, i) => (
                     <div key={`${sym.symbolOrTheme}-${i}`} className="rounded-xl border border-rule bg-paper/70 p-3.5">
-                      <dt className="text-xs font-bold text-[#641c32]">{sym.symbolOrTheme}</dt>
+                      <dt className="text-xs font-bold text-[#641c32] dark:text-[#f4a4b8]">{sym.symbolOrTheme}</dt>
                       <dd className="mt-1 text-sm leading-relaxed text-ink">{sym.meaning}</dd>
                     </div>
                   ))}
@@ -689,22 +689,22 @@ export function LiteratureView({
             {analysis.vocabulary && analysis.vocabulary.length > 0 && (
               <div className="rounded-2xl border border-rule bg-sheet p-5">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="h-4 w-4 text-[#202b43]" aria-hidden="true" />
-                  <h3 className="font-display text-base font-bold text-[#202b43]">
+                  <BookOpen className="h-4 w-4 text-[#202b43] dark:text-[#f3f0e8]" aria-hidden="true" />
+                  <h3 className="font-display text-base font-bold text-[#202b43] dark:text-[#f3f0e8]">
                     Poetic &amp; Story Vocabulary
                   </h3>
                 </div>
                 <dl className="mt-3.5 space-y-3">
                   {analysis.vocabulary.map((vocab, i) => (
                     <div key={`${vocab.word}-${i}`} className="rounded-xl border border-rule bg-paper/70 p-3.5">
-                      <dt className="font-display text-sm font-bold text-[#202b43]">
+                      <dt className="font-display text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
                         {vocab.word}
                       </dt>
                       <dd className="mt-1 text-sm leading-relaxed text-ink">
                         {vocab.contextMeaning}
                       </dd>
                       {vocab.toneEffect && (
-                        <dd className="mt-1 text-xs text-[#641c32]">
+                        <dd className="mt-1 text-xs text-[#641c32] dark:text-[#f4a4b8]">
                           Effect: {vocab.toneEffect}
                         </dd>
                       )}

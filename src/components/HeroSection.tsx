@@ -109,7 +109,7 @@ export function HeroSection({
             <p className="text-sm font-medium text-ink-muted">
               Every concept, a brighter idea
             </p>
-            <p className="font-display text-xs font-semibold tracking-[0.16em] text-[#641c32] uppercase sm:text-[13px]">
+            <p className="font-display text-xs font-semibold tracking-[0.16em] text-[#641c32] dark:text-[#f4a4b8] uppercase sm:text-[13px]">
               Understand. Remember. Master.
             </p>
           </div>
@@ -167,11 +167,11 @@ export function HeroSection({
             <button
               type="button"
               onClick={onBrowseSubjectsClick}
-              className="mt-4 inline-flex w-fit items-center gap-2 rounded-xl border border-[#d4af61]/60 bg-[#f8efd6]/55 px-3.5 py-2 text-xs font-semibold text-[#202b43] transition-colors hover:border-[#641c32]/50 hover:bg-[#f8efd6] hover:text-[#641c32] cursor-pointer"
+              className="mt-4 inline-flex w-fit items-center gap-2 rounded-xl border border-[#d4af61]/60 bg-[#f8efd6]/55 dark:bg-[#272013]/55 px-3.5 py-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#641c32]/50 dark:hover:border-[#e68ea6]/50 hover:bg-[#f8efd6] dark:hover:bg-[#2d2415] hover:text-[#641c32] dark:hover:text-[#f4a4b8] cursor-pointer"
             >
-              <LayoutGrid className="h-3.5 w-3.5 text-[#641c32] shrink-0" aria-hidden="true" />
+              <LayoutGrid className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8] shrink-0" aria-hidden="true" />
               <span>Subject Desks (Literature, History, Geo &amp; Commerce) — in Dashboard</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#641c32] shrink-0" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8] shrink-0" aria-hidden="true" />
             </button>
           )}
 

@@ -30,16 +30,16 @@ export function GuardNoticeBanner({
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-[#641c32]/35 bg-[#fdf2f4] p-4"
+      className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-[#641c32]/35 dark:border-[#d9708e]/35 bg-[#fdf2f4] p-4"
     >
       <div className="flex items-start gap-2.5">
-        <ShieldAlert className="mt-0.5 h-4 w-4 text-[#641c32] shrink-0" aria-hidden="true" />
+        <ShieldAlert className="mt-0.5 h-4 w-4 text-[#641c32] dark:text-[#f4a4b8] shrink-0" aria-hidden="true" />
         <div>
-          <p className="text-xs font-semibold text-[#641c32]">
+          <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
             {isVulgar ? 'Inappropriate Content Blocked' : 'Subject Barrier Notice'}
             {notice.detectedSubject ? ` · ${notice.detectedSubject}` : ''}
           </p>
-          <p className="mt-0.5 text-sm leading-relaxed text-[#202b43]">{notice.message}</p>
+          <p className="mt-0.5 text-sm leading-relaxed text-[#202b43] dark:text-[#f3f0e8]">{notice.message}</p>
         </div>
       </div>
 
@@ -58,7 +58,7 @@ export function GuardNoticeBanner({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notice"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-ink-muted hover:text-[#202b43] cursor-pointer"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rule bg-sheet text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb] cursor-pointer"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

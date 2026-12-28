@@ -83,24 +83,24 @@ export function VisualLabView({
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-rule/80 pb-5">
         <div>
-          <p className="text-xs font-medium text-[#641c32]">
+          <p className="text-xs font-medium text-[#641c32] dark:text-[#f4a4b8]">
             {visualLab
               ? `${visualLab.subjectArea.charAt(0).toUpperCase() + visualLab.subjectArea.slice(1)} · Interactive Diagrams & Graphs`
               : `${subject} · Scientific Diagrams, Graphs & Timelines`}
           </p>
-          <h2 className="font-display mt-0.5 text-2xl font-bold text-[#202b43]">
+          <h2 className="font-display mt-0.5 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
             {visualLab && isShowingAiMatched
               ? visualLab.title
               : activeCatalog?.label || 'Interactive Science & Timeline Lab'}
           </h2>
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#202b43]/75">
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#202b43]/75 dark:text-[#d5dbe7]">
             {visualLab && isShowingAiMatched
               ? visualLab.summary
               : activeCatalog?.subtitle ||
                 `Generate a passage-matched scientific animation and timeline in ${LANGUAGE_MAP[language].shortLabel}, or explore live Physics, Biology, Geography, Chemistry, and Economics models below.`}
           </p>
           {visualLab?.formulaOrLaw && isShowingAiMatched && (
-            <p className="mt-2 font-mono text-xs font-semibold text-[#641c32]">
+            <p className="mt-2 font-mono text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
               Key Law / Equation: {visualLab.formulaOrLaw}
             </p>
           )}
@@ -112,28 +112,28 @@ export function VisualLabView({
               <button
                 type="button"
                 onClick={() => onOpenVisualWorkspace('diagrams')}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#d4af61]/60 bg-[#faf2e3] px-3 py-2 text-xs font-semibold text-[#641c32] hover:border-[#641c32] cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#d4af61]/60 bg-[#faf2e3] dark:bg-[#1e1b15] px-3 py-2 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:border-[#641c32] dark:hover:border-[#e68ea6] cursor-pointer"
               >
                 <span>Textbook Diagrams</span>
               </button>
               <button
                 type="button"
                 onClick={() => onOpenVisualWorkspace('graphs')}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rule bg-paper/75 px-3 py-2 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rule bg-paper/75 px-3 py-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 cursor-pointer"
               >
                 <span>Actual Graphs</span>
               </button>
               <button
                 type="button"
                 onClick={() => onOpenVisualWorkspace('calculators')}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rule bg-paper/75 px-3 py-2 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rule bg-paper/75 px-3 py-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 cursor-pointer"
               >
                 <span>Calculators</span>
               </button>
               <button
                 type="button"
                 onClick={() => onOpenVisualWorkspace('solver')}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rule bg-paper/75 px-3 py-2 text-xs font-semibold text-[#202b43] hover:border-[#641c32]/40 cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rule bg-paper/75 px-3 py-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#641c32]/40 dark:hover:border-[#e68ea6]/40 cursor-pointer"
               >
                 <span>Question Solver</span>
               </button>
@@ -184,8 +184,8 @@ export function VisualLabView({
                   }}
                   className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                     active
-                      ? 'bg-sheet text-[#641c32] shadow-xs'
-                      : 'text-ink-muted hover:text-[#202b43]'
+                      ? 'bg-sheet text-[#641c32] dark:text-[#f4a4b8] shadow-xs'
+                      : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -203,7 +203,7 @@ export function VisualLabView({
                 const match = SIMULATOR_CATALOG.find((c) => c.kind === visualLab.primaryVisual);
                 if (match) setActiveCategory(match.category);
               }}
-              className="text-xs font-semibold text-[#641c32] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] hover:underline cursor-pointer"
             >
               Return to Passage Visual
             </button>
@@ -220,8 +220,8 @@ export function VisualLabView({
                 onClick={() => setSelectedKind(sim.kind)}
                 className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                   active
-                    ? 'border-[#641c32] bg-[#f8efd6] text-[#641c32]'
-                    : 'border-rule bg-sheet text-[#202b43] hover:border-[#d4af61]'
+                    ? 'border-[#641c32] dark:border-[#d9708e] bg-[#f8efd6] dark:bg-[#272013] text-[#641c32] dark:text-[#f4a4b8]'
+                    : 'border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                 }`}
               >
                 {sim.label}
@@ -247,7 +247,7 @@ export function VisualLabView({
         <div className="grid grid-cols-1 gap-3 border-t border-rule/80 pt-5 sm:grid-cols-2 lg:grid-cols-3">
           {visualLab.annotations.map((item, idx) => (
             <div key={idx} className="rounded-xl border border-rule bg-paper/55 px-4 py-3">
-              <div className="flex items-center gap-2 text-xs text-[#641c32]">
+              <div className="flex items-center gap-2 text-xs text-[#641c32] dark:text-[#f4a4b8]">
                 <span className="font-mono font-bold tabular-nums">0{idx + 1}</span>
                 {item.stageOrDate && (
                   <>
@@ -256,8 +256,8 @@ export function VisualLabView({
                   </>
                 )}
               </div>
-              <p className="mt-1 text-sm font-bold text-[#202b43]">{item.label}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-[#202b43]/75">{item.detail}</p>
+              <p className="mt-1 text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">{item.label}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[#202b43]/75 dark:text-[#d5dbe7]">{item.detail}</p>
             </div>
           ))}
         </div>

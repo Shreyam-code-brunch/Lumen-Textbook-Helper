@@ -612,6 +612,11 @@ export const fetchCloudFormulaBookmarks = (uid: string) =>
 export const saveCloudFormulaBookmarks = (uid: string, json: string) =>
   saveCloudKeyedDoc(uid, 'formula-bookmarks', json);
 
+export const fetchCloudAudioSettings = (uid: string) =>
+  fetchCloudKeyedDoc(uid, 'audio-settings');
+export const saveCloudAudioSettings = (uid: string, json: string) =>
+  saveCloudKeyedDoc(uid, 'audio-settings', json);
+
 /* -------------------------------------------------------------------------- */
 /* Custom User-Created Diagrams (/users/{userId}/quickNotes/custom-diagram-*) */
 /* Each diagram lives in its own owner-isolated doc (<= 10,000 B JSON).       */

@@ -17,6 +17,7 @@ import {
   MindMapNode,
   OutputLanguage,
 } from '../types/study';
+import { useTheme } from '../lib/theme';
 
 interface MindMapViewProps {
   mindMap?: MindMapData;
@@ -90,6 +91,61 @@ const CATEGORY_COLORS: Record<
   },
 };
 
+const DARK_CATEGORY_COLORS: Record<
+  MindMapCategory,
+  { fill: string; stroke: string; text: string; badgeBg: string; label: string }
+> = {
+  core: {
+    fill: '#7c2540',
+    stroke: '#f0c96e',
+    text: '#fbf5ea',
+    badgeBg: '#2c1520',
+    label: 'Central Concept',
+  },
+  burgundy: {
+    fill: '#2c1520',
+    stroke: '#f29eb3',
+    text: '#fce7ed',
+    badgeBg: '#2c1520',
+    label: 'Primary Theme',
+  },
+  navy: {
+    fill: '#1b2436',
+    stroke: '#93c5fd',
+    text: '#e8edf6',
+    badgeBg: '#1b2436',
+    label: 'Key Mechanism',
+  },
+  gold: {
+    fill: '#2a2213',
+    stroke: '#f0c96e',
+    text: '#fef3c7',
+    badgeBg: '#2a2213',
+    label: 'Definition / Rule',
+  },
+  emerald: {
+    fill: '#0e2821',
+    stroke: '#34d399',
+    text: '#d1fae5',
+    badgeBg: '#0e2821',
+    label: 'Outcome / Fact',
+  },
+  cobalt: {
+    fill: '#162447',
+    stroke: '#60a5fa',
+    text: '#dbeafe',
+    badgeBg: '#162447',
+    label: 'Process / Link',
+  },
+  amber: {
+    fill: '#2b2010',
+    stroke: '#fbbf24',
+    text: '#fef3c7',
+    badgeBg: '#2b2010',
+    label: 'Example / Context',
+  },
+};
+
 const CANVAS_W = 1040;
 const CANVAS_H = 580;
 
@@ -105,6 +161,9 @@ export function MindMapView({
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [nodeOffsets, setNodeOffsets] = useState<Record<string, { dx: number; dy: number }>>({});
+  const [theme] = useTheme();
+  const isDark = theme === 'dark';
+  const palette = isDark ? DARK_CATEGORY_COLORS : CATEGORY_COLORS;
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const dragStateRef = useRef<
@@ -175,12 +234,12 @@ export function MindMapView({
 
   if (!mindMap) {
     return (
-      <section className="stagger-rise rounded-2xl border border-[#d4af61]/45 bg-[#eef1f7]/75 p-8 text-center sm:p-10">
-        <p className="text-xs font-semibold text-[#202b43]">Visual Concept Architecture</p>
-        <h2 className="font-display mt-2 text-2xl font-bold text-[#202b43] sm:text-3xl">
+      <section className="stagger-rise rounded-2xl border border-[#d4af61]/45 bg-[#eef1f7]/75 dark:bg-[#1a2232]/75 p-8 text-center sm:p-10">
+        <p className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">Visual Concept Architecture</p>
+        <h2 className="font-display mt-2 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8] sm:text-3xl">
           Map Every Concept Visually
         </h2>
-        <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#202b43]/75">
+        <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#202b43]/75 dark:text-[#d5dbe7]">
           Generate an interactive, expandable, zoomable mind map in{' '}
           {LANGUAGE_MAP[language].shortLabel} showing how core ideas and sub-concepts connect.
         </p>
@@ -207,16 +266,16 @@ export function MindMapView({
   }
 
   const activeNode = selectedNode || mindMap.root;
-  const activeStyle = CATEGORY_COLORS[activeNode.category] || CATEGORY_COLORS.core;
+  const activeStyle = palette[activeNode.category] || palette.core;
 
   return (
     <section className="stagger-rise rounded-2xl border border-rule bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.18)] sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-medium text-[#641c32]">
+          <p className="text-xs font-medium text-[#641c32] dark:text-[#f4a4b8]">
             Interactive Mind Map · Drag nodes or pan canvas
           </p>
-          <h2 className="font-display mt-0.5 text-2xl font-bold text-[#202b43]">
+          <h2 className="font-display mt-0.5 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
             {mindMap.title}
           </h2>
         </div>
@@ -271,7 +330,7 @@ export function MindMapView({
               onGenerate();
             }}
             disabled={isGenerating}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-medium text-ink hover:text-[#641c32] disabled:opacity-55 cursor-pointer whitespace-nowrap"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-medium text-ink hover:text-[#641c32] dark:hover:text-[#f4a4b8] disabled:opacity-55 cursor-pointer whitespace-nowrap"
           >
             {isGenerating ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -333,7 +392,7 @@ export function MindMapView({
               {positioned
                 .filter((p) => p.parentX !== undefined && p.parentY !== undefined)
                 .map((p) => {
-                  const style = CATEGORY_COLORS[p.node.category] || CATEGORY_COLORS.navy;
+                  const style = palette[p.node.category] || palette.navy;
                   const midX = ((p.parentX ?? 0) + p.x) / 2;
                   const d = `M ${p.parentX} ${p.parentY} C ${midX} ${p.parentY}, ${midX} ${p.y}, ${p.x} ${p.y}`;
                   return (
@@ -352,7 +411,7 @@ export function MindMapView({
 
               {/* Nodes */}
               {positioned.map((p) => {
-                const style = CATEGORY_COLORS[p.node.category] || CATEGORY_COLORS.navy;
+                const style = palette[p.node.category] || palette.navy;
                 const isSelected = activeNode.id === p.node.id;
                 const hasChildren = Boolean(p.node.children && p.node.children.length > 0 && p.depth === 1);
                 const isCollapsed = Boolean(collapsedIds[p.node.id]);
@@ -438,7 +497,7 @@ export function MindMapView({
                           setCollapsedIds((prev) => ({ ...prev, [p.node.id]: !prev[p.node.id] }));
                         }}
                       >
-                        <circle r="10" fill="#fffdfa" stroke={style.stroke} strokeWidth="1.6" />
+                        <circle r="10" fill={isDark ? '#131823' : '#fffdfa'} stroke={style.stroke} strokeWidth="1.6" />
                         <text
                           y="4"
                           textAnchor="middle"
@@ -458,15 +517,15 @@ export function MindMapView({
         </div>
 
         {/* Node Explanation Inspector */}
-        <aside className="flex flex-col justify-between rounded-xl border border-rule bg-[#f5ebd7]/45 p-5 lg:col-span-4">
+        <aside className="flex flex-col justify-between rounded-xl border border-rule bg-[#f5ebd7]/45 dark:bg-[#231f17]/45 p-5 lg:col-span-4">
           <div>
             <p className="text-xs font-semibold" style={{ color: activeStyle.stroke }}>
               {activeStyle.label}
             </p>
-            <h3 className="font-display mt-1 text-xl font-bold text-[#202b43]">
+            <h3 className="font-display mt-1 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
               {activeNode.label}
             </h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#202b43]/85">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#202b43]/85 dark:text-[#eef0f6]">
               {activeNode.summary}
             </p>
 
@@ -477,14 +536,14 @@ export function MindMapView({
                 <ul className="mt-2 space-y-1.5">
                   {mindMap.root.children.map((branch) => {
                     const isCollapsed = Boolean(collapsedIds[branch.id]);
-                    const bc = CATEGORY_COLORS[branch.category] || CATEGORY_COLORS.navy;
+                    const bc = palette[branch.category] || palette.navy;
                     return (
                       <li key={branch.id} className="flex items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => setSelectedNode(branch)}
                           className={`flex-1 truncate text-left text-xs font-semibold transition-colors cursor-pointer ${
-                            activeNode.id === branch.id ? 'text-[#641c32]' : 'text-[#202b43] hover:text-[#641c32]'
+                            activeNode.id === branch.id ? 'text-[#641c32] dark:text-[#f4a4b8]' : 'text-[#202b43] dark:text-[#f3f0e8] hover:text-[#641c32] dark:hover:text-[#f4a4b8]'
                           }`}
                         >
                           <span

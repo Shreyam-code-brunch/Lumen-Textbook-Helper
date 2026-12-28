@@ -139,7 +139,7 @@ export function AuthModal({
             alt="Lumen logo"
             className="mx-auto h-12 w-12 rounded-2xl object-cover shadow-md"
           />
-          <h2 className="font-display mt-3 text-2xl font-bold tracking-tight text-[#202b43]">
+          <h2 className="font-display mt-3 text-2xl font-bold tracking-tight text-[#202b43] dark:text-[#f3f0e8]">
             {initialMode === 'signup' ? 'Sync Your Lumen Account' : 'Welcome back to Lumen'}
           </h2>
           <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
@@ -148,13 +148,13 @@ export function AuthModal({
         </div>
 
         {/* Sync benefits */}
-        <div className="mt-5 space-y-2 rounded-2xl border border-rule/80 bg-paper/70 p-4 text-xs text-[#202b43]">
+        <div className="mt-5 space-y-2 rounded-2xl border border-rule/80 bg-paper/70 p-4 text-xs text-[#202b43] dark:text-[#f3f0e8]">
           <div className="flex items-start gap-2.5">
-            <Cloud className="mt-0.5 h-4 w-4 shrink-0 text-[#641c32]" aria-hidden="true" />
+            <Cloud className="mt-0.5 h-4 w-4 shrink-0 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
             <span>Automatic cloud sync for Study Notes, Flashcards, Quiz history &amp; Quick Scratch Notes</span>
           </div>
           <div className="flex items-start gap-2.5">
-            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#9c7426]" aria-hidden="true" />
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#9c7426] dark:text-[#f0c96e]" aria-hidden="true" />
             <span>Any local study sets saved on this device are merged safely when you sign in</span>
           </div>
           <div className="flex items-start gap-2.5">
@@ -211,7 +211,7 @@ export function AuthModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-[40px] w-full items-center justify-center rounded-xl border border-rule bg-paper px-4 py-2 text-xs font-semibold text-[#202b43] hover:border-[#d4af61] cursor-pointer"
+              className="inline-flex min-h-[40px] w-full items-center justify-center rounded-xl border border-rule bg-paper px-4 py-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61] cursor-pointer"
             >
               Continue Locally on This Device
             </button>

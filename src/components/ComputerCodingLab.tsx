@@ -395,7 +395,7 @@ export function ComputerCodingLab({
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rule bg-paper px-3 py-2">
       <div className="flex items-center gap-2 text-xs">
         <span className="font-semibold text-ink-muted">{contextLabel}:</span>
-        <span className="font-mono font-bold text-[#641c32]">
+        <span className="font-mono font-bold text-[#641c32] dark:text-[#f4a4b8]">
           {selectedLangMeta.label} ({selectedLangMeta.ext})
         </span>
       </div>
@@ -411,7 +411,7 @@ export function ComputerCodingLab({
               className={`min-h-[30px] rounded-lg px-3 py-1 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 active
                   ? 'bg-[#641c32] text-[#f5ebd7]'
-                  : 'border border-rule bg-sheet text-[#202b43] hover:border-[#d4af61] hover:text-[#641c32]'
+                  : 'border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8]'
               }`}
             >
               {lang.label}
@@ -428,11 +428,11 @@ export function ComputerCodingLab({
       <section className="rounded-2xl border border-rule bg-sheet p-5 shadow-[0_10px_32px_-18px_rgba(32,43,67,0.16)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-rule/80 pb-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641c32]">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
               <Code2 className="h-4 w-4" aria-hidden="true" />
               <span>Computer &amp; Coding Basics</span>
             </p>
-            <h2 className="font-display mt-1 text-xl font-bold text-[#202b43] sm:text-2xl">
+            <h2 className="font-display mt-1 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8] sm:text-2xl">
               Python, Java, HTML &amp; CSS — Error Checker, Theory &amp; Output
             </h2>
             <p className="mt-1 max-w-2xl text-sm text-ink-muted">
@@ -462,7 +462,7 @@ export function ComputerCodingLab({
                   className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-[#641c32] text-[#f5ebd7]'
-                      : 'text-ink-muted hover:text-[#202b43]'
+                      : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -496,7 +496,7 @@ export function ComputerCodingLab({
                   setErrorCode(ERROR_PRESETS[codingLang]);
                   setErrorResult(null);
                 }}
-                className="rounded-lg border border-rule bg-paper px-3 py-1.5 text-[11px] font-semibold text-[#202b43] hover:border-[#d4af61] hover:text-[#641c32] whitespace-nowrap cursor-pointer"
+                className="rounded-lg border border-rule bg-paper px-3 py-1.5 text-[11px] font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8] whitespace-nowrap cursor-pointer"
               >
                 Load sample {selectedLangMeta.label} bug
               </button>
@@ -534,7 +534,7 @@ export function ComputerCodingLab({
                     setErrorGuard(null);
                     setErrorMsg(null);
                   }}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3.5 text-xs font-semibold text-ink-muted hover:text-[#202b43] cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3.5 text-xs font-semibold text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb] cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Clear</span>
@@ -595,7 +595,7 @@ export function ComputerCodingLab({
                       className={`min-h-[30px] rounded-lg px-3 py-1 text-xs font-semibold whitespace-nowrap cursor-pointer ${
                         active
                           ? 'bg-[#641c32] text-[#f5ebd7]'
-                          : 'border border-rule bg-sheet text-[#202b43] hover:border-[#d4af61]'
+                          : 'border border-rule bg-sheet text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61]'
                       }`}
                     >
                       {opt.label}
@@ -618,7 +618,7 @@ export function ComputerCodingLab({
                     setTheoryInput(p.text);
                     void handleAskTheory(p.text, p.scope);
                   }}
-                  className="rounded-lg border border-rule bg-paper px-2.5 py-1 text-[11px] font-medium text-[#202b43] hover:border-[#d4af61] hover:bg-[#f5ebd7]/75 hover:text-[#641c32] whitespace-nowrap cursor-pointer"
+                  className="rounded-lg border border-rule bg-paper px-2.5 py-1 text-[11px] font-medium text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61] hover:bg-[#f5ebd7]/75 dark:hover:bg-[#2b251b]/75 hover:text-[#641c32] dark:hover:text-[#f4a4b8] whitespace-nowrap cursor-pointer"
                 >
                   {p.label}
                 </button>
@@ -646,7 +646,7 @@ export function ComputerCodingLab({
               }}
               maxLength={3000}
               placeholder="Ask about any coding concept or AI topic — e.g., 'What is Artificial Intelligence?', 'Explain Python loops', 'Difference between HTML and CSS', or 'What is a variable in Java?'"
-              className="w-full resize-y rounded-xl border border-rule bg-paper px-4 py-3 text-sm leading-relaxed text-[#202b43] placeholder:text-slate-400 focus:border-[#641c32] focus:bg-sheet"
+              className="w-full resize-y rounded-xl border border-rule bg-paper px-4 py-3 text-sm leading-relaxed text-[#202b43] dark:text-[#f3f0e8] placeholder:text-slate-400 focus:border-[#641c32] focus:bg-sheet"
             />
 
             <div className="flex justify-end gap-2">
@@ -658,7 +658,7 @@ export function ComputerCodingLab({
                   setTheoryGuard(null);
                   setTheoryMsg(null);
                 }}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3.5 text-xs font-semibold text-ink-muted hover:text-[#202b43] cursor-pointer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3.5 text-xs font-semibold text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Clear</span>
@@ -717,7 +717,7 @@ export function ComputerCodingLab({
                   if (codingLang === 'css') setCssSampleHtml(DEFAULT_CSS_SAMPLE_HTML);
                   setOutputResult(null);
                 }}
-                className="rounded-lg border border-rule bg-paper px-3 py-1.5 text-[11px] font-semibold text-[#202b43] hover:border-[#d4af61] hover:text-[#641c32] whitespace-nowrap cursor-pointer"
+                className="rounded-lg border border-rule bg-paper px-3 py-1.5 text-[11px] font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8] whitespace-nowrap cursor-pointer"
               >
                 Load {selectedLangMeta.label} example
               </button>
@@ -753,7 +753,7 @@ export function ComputerCodingLab({
                       value={cssSampleHtml}
                       onChange={(e) => setCssSampleHtml(e.target.value)}
                       spellCheck={false}
-                      className="mt-1 w-full resize-y rounded-xl border border-rule bg-paper px-3 py-2 font-mono text-xs text-[#202b43]"
+                      className="mt-1 w-full resize-y rounded-xl border border-rule bg-paper px-3 py-2 font-mono text-xs text-[#202b43] dark:text-[#f3f0e8]"
                     />
                   </label>
                 )}
@@ -767,7 +767,7 @@ export function ComputerCodingLab({
                         value={stdinText}
                         onChange={(e) => setStdinText(e.target.value)}
                         placeholder="e.g., 5"
-                        className="mt-1 w-full resize-y rounded-xl border border-rule bg-paper px-3 py-2 font-mono text-xs text-[#202b43]"
+                        className="mt-1 w-full resize-y rounded-xl border border-rule bg-paper px-3 py-2 font-mono text-xs text-[#202b43] dark:text-[#f3f0e8]"
                       />
                     </label>
                     <button
@@ -794,12 +794,12 @@ export function ComputerCodingLab({
 
               {/* Output Panel */}
               <div className="flex flex-col overflow-hidden rounded-xl border border-rule bg-paper">
-                <div className="flex items-center justify-between border-b border-rule bg-[#f8efd6]/65 px-3.5 py-2 text-[11px] font-semibold text-[#202b43]">
+                <div className="flex items-center justify-between border-b border-rule bg-[#f8efd6]/65 dark:bg-[#272013]/65 px-3.5 py-2 text-[11px] font-semibold text-[#202b43] dark:text-[#f3f0e8]">
                   <span className="inline-flex items-center gap-1.5">
-                    <Terminal className="h-3.5 w-3.5 text-[#641c32]" aria-hidden="true" />
+                    <Terminal className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
                     <span>Output</span>
                   </span>
-                  <span className="font-mono font-bold text-[#641c32]">
+                  <span className="font-mono font-bold text-[#641c32] dark:text-[#f4a4b8]">
                     Language: {selectedLangMeta.label}
                   </span>
                 </div>
@@ -861,21 +861,21 @@ export function ComputerCodingLab({
         <section className="stagger-rise space-y-5 rounded-2xl border border-rule bg-sheet p-5 shadow-xs sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule pb-4">
             <div>
-              <p className="text-xs font-semibold text-[#641c32]">
+              <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
                 Error Check Result · Language: <span className="font-mono">{errorResult.languageLabel}</span>
               </p>
-              <h3 className="font-display mt-1 text-xl font-bold text-[#202b43]">
+              <h3 className="font-display mt-1 text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 {errorResult.hasErrors
                   ? `Found ${errorResult.errors.length} beginner issue${errorResult.errors.length > 1 ? 's' : ''}`
                   : 'Looks clean! No errors found'}
               </h3>
-              <p className="mt-1 text-sm text-[#202b43]/80">{errorResult.summary}</p>
+              <p className="mt-1 text-sm text-[#202b43]/80 dark:text-[#d5dbe7]">{errorResult.summary}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => void handleCopyFixed()}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 text-xs font-semibold text-[#202b43] hover:border-[#d4af61] cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:border-[#d4af61] cursor-pointer"
               >
                 {copiedFixed ? <Check className="h-3.5 w-3.5 text-emerald-ok" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copiedFixed ? 'Copied' : 'Copy Fixed Code'}</span>
@@ -898,10 +898,10 @@ export function ComputerCodingLab({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono font-bold text-coral-err">{err.lineHint}</span>
                     <span aria-hidden="true" className="text-rule">·</span>
-                    <span className="font-semibold text-[#202b43]">{err.kind}</span>
+                    <span className="font-semibold text-[#202b43] dark:text-[#f3f0e8]">{err.kind}</span>
                   </div>
-                  <p className="mt-1 text-[#202b43]/90">{err.explanation}</p>
-                  <p className="mt-1 font-medium text-[#641c32]">Fix: {err.fixHint}</p>
+                  <p className="mt-1 text-[#202b43]/90 dark:text-[#eef0f6]">{err.explanation}</p>
+                  <p className="mt-1 font-medium text-[#641c32] dark:text-[#f4a4b8]">Fix: {err.fixHint}</p>
                 </div>
               ))}
             </div>
@@ -922,8 +922,8 @@ export function ComputerCodingLab({
             </pre>
           </div>
 
-          <p className="rounded-xl border border-[#d4af61]/45 bg-[#f8efd6]/55 px-4 py-2.5 text-xs text-[#202b43]">
-            <strong className="text-[#641c32]">Quick tip:</strong> {errorResult.tip}
+          <p className="rounded-xl border border-[#d4af61]/45 bg-[#f8efd6]/55 dark:bg-[#272013]/55 px-4 py-2.5 text-xs text-[#202b43] dark:text-[#f3f0e8]">
+            <strong className="text-[#641c32] dark:text-[#f4a4b8]">Quick tip:</strong> {errorResult.tip}
           </p>
         </section>
       )}
@@ -933,16 +933,16 @@ export function ComputerCodingLab({
         <section className="stagger-rise space-y-5 rounded-2xl border border-rule bg-sheet p-5 shadow-xs sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule pb-4">
             <div>
-              <p className="text-xs font-semibold text-[#641c32]">
+              <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
                 {theoryResult.category}
                 {theoryResult.codingLanguage && theoryResult.codingLanguage !== 'general'
                   ? ` · ${getLanguageLabel(theoryResult.codingLanguage)}`
                   : ''}
               </p>
-              <h3 className="font-display mt-1 text-2xl font-bold text-[#202b43]">
+              <h3 className="font-display mt-1 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 {theoryResult.title}
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#202b43]/85">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#202b43]/85 dark:text-[#eef0f6]">
                 {theoryResult.simpleDefinition}
               </p>
             </div>
@@ -963,8 +963,8 @@ export function ComputerCodingLab({
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {theoryResult.keyConcepts.map((kc, i) => (
               <div key={i} className="rounded-xl border border-rule bg-paper p-4">
-                <h4 className="font-display text-sm font-bold text-[#202b43]">{kc.heading}</h4>
-                <p className="mt-1 text-xs leading-relaxed text-[#202b43]/85">{kc.explanation}</p>
+                <h4 className="font-display text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">{kc.heading}</h4>
+                <p className="mt-1 text-xs leading-relaxed text-[#202b43]/85 dark:text-[#eef0f6]">{kc.explanation}</p>
                 {kc.example && (
                   <pre className="mt-2 overflow-x-auto rounded-lg bg-[#1a2232] px-3 py-2 font-mono text-[11px] text-[#f5ebd7]">
                     {kc.example}
@@ -976,7 +976,7 @@ export function ComputerCodingLab({
 
           {theoryResult.comparison && theoryResult.comparison.rows.length > 0 && (
             <div className="rounded-xl border border-rule bg-paper p-4">
-              <h4 className="font-display text-sm font-bold text-[#202b43]">
+              <h4 className="font-display text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 {theoryResult.comparison.labelA} vs {theoryResult.comparison.labelB}
               </h4>
               <div className="mt-2 overflow-x-auto">
@@ -991,9 +991,9 @@ export function ComputerCodingLab({
                   <tbody className="divide-y divide-rule/70">
                     {theoryResult.comparison.rows.map((r, i) => (
                       <tr key={i}>
-                        <td className="py-2 pr-3 font-semibold text-[#202b43]">{r.aspect}</td>
-                        <td className="py-2 pr-3 text-[#202b43]/85">{r.columnA}</td>
-                        <td className="py-2 text-[#202b43]/85">{r.columnB}</td>
+                        <td className="py-2 pr-3 font-semibold text-[#202b43] dark:text-[#f3f0e8]">{r.aspect}</td>
+                        <td className="py-2 pr-3 text-[#202b43]/85 dark:text-[#eef0f6]">{r.columnA}</td>
+                        <td className="py-2 text-[#202b43]/85 dark:text-[#eef0f6]">{r.columnB}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1005,8 +1005,8 @@ export function ComputerCodingLab({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {theoryResult.realWorldExamples.length > 0 && (
               <div className="rounded-xl border border-rule bg-paper p-4">
-                <h4 className="font-display text-sm font-bold text-[#202b43]">Real-World Examples</h4>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#202b43]/85">
+                <h4 className="font-display text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">Real-World Examples</h4>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#202b43]/85 dark:text-[#eef0f6]">
                   {theoryResult.realWorldExamples.map((ex, i) => (
                     <li key={i}>{ex}</li>
                   ))}
@@ -1015,8 +1015,8 @@ export function ComputerCodingLab({
             )}
             {theoryResult.examTips.length > 0 && (
               <div className="rounded-xl border border-rule bg-paper p-4">
-                <h4 className="font-display text-sm font-bold text-[#202b43]">Exam Tips</h4>
-                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#202b43]/85">
+                <h4 className="font-display text-sm font-bold text-[#202b43] dark:text-[#f3f0e8]">Exam Tips</h4>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#202b43]/85 dark:text-[#eef0f6]">
                   {theoryResult.examTips.map((tip, i) => (
                     <li key={i}>{tip}</li>
                   ))}
@@ -1031,14 +1031,14 @@ export function ComputerCodingLab({
       {activeTab === 'output' && outputResult && (codingLang === 'python' || codingLang === 'java') && (
         <section className="stagger-rise space-y-4 rounded-2xl border border-rule bg-sheet p-5 shadow-xs sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
-            <h3 className="font-display text-lg font-bold text-[#202b43]">
+            <h3 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
               How This Output Was Produced
             </h3>
-            <span className="font-mono text-xs font-bold text-[#641c32]">
+            <span className="font-mono text-xs font-bold text-[#641c32] dark:text-[#f4a4b8]">
               Language: {outputResult.languageLabel}
             </span>
           </div>
-          <p className="text-sm leading-relaxed text-[#202b43]/85">{outputResult.explanation}</p>
+          <p className="text-sm leading-relaxed text-[#202b43]/85 dark:text-[#eef0f6]">{outputResult.explanation}</p>
           {outputResult.traceSteps.length > 0 && (
             <ol className="space-y-2 text-xs">
               {outputResult.traceSteps.map((st, i) => (
@@ -1047,11 +1047,11 @@ export function ComputerCodingLab({
                   className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-rule bg-paper px-3.5 py-2.5"
                 >
                   <div className="min-w-0 flex-1">
-                    <span className="font-mono font-bold text-[#641c32]">{st.step}: </span>
-                    <span className="text-[#202b43]/90">{st.explanation}</span>
+                    <span className="font-mono font-bold text-[#641c32] dark:text-[#f4a4b8]">{st.step}: </span>
+                    <span className="text-[#202b43]/90 dark:text-[#eef0f6]">{st.explanation}</span>
                   </div>
                   {st.variableState && (
-                    <span className="rounded-md bg-sheet border border-rule px-2 py-0.5 font-mono text-[11px] text-[#202b43] shrink-0">
+                    <span className="rounded-md bg-sheet border border-rule px-2 py-0.5 font-mono text-[11px] text-[#202b43] dark:text-[#f3f0e8] shrink-0">
                       {st.variableState}
                     </span>
                   )}

@@ -379,14 +379,14 @@ export function CameraModal({
             </div>
 
             {/* Enhancement & Crop toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-[#f5ebd7]/45 px-5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-[#f5ebd7]/45 dark:bg-[#231f17]/45 px-5 py-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setEnhanceOn((prev) => !prev)}
                   className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                     enhanceOn
-                      ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
+                      ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7]'
                       : 'border-rule bg-sheet text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -398,7 +398,7 @@ export function CameraModal({
                   onClick={() => setCropOn((prev) => !prev)}
                   className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                     cropOn
-                      ? 'border-[#641c32] bg-[#641c32] text-[#f5ebd7]'
+                      ? 'border-[#641c32] dark:border-[#d9708e] bg-[#641c32] text-[#f5ebd7]'
                       : 'border-rule bg-sheet text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -451,7 +451,7 @@ export function CameraModal({
         ) : (
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
             {reviewResult?.hasHandwriting && (
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641c32]">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">
                 <CheckCircle2 className="h-4 w-4 text-emerald-ok" aria-hidden="true" />
                 Handwritten notes detected &amp; transcribed — please proofread any names or symbols.
               </p>
@@ -471,9 +471,9 @@ export function CameraModal({
             </div>
 
             {reviewResult && reviewResult.equations.length > 0 && (
-              <div className="rounded-xl border border-[#d4af61]/45 bg-[#f8efd6]/55 p-3.5">
-                <p className="text-xs font-semibold text-[#641c32]">Detected Equations</p>
-                <ul className="mt-1.5 flex flex-wrap gap-2 font-mono text-xs text-[#202b43]">
+              <div className="rounded-xl border border-[#d4af61]/45 bg-[#f8efd6]/55 dark:bg-[#272013]/55 p-3.5">
+                <p className="text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8]">Detected Equations</p>
+                <ul className="mt-1.5 flex flex-wrap gap-2 font-mono text-xs text-[#202b43] dark:text-[#f3f0e8]">
                   {reviewResult.equations.map((eq, idx) => (
                     <li key={idx} className="rounded border border-rule bg-sheet px-2 py-1">
                       {eq}
@@ -484,9 +484,9 @@ export function CameraModal({
             )}
 
             {reviewResult && reviewResult.diagrams.length > 0 && (
-              <div className="rounded-xl border border-rule bg-[#eef1f7]/70 p-3.5">
-                <p className="text-xs font-semibold text-[#202b43]">Detected Diagrams</p>
-                <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-[#202b43]/85">
+              <div className="rounded-xl border border-rule bg-[#eef1f7]/70 dark:bg-[#1a2232]/70 p-3.5">
+                <p className="text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8]">Detected Diagrams</p>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-[#202b43]/85 dark:text-[#eef0f6]">
                   {reviewResult.diagrams.map((d, idx) => (
                     <li key={idx}>{d}</li>
                   ))}
@@ -528,7 +528,7 @@ export function CameraModal({
                     type="button"
                     onClick={() => void handleCapturePage()}
                     disabled={isStarting || isScanning || pages.length >= 5}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#202b43]/25 bg-sheet px-3.5 py-2 text-xs font-semibold text-[#202b43] hover:bg-[#eef1f7] disabled:opacity-50 cursor-pointer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#202b43]/25 bg-sheet px-3.5 py-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] hover:bg-[#eef1f7] disabled:opacity-50 cursor-pointer"
                   >
                     <Camera className="h-4 w-4" aria-hidden="true" />
                     <span>Capture Page</span>

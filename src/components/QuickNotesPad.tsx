@@ -122,9 +122,9 @@ export function QuickNotesPad({
   };
 
   return (
-    <div className="rounded-2xl border border-[#d4af61]/40 bg-gradient-to-br from-[#fffdfa] via-[#fbf6ec] to-[#f4ead5] p-4 shadow-[0_10px_28px_-16px_rgba(100,28,50,0.18)]">
+    <div className="rounded-2xl border border-[#d4af61]/40 bg-gradient-to-br from-[#fffdfa] dark:from-[#161c2a] via-[#fbf6ec] dark:via-[#121722] to-[#f4ead5] p-4 shadow-[0_10px_28px_-16px_rgba(100,28,50,0.18)]">
       <div className="flex items-center justify-between border-b border-[#d4af61]/30 pb-2.5">
-        <div className="flex items-center gap-2 text-xs font-bold tracking-wide text-[#641c32]">
+        <div className="flex items-center gap-2 text-xs font-bold tracking-wide text-[#641c32] dark:text-[#f4a4b8]">
           <StickyNote className="h-4 w-4 text-[#d4af61]" aria-hidden="true" />
           <span>Quick Scratch Notes</span>
         </div>
@@ -173,7 +173,7 @@ export function QuickNotesPad({
         rows={4}
         maxLength={10000}
         placeholder="Jot down quick formulas, reminders, or scratch thoughts here (persists automatically)..."
-        className="mt-3 w-full resize-y rounded-xl border border-rule/80 bg-[#fffdf9]/90 p-3 text-xs leading-relaxed text-[#202b43] placeholder:text-slate-400 focus:border-[#641c32] focus:bg-sheet focus:outline-none"
+        className="mt-3 w-full resize-y rounded-xl border border-rule/80 bg-[#fffdf9]/90 dark:bg-[#131823]/90 p-3 text-xs leading-relaxed text-[#202b43] dark:text-[#f3f0e8] placeholder:text-slate-400 focus:border-[#641c32] focus:bg-sheet focus:outline-none"
       />
 
       <div className="mt-2.5 flex items-center justify-between">

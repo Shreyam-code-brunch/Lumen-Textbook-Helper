@@ -167,7 +167,7 @@ export function WritingLabPanel({
       <div className="rounded-2xl border border-rule bg-sheet p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
-            <h3 className="font-display text-xl font-bold text-[#202b43]">
+            <h3 className="font-display text-xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
               Comprehension, Writing &amp; Vocabulary Lab
             </h3>
             <p className="mt-1 text-sm leading-relaxed text-ink-muted">
@@ -180,9 +180,9 @@ export function WritingLabPanel({
               type="button"
               disabled={isGenerating}
               onClick={() => setInputText(sourceText.trim())}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3.5 py-2 text-xs font-semibold text-[#202b43] transition-colors hover:border-[#d4af61] hover:text-[#641c32] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3.5 py-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <BookOpen className="h-3.5 w-3.5 text-[#641c32]" aria-hidden="true" />
+              <BookOpen className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
               <span>Use Active Chapter Text</span>
             </button>
           )}
@@ -198,7 +198,7 @@ export function WritingLabPanel({
               className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 mode === m.id
                   ? 'bg-[#202b43] text-[#f5ebd7]'
-                  : 'text-ink-muted hover:text-[#202b43]'
+                  : 'text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb]'
               }`}
             >
               {m.label}
@@ -250,7 +250,7 @@ export function WritingLabPanel({
                 <button
                   type="button"
                   onClick={() => setInputText('')}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3.5 py-2 text-xs font-semibold text-ink-muted hover:text-[#202b43] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-paper px-3.5 py-2 text-xs font-semibold text-ink-muted hover:text-[#202b43] dark:hover:text-[#f5f2eb] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Clear</span>
@@ -290,7 +290,7 @@ export function WritingLabPanel({
               type="button"
               disabled={isGenerating}
               onClick={() => handleLoadPreset(preset)}
-              className="rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/65 hover:text-[#641c32] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+              className="rounded-lg border border-rule bg-paper px-3 py-1.5 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#d4af61] hover:bg-[#f8efd6]/65 dark:hover:bg-[#2d2415]/65 hover:text-[#641c32] dark:hover:text-[#f4a4b8] disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
             >
               {preset.label}
             </button>
@@ -301,8 +301,8 @@ export function WritingLabPanel({
       {/* Empty State */}
       {!data && !isGenerating && (
         <div className="rounded-2xl border border-dashed border-rule bg-sheet/75 p-8 text-center">
-          <Languages className="mx-auto h-8 w-8 text-[#641c32]" aria-hidden="true" />
-          <h4 className="font-display mt-3 text-lg font-bold text-[#202b43]">
+          <Languages className="mx-auto h-8 w-8 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
+          <h4 className="font-display mt-3 text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
             Ready for Comprehension, Writing &amp; Vocabulary
           </h4>
           <p className="mx-auto mt-1.5 max-w-lg text-sm text-ink-muted">
@@ -315,8 +315,8 @@ export function WritingLabPanel({
       {/* Loading State */}
       {isGenerating && (
         <div className="rounded-2xl border border-rule bg-sheet p-8 text-center">
-          <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#641c32]" aria-hidden="true" />
-          <p className="mt-3 text-sm font-semibold text-[#202b43]">
+          <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
+          <p className="mt-3 text-sm font-semibold text-[#202b43] dark:text-[#f3f0e8]">
             Drafting structured exam-ready notes and explanations…
           </p>
         </div>
@@ -326,16 +326,16 @@ export function WritingLabPanel({
       {data && !isGenerating && (
         <div className="space-y-5">
           {/* Header Summary */}
-          <div className="rounded-2xl border border-[#d4af61]/55 bg-gradient-to-br from-[#fffdf9] via-[#fbf6ec] to-[#f7efdf] p-5 sm:p-6">
+          <div className="rounded-2xl border border-[#d4af61]/55 bg-gradient-to-br from-[#fffdf9] dark:from-[#161c2a] via-[#fbf6ec] dark:via-[#121722] to-[#f7efdf] dark:to-[#0f141e] p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="max-w-2xl">
                 {(data.formatLabel || data.toneOrStyle) && (
-                  <p className="text-xs font-medium text-[#641c32]">
+                  <p className="text-xs font-medium text-[#641c32] dark:text-[#f4a4b8]">
                     {data.formatLabel || 'Language Lab'}
                     {data.toneOrStyle ? ` · ${data.toneOrStyle}` : ''}
                   </p>
                 )}
-                <h4 className="font-display mt-1 text-2xl font-bold text-[#202b43]">
+                <h4 className="font-display mt-1 text-2xl font-bold text-[#202b43] dark:text-[#f3f0e8]">
                   {data.title}
                 </h4>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{data.overview}</p>
@@ -344,12 +344,12 @@ export function WritingLabPanel({
                 <button
                   type="button"
                   onClick={() => void handleCopyOutput()}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs font-semibold text-[#202b43] transition-colors hover:border-[#d4af61] hover:text-[#641c32] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rule bg-sheet px-3.5 py-2 text-xs font-semibold text-[#202b43] dark:text-[#f3f0e8] transition-colors hover:border-[#d4af61] hover:text-[#641c32] dark:hover:text-[#f4a4b8] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {copied ? (
                     <Check className="h-3.5 w-3.5 text-emerald-ok" aria-hidden="true" />
                   ) : (
-                    <Copy className="h-3.5 w-3.5 text-[#641c32]" aria-hidden="true" />
+                    <Copy className="h-3.5 w-3.5 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
                   )}
                   <span>{copied ? 'Copied' : 'Copy Output'}</span>
                 </button>
@@ -361,7 +361,7 @@ export function WritingLabPanel({
                         `Help me improve and practice further on "${data.title}" with 2 alternative exam-ready tips.`
                       )
                     }
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#641c32]/30 bg-sheet px-3.5 py-2 text-xs font-semibold text-[#641c32] transition-colors hover:bg-[#641c32] hover:text-[#f5ebd7] whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#641c32]/30 dark:border-[#d9708e]/30 bg-sheet px-3.5 py-2 text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] transition-colors hover:bg-[#641c32] hover:text-[#f5ebd7] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Ask Lumen to Refine</span>
@@ -375,12 +375,12 @@ export function WritingLabPanel({
           {data.modelDraft && (
             <div className="rounded-2xl border border-rule bg-sheet p-5 sm:p-6">
               <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-[#641c32]" aria-hidden="true" />
-                <h4 className="font-display text-lg font-bold text-[#202b43]">
+                <FileText className="h-4 w-4 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
+                <h4 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
                   Model Exam Draft
                 </h4>
               </div>
-              <div className="mt-3.5 whitespace-pre-wrap rounded-xl border border-rule bg-paper/75 p-4 text-sm leading-relaxed text-[#202b43]">
+              <div className="mt-3.5 whitespace-pre-wrap rounded-xl border border-rule bg-paper/75 p-4 text-sm leading-relaxed text-[#202b43] dark:text-[#f3f0e8]">
                 {data.modelDraft}
               </div>
             </div>
@@ -389,23 +389,23 @@ export function WritingLabPanel({
           {/* Structure Blueprint */}
           {data.structureSteps && data.structureSteps.length > 0 && (
             <div className="rounded-2xl border border-rule bg-sheet p-5 sm:p-6">
-              <h4 className="font-display text-lg font-bold text-[#202b43]">
+              <h4 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 Format &amp; Structure Blueprint
               </h4>
               <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2">
                 {data.structureSteps.map((step, i) => (
                   <div key={`${step.heading}-${i}`} className="rounded-xl border border-rule bg-paper/70 p-4">
-                    <p className="font-mono text-xs font-semibold text-[#641c32] tabular-nums">
+                    <p className="font-mono text-xs font-semibold text-[#641c32] dark:text-[#f4a4b8] tabular-nums">
                       Part {i + 1}
                     </p>
-                    <h5 className="font-display mt-0.5 text-base font-bold text-[#202b43]">
+                    <h5 className="font-display mt-0.5 text-base font-bold text-[#202b43] dark:text-[#f3f0e8]">
                       {step.heading}
                     </h5>
                     <p className="mt-1 text-xs leading-relaxed text-ink-muted">{step.purpose}</p>
                     <ul className="mt-2.5 space-y-1 text-sm text-ink">
                       {step.points.map((pt, pIdx) => (
                         <li key={pIdx} className="flex gap-2">
-                          <span aria-hidden="true" className="text-[#641c32]">·</span>
+                          <span aria-hidden="true" className="text-[#641c32] dark:text-[#f4a4b8]">·</span>
                           <span>{pt}</span>
                         </li>
                       ))}
@@ -419,21 +419,21 @@ export function WritingLabPanel({
           {/* Comprehension Q&A */}
           {data.comprehensionQA && data.comprehensionQA.length > 0 && (
             <div className="rounded-2xl border border-rule bg-sheet p-5 sm:p-6">
-              <h4 className="font-display text-lg font-bold text-[#202b43]">
+              <h4 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 Comprehension Questions &amp; Answers
               </h4>
               <div className="mt-4 space-y-3.5">
                 {data.comprehensionQA.map((qa, idx) => (
                   <article key={qa.id} className="rounded-xl border border-rule bg-paper/70 p-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-                      <span className="font-mono font-semibold text-[#202b43] tabular-nums">
+                      <span className="font-mono font-semibold text-[#202b43] dark:text-[#f3f0e8] tabular-nums">
                         Question {idx + 1}
                       </span>
                       {qa.questionType && (
-                        <span className="font-medium text-[#641c32]">{qa.questionType}</span>
+                        <span className="font-medium text-[#641c32] dark:text-[#f4a4b8]">{qa.questionType}</span>
                       )}
                     </div>
-                    <p className="mt-1.5 text-sm font-semibold text-[#202b43]">{qa.question}</p>
+                    <p className="mt-1.5 text-sm font-semibold text-[#202b43] dark:text-[#f3f0e8]">{qa.question}</p>
                     <p className="mt-2 text-sm leading-relaxed text-ink">{qa.answer}</p>
                     {qa.evidence && (
                       <blockquote className="mt-2.5 rounded-lg border border-rule/80 bg-sheet px-3 py-2 text-xs italic text-ink-muted">
@@ -449,17 +449,17 @@ export function WritingLabPanel({
           {/* Vocabulary & Idioms */}
           {data.vocabIdioms && data.vocabIdioms.length > 0 && (
             <div className="rounded-2xl border border-rule bg-sheet p-5 sm:p-6">
-              <h4 className="font-display text-lg font-bold text-[#202b43]">
+              <h4 className="font-display text-lg font-bold text-[#202b43] dark:text-[#f3f0e8]">
                 Vocabulary, Idioms &amp; Expressions
               </h4>
               <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2">
                 {data.vocabIdioms.map((item) => (
                   <article key={item.id} className="rounded-xl border border-rule bg-paper/70 p-4">
                     <div className="flex items-baseline justify-between gap-2">
-                      <h5 className="font-display text-base font-bold text-[#202b43]">
+                      <h5 className="font-display text-base font-bold text-[#202b43] dark:text-[#f3f0e8]">
                         {item.expression}
                       </h5>
-                      <span className="text-xs font-medium text-[#641c32] shrink-0">
+                      <span className="text-xs font-medium text-[#641c32] dark:text-[#f4a4b8] shrink-0">
                         {item.kind}
                       </span>
                     </div>
@@ -480,8 +480,8 @@ export function WritingLabPanel({
           {data.checklist && data.checklist.length > 0 && (
             <div className="rounded-2xl border border-rule bg-sheet p-5">
               <div className="flex items-center gap-2">
-                <CheckSquare className="h-4 w-4 text-[#641c32]" aria-hidden="true" />
-                <h4 className="font-display text-base font-bold text-[#202b43]">
+                <CheckSquare className="h-4 w-4 text-[#641c32] dark:text-[#f4a4b8]" aria-hidden="true" />
+                <h4 className="font-display text-base font-bold text-[#202b43] dark:text-[#f3f0e8]">
                   Marking-Scheme Checklist
                 </h4>
               </div>
