@@ -6044,7 +6044,11 @@ async function startServer() {
       /* @vite-ignore */ viteModuleName
     )) as typeof import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true, allowedHosts: true },
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+        hmr: false,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
